@@ -1,5 +1,381 @@
-import { PageHead } from '../components/ui';
+/*
+  Settings: the profile the targets come from, units, the habits on Today, a backup of the whole log
+  (download and restore a JSON file) and starting over. Links such as /settings#habits scroll to their card.
+*/
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { Icon, NumField, PageHead, Segmented, Sheet, toast } from '../components/ui';
+import type { IconName } from '../components/icons';
+import { snapshot, useStore, type Data, type Habit } from '../lib/store';
+import { ACTIVITY, GOALS, MAX_AGE, MIN_AGE, effectiveGoal, isUnder18, type Profile, type Sex } from '../lib/calc';
+import type { Goal } from '../data/recipes';
+import { CM_PER_IN, fromUnitW, plural, toUnitW } from '../lib/format';
+import { dayKey, dayMonth } from '../lib/dates';
+import '../styles/settings.css';
+
+const LAST_BACKUP = 'gympal:last-backup';
+const MAX_HABITS = 10;
+
+const SECTIONS: { id: string; label: string; icon: IconName }[] = [
+  { id: 'profile', label: 'Profile', icon: 'user' },
+  { id: 'units', label: 'Units', icon: 'scale' },
+  { id: 'habits', label: 'Habits', icon: 'check' },
+  { id: 'backup', label: 'Backup', icon: 'download' },
+  { id: 'reset', label: 'Start over', icon: 'trash' },
+];
+
+const ICO_TONE: Record<string, string> = { units: ' ico--ochre', habits: ' ico--good', backup: ' ico--plain', reset: ' ico--danger' };
+
+function Section({ id, icon, title, sub, children, tone }: { id: string; icon: IconName; title: string; sub?: ReactNode; children: ReactNode; tone?: 'danger' }) {
+  return (
+    <section id={id} className={`card set-card${tone ? ` set-card--${tone}` : ''}`} aria-labelledby={`${id}-title`}>
+      <div className="card__head">
+        <span className={`ico${ICO_TONE[id] ?? ''}`}><Icon name={icon} /></span>
+        <div className="grow">
+          <h2 id={`${id}-title`}>{title}</h2>
+          {sub && <div className="label">{sub}</div>}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
 
 export function Settings() {
-  return <div className="page"><PageHead title="Settings" sub="Being built" /></div>;
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(hash.slice(1));
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+  }, [hash]);
+
+  return (
+    <div className="page page--narrow">
+      <PageHead title="Settings" sub="Your details, units, habits and a backup of everything you log." />
+      <nav className="set-nav" aria-label="On this page">
+        {SECTIONS.map((s) => <a key={s.id} className="chip" href={`#${s.id}`}><Icon name={s.icon} size="sm" />{s.label}</a>)}
+      </nav>
+      <div className="stack" style={{ ['--gap' as string]: '16px' }}>
+        <ProfileCard />
+        <UnitsCard />
+        <HabitsCard />
+        <BackupCard />
+        <ResetCard />
+      </div>
+      <p className="set-foot tiny muted">
+        Gym Pal gives general fitness and food guidance. It is not medical advice: if you are pregnant, have a health
+        condition or take medicine, talk to a doctor before changing how you eat or train.{' '}
+        <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
+      </p>
+    </div>
+  );
+}
+
+/* ---------- profile ---------- */
+function ProfileCard() {
+  const profile = useStore((s) => s.profile);
+  const units = useStore((s) => s.units);
+  const custom = useStore((s) => s.custom);
+  const goalWeight = useStore((s) => s.goalWeight);
+  const setProfile = useStore((s) => s.setProfile);
+
+  const [sex, setSex] = useState<Sex>(profile?.sex ?? 'male');
+  const [age, setAge] = useState<number | null>(profile?.age ?? null);
+  const startCm = profile?.heightCm ?? null;
+  const [cm, setCm] = useState<number | null>(startCm != null ? Math.round(startCm) : null);
+  const [ft, setFt] = useState<number | null>(startCm != null ? Math.floor(startCm / CM_PER_IN / 12) : null);
+  const [inch, setInch] = useState<number | null>(startCm != null ? Math.round(startCm / CM_PER_IN - Math.floor(startCm / CM_PER_IN / 12) * 12) : null);
+  const [weight, setWeight] = useState<number | null>(profile ? Math.round(toUnitW(profile.weightKg, units.weight) * 10) / 10 : null);
+  const [activity, setActivity] = useState(profile?.activity ?? 1.55);
+  const [goal, setGoal] = useState<Goal>(profile?.goal ?? 'maintain');
+
+  const heightCm = units.height === 'cm' ? cm : ft != null ? (ft * 12 + (inch ?? 0)) * CM_PER_IN : null;
+  const weightKg = weight != null ? fromUnitW(weight, units.weight) : null;
+  const ageOk = age != null && Number.isInteger(age) && age >= MIN_AGE && age <= MAX_AGE;
+  const heightOk = heightCm != null && heightCm >= 120 && heightCm <= 230;
+  const weightOk = weightKg != null && weightKg >= 30 && weightKg <= 300;
+  const teen = ageOk && isUnder18(age!);
+  const next: Profile | null = ageOk && heightOk && weightOk ? { sex, age: age!, heightCm: heightCm!, weightKg: weightKg!, activity, goal: teen && goal === 'lose' ? 'maintain' : goal } : null;
+  const changed = !!next && (!profile || JSON.stringify(next) !== JSON.stringify({ ...profile, heightCm: profile.heightCm }));
+
+  if (!profile) {
+    return (
+      <Section id="profile" icon="user" title="Profile" sub="Not set up yet">
+        <p className="small muted">Answer a few questions and Gym Pal works out your calories and protein.</p>
+        <Link className="btn btn--primary" to="/start" style={{ marginTop: 14 }}>Set up my profile<Icon name="right" size="sm" /></Link>
+      </Section>
+    );
+  }
+
+  return (
+    <Section id="profile" icon="user" title="Profile" sub="Your calories and macros are worked out from these">
+      <form
+        className="set-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!next || !changed) return;
+          setProfile({ ...next, goal: effectiveGoal(next) });
+          toast(custom ? 'Saved. Your own daily numbers still apply.' : goalWeight ? 'Saved. Your goal-weight targets are updated.' : 'Saved. Your daily targets are updated.');
+        }}
+      >
+        <div className="fields fields--2">
+          <div className="field"><span className="small set-label">Sex</span><Segmented label="Sex" block value={sex} options={[{ id: 'male', label: 'Male' }, { id: 'female', label: 'Female' }]} onChange={setSex} /></div>
+          <NumField label="Age" value={age} onChange={setAge} decimals={false} unit="years" hint={age != null && !ageOk ? `Gym Pal is for ages ${MIN_AGE} to ${MAX_AGE}.` : undefined} />
+          {units.height === 'cm' ? (
+            <NumField label="Height" value={cm} onChange={setCm} unit="cm" hint={cm != null && !heightOk ? 'Enter a height between 120 and 230 cm.' : undefined} />
+          ) : (
+            <div className="fields fields--2 set-ftin">
+              <NumField label="Height, feet" value={ft} onChange={setFt} decimals={false} unit="ft" />
+              <NumField label="Inches" value={inch} onChange={setInch} decimals={false} unit="in" hint={ft != null && !heightOk ? 'Check feet and inches.' : undefined} />
+            </div>
+          )}
+          <NumField label="Weight" value={weight} onChange={setWeight} unit={units.weight} hint={weight != null && !weightOk ? 'That weight looks off. Check the number.' : 'Logging a weigh-in on Today updates this too.'} />
+        </div>
+        <div className="field">
+          <label className="small set-label" htmlFor="set-activity">How active you are</label>
+          <select id="set-activity" className="input" value={activity} onChange={(e) => setActivity(Number(e.target.value))}>
+            {ACTIVITY.map((a) => <option key={a.v} value={a.v}>{a.label}: {a.note.toLowerCase()}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <span className="small set-label">Goal</span>
+          <Segmented label="Goal" block value={teen && goal === 'lose' ? 'maintain' : goal} options={GOALS.filter((g) => !(teen && g.id === 'lose')).map((g) => ({ id: g.id, label: g.label }))} onChange={setGoal} />
+          {teen && <span className="tiny muted">Under 18 there is no calorie cut: you are still growing, so the goal stays at maintenance or building muscle.</span>}
+          {(custom || goalWeight) && <span className="tiny muted">{custom ? 'You typed in your own daily numbers, so those stay in use.' : 'You have a goal weight, so its plan sets your calories.'} <Link to="/targets">See targets</Link></span>}
+        </div>
+        <div className="set-actions">
+          <button type="submit" className="btn btn--primary" disabled={!changed}>Save profile</button>
+          <Link className="btn btn--ghost" to="/targets">How targets are worked out</Link>
+        </div>
+      </form>
+    </Section>
+  );
+}
+
+/* ---------- units ---------- */
+function UnitsCard() {
+  const units = useStore((s) => s.units);
+  const setUnits = useStore((s) => s.setUnits);
+  return (
+    <Section id="units" icon="scale" title="Units" sub="Everything is kept in kg and cm and shown in these">
+      <div className="fields fields--2">
+        <div className="field">
+          <span className="small set-label">Weight</span>
+          <Segmented label="Weight unit" block value={units.weight} options={[{ id: 'kg', label: 'Kilograms (kg)' }, { id: 'lb', label: 'Pounds (lb)' }]} onChange={(w) => setUnits({ ...units, weight: w })} />
+        </div>
+        <div className="field">
+          <span className="small set-label">Height</span>
+          <Segmented label="Height unit" block value={units.height} options={[{ id: 'cm', label: 'Centimetres' }, { id: 'ft', label: 'Feet and inches' }]} onChange={(h) => setUnits({ ...units, height: h })} />
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/* ---------- habits ---------- */
+function HabitsCard() {
+  const habits = useStore((s) => s.habits);
+  const addHabit = useStore((s) => s.addHabit);
+  const removeHabit = useStore((s) => s.removeHabit);
+  const setHabits = useStore((s) => s.setHabits);
+  const [name, setName] = useState('');
+  const clean = name.trim().replace(/\s+/g, ' ');
+  const dupe = habits.some((h) => h.name.toLowerCase() === clean.toLowerCase());
+  const full = habits.length >= MAX_HABITS;
+
+  const remove = (h: Habit) => {
+    const before = habits;
+    removeHabit(h.id);
+    toast(`Removed “${h.name}”`, { label: 'Undo', run: () => setHabits(before) });
+  };
+
+  return (
+    <Section id="habits" icon="check" title="Habits" sub="Ticked off on Today, one row each">
+      {habits.length ? (
+        <ul className="list set-habits">
+          {habits.map((h) => (
+            <li key={h.id} className="item">
+              <span className="set-habit__dot" aria-hidden="true" />
+              <span className="item__main">{h.name}</span>
+              <button type="button" className="btn btn--ghost btn--icon btn--sm" onClick={() => remove(h)} aria-label={`Remove ${h.name}`}><Icon name="trash" size="sm" /></button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="small muted">No habits yet. Add the small things you want to do every day.</p>
+      )}
+      <form
+        className="set-add"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!clean || dupe || full) return;
+          addHabit(clean.slice(0, 40));
+          setName('');
+        }}
+      >
+        <label className="sr-only" htmlFor="set-habit">New habit</label>
+        <input id="set-habit" className="input" value={name} maxLength={40} placeholder={full ? `Up to ${MAX_HABITS} habits` : 'Eight hours of sleep, 10,000 steps…'} disabled={full} onChange={(e) => setName(e.target.value)} />
+        <button type="submit" className="btn btn--line" disabled={!clean || dupe || full}><Icon name="plus" size="sm" />Add</button>
+      </form>
+      {dupe && clean && <p className="tiny muted" style={{ marginTop: 6 }}>You already have that one.</p>}
+    </Section>
+  );
+}
+
+/* ---------- backup ---------- */
+type Pending = { data: Data; sessions: number; food: number; weights: number; file: string };
+
+function counts(d: Pick<Data, 'sessions' | 'food' | 'weights'>) {
+  return [plural(d.sessions.length, 'session'), plural(d.food.length, 'food entry', 'food entries'), plural(d.weights.length, 'weigh-in')].join(', ');
+}
+
+function BackupCard() {
+  const state = useStore();
+  const importData = useStore((s) => s.importData);
+  const [last, setLast] = useState(() => localStorage.getItem(LAST_BACKUP));
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [error, setError] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+  const summary = useMemo(() => counts(state), [state]);
+
+  const download = () => {
+    const data = snapshot(state);
+    const blob = new Blob([JSON.stringify({ app: 'gym-pal', saved: new Date().toISOString(), ...data }, null, 1)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gym-pal-backup-${dayKey()}.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const today = dayKey();
+    localStorage.setItem(LAST_BACKUP, today);
+    setLast(today);
+    toast('Backup downloaded. Keep it somewhere safe, like your email or cloud storage.');
+  };
+
+  const pick = async (file: File) => {
+    setError('');
+    if (file.size > 20 * 1024 * 1024) { setError('That file is too big to be a Gym Pal backup.'); return; }
+    try {
+      const raw = JSON.parse(await file.text()) as Partial<Data>;
+      if (raw?.v !== 1 || !Array.isArray(raw.sessions) || !Array.isArray(raw.food) || !Array.isArray(raw.weights)) {
+        setError('That file is not a Gym Pal backup. Pick the .json file you downloaded here.');
+        return;
+      }
+      setPending({ data: raw as Data, sessions: raw.sessions.length, food: raw.food.length, weights: raw.weights.length, file: file.name });
+    } catch {
+      setError('That file could not be read. Pick the .json file you downloaded here.');
+    }
+  };
+
+  return (
+    <Section id="backup" icon="download" title="Backup" sub="Your log is saved in this browser, on this device">
+      <div className="set-store">
+        <div>
+          <b>{summary}</b>
+          <span className="small muted">{last ? `Last backup ${dayMonth(last)}` : 'No backup yet'}</span>
+        </div>
+      </div>
+      <p className="small muted" style={{ marginTop: 12 }}>
+        Clearing your browser’s data deletes the log, and it does not move to a new phone by itself. Download a backup now
+        and then, and restore it here on any device.
+      </p>
+      <div className="set-actions">
+        <button type="button" className="btn btn--primary" onClick={download}><Icon name="download" size="sm" />Download a backup</button>
+        <button type="button" className="btn btn--line" onClick={() => fileRef.current?.click()}><Icon name="upload" size="sm" />Restore from a file</button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) void pick(f);
+          }}
+        />
+      </div>
+      {error && <p className="set-error small" role="alert">{error}</p>}
+
+      <Sheet
+        open={!!pending}
+        onClose={() => setPending(null)}
+        title="Restore this backup?"
+        footer={
+          <div className="set-actions" style={{ marginTop: 0, justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn--ghost" onClick={() => setPending(null)}>Cancel</button>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => {
+                if (!pending) return;
+                const ok = importData(pending.data);
+                setPending(null);
+                toast(ok ? 'Backup restored.' : 'That backup could not be restored.');
+              }}
+            >
+              Replace my log
+            </button>
+          </div>
+        }
+      >
+        {pending && (
+          <div className="stack">
+            <p className="small"><b>{pending.file}</b> has {counts({ sessions: pending.data.sessions, food: pending.data.food, weights: pending.data.weights })}.</p>
+            <p className="small muted">It replaces everything on this device now ({summary}). To keep both, download a backup of this log first.</p>
+          </div>
+        )}
+      </Sheet>
+    </Section>
+  );
+}
+
+/* ---------- start over ---------- */
+function ResetCard() {
+  const reset = useStore((s) => s.reset);
+  const sessions = useStore((s) => s.sessions.length);
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  return (
+    <Section id="reset" icon="trash" title="Start over" sub="Delete everything on this device" tone="danger">
+      <p className="small muted">This deletes your profile, sessions, food log, weigh-ins and habits from this browser. It cannot be undone.</p>
+      <div className="set-actions">
+        <button type="button" className="btn btn--danger" onClick={() => { setTyped(''); setOpen(true); }}>Delete everything…</button>
+      </div>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete everything?"
+        footer={
+          <div className="set-actions" style={{ marginTop: 0, justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn--ghost" onClick={() => setOpen(false)}>Keep my log</button>
+            <button
+              type="button"
+              className="btn btn--danger"
+              disabled={typed.trim().toLowerCase() !== 'delete'}
+              onClick={() => {
+                reset();
+                localStorage.removeItem(LAST_BACKUP);
+                setOpen(false);
+                navigate('/start', { replace: true });
+              }}
+            >
+              Delete everything
+            </button>
+          </div>
+        }
+      >
+        <div className="stack">
+          <p className="small">{sessions ? `Your ${plural(sessions, 'session')}, food log and weigh-ins will be gone for good.` : 'Your profile and log will be gone for good.'} Download a backup first if you might want them back.</p>
+          <div className="field">
+            <label className="small set-label" htmlFor="set-confirm">Type <b>delete</b> to confirm</label>
+            <input id="set-confirm" className="input" value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
+          </div>
+        </div>
+      </Sheet>
+    </Section>
+  );
 }

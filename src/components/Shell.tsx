@@ -18,10 +18,11 @@ export const Mark = () => (
 );
 
 export function Shell() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    // a link to a section (#habits, #backup) scrolls there instead; the page does that
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="shell">
       <aside className="side" aria-label="Main">
@@ -35,9 +36,19 @@ export function Shell() {
           ))}
         </nav>
         <div className="side__foot">
-          Saved in this browser only. Export a backup in Settings.
-          <br />
-          <a href="/">Gym Pal home</a> · <a href="/privacy.html">Privacy</a>
+          <Link to="/settings#backup" className="store-tile">
+            <span className="store-tile__ico"><Icon name="download" size="sm" /></span>
+            <span className="grow">
+              <b>On this device</b>
+              <span>Back up your log</span>
+            </span>
+            <Icon name="right" size="sm" />
+          </Link>
+          <div className="side__links">
+            <a href="/">Home</a>
+            <a href="/privacy.html">Privacy</a>
+            <a href="/terms.html">Terms</a>
+          </div>
         </div>
       </aside>
       <div>

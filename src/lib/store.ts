@@ -91,6 +91,8 @@ interface Actions {
   toggleHabit(date: string, id: string): void;
   addHabit(name: string): void;
   removeHabit(id: string): void;
+  /** replace the whole list (the undo after removing one keeps its ticks) */
+  setHabits(habits: Habit[]): void;
   logWeight(date: string, kg: number): void;
   removeWeight(date: string): void;
   setPlan(style: PlanStyle, goal: Goal | null): void;
@@ -281,6 +283,7 @@ export const useStore = create<State>()(
         }),
       addHabit: (name) => set((s) => ({ habits: [...s.habits, { id: uid(), name: name.trim() }] })),
       removeHabit: (id) => set((s) => ({ habits: s.habits.filter((h) => h.id !== id) })),
+      setHabits: (habits) => set({ habits }),
 
       logWeight: (date, kg) =>
         set((s) => ({

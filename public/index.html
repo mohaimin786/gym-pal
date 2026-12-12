@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="round" data-ground="sand" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym Pal: workout log and food diary for gym-goers</title>
+<meta name="description" content="Pick a program, log each set beside last session’s numbers and track meals against a calorie target from your height, weight and goal. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gym Pal: workout log and food diary for gym-goers">
+<meta property="og:description" content="Five programs, a set-by-set logger and a food diary with a calorie target. Free, in your browser.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f6f0eb">
+<!-- <link rel="canonical" href="https://[the domain on Hostinger]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preload" href="fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f6f0eb; --p-surface: #ebe0d9; --p-ink: #2c2325; --p-muted: #6a5d5e;
+  --p-accent: #9a3c4c; --p-accent-ink: #ffffff; --p-action: #9a3c4c; --p-action-ink: #ffffff;
+  --p-inv-bg: #2c2325; --p-inv-surface: #382f31; --p-inv-ink: #f6f0eb; --p-inv-muted: #a39b99;
+  --p-inv-accent: #f6f0eb; --p-inv-accent-ink: #2c2325; --p-inv-action: #f6f0eb; --p-inv-action-ink: #2c2325;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/search/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/calendar/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<link rel="modulepreload" href="assets/moments/marquee-row/moment.js">
+<style>
+  /* hero art: the lit sand ground, one soft light, under the fluted glass */
+  .hero__art { background:
+      radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+      radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg) 80%, var(--ground-accent)), transparent 70%),
+      var(--ground-bg); }
+  .hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+  .ly-piece--main .ui-win__main { padding-right: var(--ly-cut-room); }
+  @media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+  .hero__proof { font-size: var(--t-small); color: var(--muted); }
+  /* the hero window: room for the longest exercise name and the last-time numbers */
+  @container ui-win (min-width: 540px) {
+    .hero__art .ui-win__cols, .hero__art .ui-win__row { grid-template-columns: 24px 124px minmax(0, 1fr) 64px 28px; column-gap: 10px; }
+  }
+
+  /* the result card over the window */
+  .gp-note { background: #fff; color: #231c1e; border-radius: 14px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text); text-align: left;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 18px 40px -18px rgb(44 35 37 / .45); }
+  .gp-note__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .gp-note__head b { font: 600 14px/1.3 var(--font-text); }
+  .gp-chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 13px; font-weight: 500; background: #e4efe7; color: #23613e; white-space: nowrap; }
+  .gp-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .gp-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #4a3f41; border-top: 1px solid rgb(0 0 0 / .06); }
+  .gp-note__head + .gp-note__line { border-top: 0; }
+  .gp-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e4efe7; color: #23613e; font-style: normal; font-size: 12px; font-weight: 700; }
+  .gp-note__line i.up { background: #f4e2e5; color: #8d3242; }
+  .gp-note__line b { font-weight: 500; color: #1d1718; }
+
+  /* app-frame (sections-library.md, app-frame) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; } .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; } .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) { .app.ui { grid-template-rows: minmax(0, 1fr); } .app > .app__pane--list { display: none; } .app > .app__pane + .app__pane { border-top: 0; } }
+
+  /* the open session in the app frame: Gym Pal's own logger */
+  .gp-log { padding: 20px 24px; font: 400 14px/1.4 var(--font-text); color: var(--u-ink); }
+  .gp-log__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--u-line); }
+  .gp-log__title { font: 600 18px/1.2 var(--font-text); letter-spacing: -0.01em; }
+  .gp-log__meta { color: var(--u-muted); font-size: 13px; margin-top: 2px; }
+  .gp-log__finish { height: 32px; padding: 0 14px; border-radius: 99px; display: inline-flex; align-items: center; font-weight: 500; font-size: 13px; background: var(--u-ink); color: var(--u-bg); }
+  .gp-ex { padding: 16px 0 6px; }
+  .gp-ex + .gp-ex { border-top: 1px solid var(--u-line); }
+  .gp-ex__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .gp-ex__head b { font-weight: 600; font-size: 15px; }
+  .gp-ex__head span { color: var(--u-muted); font-size: 13px; }
+  .gp-set { display: grid; grid-template-columns: 36px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 32px; align-items: center; gap: 10px; height: 40px; font-variant-numeric: tabular-nums; }
+  .gp-set--cols { height: 24px; font-size: 12px; color: var(--u-muted); text-transform: uppercase; letter-spacing: .04em; }
+  .gp-set > span:nth-child(2) { color: var(--u-muted); font: 400 13px/1 var(--font-mono); }
+  .gp-in { height: 32px; border-radius: 8px; background: var(--u-fill); display: flex; align-items: center; padding: 0 10px; font: 500 14px/1 var(--font-mono); }
+  .gp-in:empty::before { content: "–"; color: var(--u-soft); }
+  .gp-tick { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--u-line-2); }
+  .gp-set.is-done .gp-tick { background: #2f6b4a; box-shadow: none; color: #fff; }
+  .gp-set.is-done .gp-in { background: #e7f0ea; }
+  .gp-tick svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .gp-rest { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px 46px; height: 36px; padding: 0 6px 0 14px; border-radius: 99px; background: var(--u-tint); color: var(--u-accent-text); width: fit-content; font-size: 13px; font-weight: 500; }
+  .gp-rest b { font: 500 14px/1 var(--font-mono); }
+  .gp-rest span { height: 26px; padding: 0 10px; border-radius: 99px; display: inline-flex; align-items: center; background: var(--u-bg); color: var(--u-ink); }
+  @media (max-width: 639px) { .gp-log { padding: 16px; } .gp-set { grid-template-columns: 28px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .8fr) 28px; gap: 8px; } .gp-rest { margin-left: 0; } }
+
+  /* the food cards: one --p-h for the group */
+  #food .panel { --p-h: 336px; }
+  @media (max-width: 639px) { #food .panel { --p-h: 220px; } }
+
+  /* the progress tabs: the weight chart and the bests list are Gym Pal's own screens */
+  .gp-w { width: 100%; padding: 20px 22px 18px; font: 400 14px/1.4 var(--font-text); color: var(--u-ink); }
+  .gp-w__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .gp-w__label { font-size: 13px; color: var(--u-muted); }
+  .gp-w__num { display: block; font: 600 32px/1.1 var(--font-text); letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .gp-w__sub { font-size: 13px; color: var(--u-muted); }
+  .gp-w__key { display: flex; gap: 14px; font-size: 12px; color: var(--u-muted); }
+  .gp-w__key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .gp-w__key i.dot { background: color-mix(in oklab, var(--u-ink) 28%, var(--u-bg)); }
+  .gp-w__key i.line { height: 3px; width: 14px; border-radius: 2px; background: var(--u-accent); vertical-align: 2px; }
+  .gp-w svg { display: block; width: 100%; height: 190px; margin-top: 16px; overflow: visible; }
+  .gp-w__grid { stroke: var(--u-line); stroke-width: 1; fill: none; }
+  .gp-w__dots { fill: color-mix(in oklab, var(--u-ink) 28%, var(--u-bg)); }
+  .gp-w__avg { fill: none; stroke: var(--u-accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .gp-w__axis { display: flex; justify-content: space-between; margin-top: 8px; font: 400 12px/1 var(--font-mono); color: var(--u-muted); }
+  .gp-bests { width: 100%; padding: 6px 0; font: 400 14px/1.4 var(--font-text); color: var(--u-ink); }
+  .gp-bests__list { list-style: none; margin: 0; padding: 0 22px; }
+  .gp-bests__list li { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; align-items: center; gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--u-line); }
+  .gp-bests__list li:first-child { border-top: 0; }
+  .gp-bests__lift { font-weight: 500; }
+  .gp-bests__when { grid-column: 1; grid-row: 2; font-size: 12px; color: var(--u-muted); }
+  .gp-bests__set { grid-column: 2; grid-row: 1 / 3; font: 400 13px/1 var(--font-mono); color: var(--u-muted); }
+  .gp-bests__max { grid-column: 3; grid-row: 1 / 3; text-align: right; font: 600 16px/1 var(--font-text); font-variant-numeric: tabular-nums; }
+  .gp-bests__new { color: var(--u-accent-text); }
+
+  /* the statement: centred in its screen, last week and today side by side */
+  #method { min-height: var(--g-screen, min(76svh, 760px)); display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); }
+  .gp-pair { display: flex; align-items: flex-end; gap: var(--s-6); margin: 0; align-self: end; }
+  .gp-pair dd { margin: 0; white-space: nowrap; }
+  .gp-pair > div + div { padding-left: var(--s-6); border-left: 1px solid var(--line-strong); }
+  .gp-pair__now { color: var(--accent); }
+  @media (max-width: 767px) { .gp-pair { margin-top: var(--s-5); } }
+
+  /* the halo section is a one-column grid: hold the column to the page so the moving exercise row cannot widen it */
+  .section.bg-halo { grid-template-columns: minmax(0, 1fr); }
+  #programs .wrap > * { min-width: 0; }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero collage, nav nav-mega, close close-type, footer footer-statement, rhythm dark-band, buttons tonal,
+     mark dots, palette plaster-rose (a gym's chalky plaster wall and the deep red of a 25 kg bumper plate),
+     type host, radius round, ground sand, grounds #programs bg-halo and #faq bg-band
+     effect: fluted-glass in the hero art (held still); card ground silk-folds on #food
+     moments: liquid-type (#method, the statement), marquee-row (the last row of #programs) -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>Gym Pal</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#workouts">Training <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Train</p>
+              <a href="#workouts">Workout logger<span>Last session beside each set</span></a>
+              <a href="#workouts">Rest timer<span>Starts when you tick a set</span></a>
+              <a href="#programs">Exercise library<span>49 exercises with how-to cues</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Plan</p>
+              <a href="#programs">Programs<span>Three to six days a week</span></a>
+              <a href="#progress">Personal bests<span>Estimated one-rep maxes</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#programs">
+              <div class="panel">
+                <div class="stage stage--fade-br"><div class="at-corner" style="--ax:24px;--ay:24px">
+                  <div class="ui ui-panel ui-checks" data-ui="checklist">
+                    <div class="ui-checks__head"><div class="ui-title">Full body A</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 5</div></div>
+                    <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                    <ul class="ui-checks__list">
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Back squat, 3 × 6–8</span></li>
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Bench press, 3 × 6–8</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Barbell row, 3 × 8–10</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Lateral raise, 2 × 12–15</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Plank, 3 × 30–45 s</span></li>
+                    </ul>
+                  </div>
+                </div></div>
+              </div>
+              <span class="t-card">Full body, 3 days</span>
+              <span class="t-small muted">The program most people start on</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item">
+        <a class="nav__link" href="#food">Food <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Track</p>
+              <a href="#food">Food diary<span>119 foods, or a quick entry</span></a>
+              <a href="#food">Calorie target<span>From height, weight and goal</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Cook</p>
+              <a href="#food">Recipes<span>13 recipes with their macros</span></a>
+              <a href="#food">Meal plans<span>Scaled to your target</span></a>
+              <a href="#food">Grocery list<span>Adds up a plan in grams</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#progress">Progress</a></div>
+      <div class="nav__item"><a class="nav__link" href="#programs">Programs</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">FAQ</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="app/">Get your plan</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Workout log and food diary for gym-goers</h1>
+        <p class="hero__lead">Pick one of 5 programs, log each set beside last session’s numbers and track meals against a calorie target worked out from your height, weight and goal.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="app/">Get your plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#programs">See the programs</a></div>
+        <p class="hero__proof">Free, with no sign-up. Your log is saved in this browser.</p>
+      </div>
+      <div class="hero__art span-6 start-7" role="img" aria-label="Gym Pal's Upper A session with the bench press done, and a card saying the session was saved with a new best" data-fx="fluted-glass" data-fx-seed="4127" data-fx-params='{"speed":0,"calmX":0.3,"calmY":0.8}'>
+        <div class="ly-piece ly-piece--main" aria-hidden="true">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Queued" data-work="Lifting" data-done="Done">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><span class="mark" data-mark="dots" aria-hidden="true" style="width:14px;height:14px"></span>Train <i>/</i> <b>Upper A</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8.5" r="5"/><path d="M8 6v2.5l1.5 1M6.5 2h3"/></svg><span class="ui-win__ph">38:12</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Today</span>
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2 8h12M4 5.5v5M12 5.5v5M2 6.5v3M14 6.5v3"/></svg>Train<em>6</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4.5 2v4.5a1.5 1.5 0 0 0 3 0V2M6 8v6M11.5 14V2c-1.4.6-2.5 2-2.5 4v3h2.5"/></svg>Food</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 13.5h11M4 11l3-3.5 2.5 2L13 5"/></svg>Progress</span>
+                <span class="ui-win__label">Program</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">4×</span>Upper / lower</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Exercise</span><span>Last time</span><span>Status</span><span>Rest</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">4×</span><span class="ui-win__who">Bench press</span><span class="ui-win__sub">60 kg × 8</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">3:00</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">4×</span><span class="ui-win__who">Barbell row</span><span class="ui-win__sub">55 kg × 8</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">2:30</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">3×</span><span class="ui-win__who">Overhead press</span><span class="ui-win__sub">35 kg × 9</span><span class="ui-win__st is-you" data-st>Now</span><span class="ui-win__age">2:30</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">3×</span><span class="ui-win__who">Lat pulldown</span><span class="ui-win__sub">50 kg × 12</span><span class="ui-win__st" data-st>Next</span><span class="ui-win__age">1:30</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">2×</span><span class="ui-win__who">Dumbbell curl</span><span class="ui-win__sub">12 kg × 12</span><span class="ui-win__st" data-st>Next</span><span class="ui-win__age">1:00</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">2×</span><span class="ui-win__who">Triceps pushdown</span><span class="ui-win__sub">25 kg × 11</span><span class="ui-win__st" data-st>Next</span><span class="ui-win__age">1:00</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ly-piece ly-piece--note gp-note" aria-hidden="true" data-ly-steps="700">
+          <div class="gp-note__head"><b>Upper A</b><span class="gp-chip" data-step data-step-at="4">Saved</span></div>
+          <div class="gp-note__line" data-step><i class="up">↑</i><span><b>Bench press</b> 62.5 kg × 8, a new best</span></div>
+          <div class="gp-note__line" data-step><i>✓</i><span><b>18 sets</b> in 54 minutes</span></div>
+          <div class="gp-note__line" data-step><i>✓</i><span><b>7,498 kg</b> lifted in total</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="workouts" aria-labelledby="workouts-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="workouts-h">A logger that remembers last session</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead muted">Each set row shows the weight and reps from last time, so you know the number to beat. Tick a set and the rest timer starts.</p>
+          <a class="link" href="app/train">Open the logger</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="Gym Pal's training history beside today's Lower B session: three deadlift sets done at 122.5 kg, last time's 120 kg beside each, and a rest timer running" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Queued" data-work="Lifting" data-done="Done">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><span class="mark" data-mark="dots" aria-hidden="true" style="width:14px;height:14px"></span>Train <i>/</i> <b>History</b></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2 8h12M4 5.5v5M12 5.5v5M2 6.5v3M14 6.5v3"/></svg>History<em>41</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 3.5h10M3 8h10M3 12.5h6"/></svg>Program</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m8 2 1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1L2 6.3l4.2-.5z"/></svg>Bests</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Day</span><span>Session</span><span>Status</span><span>Time</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row is-sel" data-row><span class="ui-avatar" data-tone="1">Sa</span><span class="ui-win__who">Sat 12 Dec</span><span class="ui-win__sub">Lower B · 5 exercises</span><span class="ui-win__st is-you" data-st>Now</span><span class="ui-win__age">31m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">Th</span><span class="ui-win__who">Thu 10 Dec</span><span class="ui-win__sub">Upper B · 18 sets · 7,210 kg</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">50m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">Tu</span><span class="ui-win__who">Tue 8 Dec</span><span class="ui-win__sub">Lower A · 19 sets · 9,860 kg</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">61m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">Mo</span><span class="ui-win__who">Mon 7 Dec</span><span class="ui-win__sub">Upper A · 18 sets · 7,320 kg</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">54m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">Fr</span><span class="ui-win__who">Fri 4 Dec</span><span class="ui-win__sub">Lower B · 15 sets · 8,940 kg</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">47m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">Th</span><span class="ui-win__who">Thu 3 Dec</span><span class="ui-win__sub">Upper B · 18 sets · 7,050 kg</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">49m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">Tu</span><span class="ui-win__who">Tue 1 Dec</span><span class="ui-win__sub">Lower A · 19 sets · 9,620 kg</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">58m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">Mo</span><span class="ui-win__who">Mon 30 Nov</span><span class="ui-win__sub">Upper A · 18 sets · 7,140 kg</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">52m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">Fr</span><span class="ui-win__who">Fri 27 Nov</span><span class="ui-win__sub">Lower B · 15 sets · 8,700 kg</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">46m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">Th</span><span class="ui-win__who">Thu 26 Nov</span><span class="ui-win__sub">Upper B · 18 sets · 6,980 kg</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">51m</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="ui-panel gp-log">
+            <div class="gp-log__head">
+              <div><p class="gp-log__title">Lower B</p><p class="gp-log__meta">Saturday 12 December · 31 min</p></div>
+              <span class="gp-log__finish">Finish</span>
+            </div>
+            <div class="gp-ex">
+              <div class="gp-ex__head"><b>Deadlift</b><span>3 × 5 · rest 3:00</span></div>
+              <div class="gp-set gp-set--cols"><span>Set</span><span>Last time</span><span>kg</span><span>Reps</span><span></span></div>
+              <div class="gp-set is-done"><span>1</span><span>120 × 5</span><span class="gp-in">122.5</span><span class="gp-in">5</span><span class="gp-tick"><svg viewBox="0 0 16 16"><path d="m3.5 8.3 2.8 2.8 6.2-6.4"/></svg></span></div>
+              <div class="gp-set is-done"><span>2</span><span>120 × 5</span><span class="gp-in">122.5</span><span class="gp-in">5</span><span class="gp-tick"><svg viewBox="0 0 16 16"><path d="m3.5 8.3 2.8 2.8 6.2-6.4"/></svg></span></div>
+              <div class="gp-set is-done"><span>3</span><span>120 × 5</span><span class="gp-in">122.5</span><span class="gp-in">5</span><span class="gp-tick"><svg viewBox="0 0 16 16"><path d="m3.5 8.3 2.8 2.8 6.2-6.4"/></svg></span></div>
+              <div class="gp-rest">Rest <b>1:12</b><span>+30 s</span><span>Skip</span></div>
+            </div>
+            <div class="gp-ex">
+              <div class="gp-ex__head"><b>Bulgarian split squat</b><span>3 × 8–10 · rest 1:30</span></div>
+              <div class="gp-set gp-set--cols"><span>Set</span><span>Last time</span><span>kg</span><span>Reps</span><span></span></div>
+              <div class="gp-set"><span>1</span><span>16 × 10</span><span class="gp-in">18</span><span class="gp-in"></span><span class="gp-tick"></span></div>
+              <div class="gp-set"><span>2</span><span>16 × 9</span><span class="gp-in">18</span><span class="gp-in"></span><span class="gp-tick"></span></div>
+              <div class="gp-set"><span>3</span><span>16 × 8</span><span class="gp-in">18</span><span class="gp-in"></span><span class="gp-tick"></span></div>
+            </div>
+            <div class="gp-ex">
+              <div class="gp-ex__head"><b>Hip thrust</b><span>3 × 8–12 · rest 2:00</span></div>
+              <div class="gp-set gp-set--cols"><span>Set</span><span>Last time</span><span>kg</span><span>Reps</span><span></span></div>
+              <div class="gp-set"><span>1</span><span>90 × 12</span><span class="gp-in">100</span><span class="gp-in"></span><span class="gp-tick"></span></div>
+              <div class="gp-set"><span>2</span><span>90 × 11</span><span class="gp-in">100</span><span class="gp-in"></span><span class="gp-tick"></span></div>
+              <div class="gp-set"><span>3</span><span>90 × 10</span><span class="gp-in">100</span><span class="gp-in"></span><span class="gp-tick"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="food" aria-labelledby="food-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="food-h">Food, counted against your target. <span class="muted">Search it, plan it, shop for it.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Searches 119 foods</h3>
+            <p>Type “chicken” and pick grams or a serving. Calories, protein, carbs and fat are counted per 100 g.</p>
+            <div class="panel" data-fx="silk-folds" data-fx-seed="4127" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:56px;--ay-sm:24px" data-ui-loop>
+                <div class="ui ui-panel ui-search" data-ui="search">
+                  <div class="ui-search__field">
+                    <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                    <span class="ui-search__q"><span data-search-q>chicken</span><i class="ui-search__caret"></i></span>
+                    <kbd class="ui-search__kbd">Lunch</kbd>
+                  </div>
+                  <div class="ui-search__group">Foods, per 100 g</div>
+                  <ul class="ui-search__list" data-search-list>
+                    <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4.5 2v4.5a1.5 1.5 0 0 0 3 0V2M6 8v6M11.5 14V2c-1.4.6-2.5 2-2.5 4v3h2.5"/></svg></span><span class="ui-search__t"><b>Chicken</b> breast, cooked</span><span class="ui-search__m">165 kcal</span></li>
+                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4.5 2v4.5a1.5 1.5 0 0 0 3 0V2M6 8v6M11.5 14V2c-1.4.6-2.5 2-2.5 4v3h2.5"/></svg></span><span class="ui-search__t"><b>Chicken</b> breast, raw</span><span class="ui-search__m">120 kcal</span></li>
+                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4.5 2v4.5a1.5 1.5 0 0 0 3 0V2M6 8v6M11.5 14V2c-1.4.6-2.5 2-2.5 4v3h2.5"/></svg></span><span class="ui-search__t"><b>Chicken</b> thigh, skinless, cooked</span><span class="ui-search__m">209 kcal</span></li>
+                  </ul>
+                  <div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to add</span></div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Works out your calorie target</h3>
+            <p>Height, weight, age and activity go into the Mifflin-St Jeor formula, then your goal moves it 20% down or 10% up.</p>
+            <div class="panel" data-fx="silk-folds" data-fx-seed="5310" data-fx-params='{"drift":0}'>
+              <div class="dg" data-dg-still data-diagram='{"layout":"lanes","alt":"Height, weight and age give a 2,240 kcal target, split into 164 g of protein, 62 g of fat and 256 g of carbs.","input":{"label":"182 cm, 82 kg, 31","icon":"ui:ruler","sub":"Active 3 days a week"},"core":{"label":"2,240 kcal","icon":"ui:flame"},"lanes":[{"label":"Protein 164 g","icon":"ui:egg","done":true,"sub":"2 g per kg"},{"label":"Fat 62 g","icon":"ui:droplet","done":true,"sub":"25% of calories"},{"label":"Carbs 256 g","icon":"ui:wheat","done":true,"sub":"The rest"}]}'></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Writes your grocery list</h3>
+          <p>Pick a three-day meal plan built from 13 recipes. Portions scale to your target and each ingredient is added up in grams.</p>
+          <div class="panel" data-fx="silk-folds" data-fx-seed="6021" data-fx-params='{"drift":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:56px;--ay-sm:24px">
+              <div class="ui ui-panel ui-checks" data-ui="checklist">
+                <div class="ui-checks__head"><div class="ui-title">Lose fat, 3 days</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 5</div></div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Greek yogurt, 0% fat, 710 g</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Cottage cheese, 520 g</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Strawberries, 310 g</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">White rice, dry, 290 g</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Broccoli, 290 g</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Shows each day against target</h3>
+          <p>The food diary keeps a running total by meal, and your last 14 days sit side by side as bars.</p>
+          <div class="panel" data-fx="silk-folds" data-fx-seed="7044" data-fx-params='{"drift":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:56px;--ay-sm:24px">
+              <div class="ui ui-panel ui-stat" data-ui="stat" data-ui-opts='{"fill":true}' data-values="2210,2350,1980,2240,2105,2278,2290,2150,2010,2330,2185,1940,2270,2185" data-prev="2350,2420,2290,2380,2260,2410,2330,2300,2250,2390,2310,2280,2340,2300">
+                <div class="ui-stat__head">
+                  <div class="ui-stat__top">
+                    <span class="ui-stat__label">Calories, average a day</span>
+                    <span class="ui-stat__range">Last 14 days<svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></span>
+                  </div>
+                  <div class="ui-stat__line">
+                    <span class="ui-stat__num" data-stat-num>2,180</span>
+                    <span class="ui-chip ui-chip--plain ui-stat__delta">60 under</span>
+                    <span class="ui-stat__sub">your 2,240 target</span>
+                  </div>
+                </div>
+                <div class="ui-stat__chart">
+                  <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                    <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                    <g class="ui-stat__bars"></g>
+                  </svg>
+                  <div class="ui-stat__axis" aria-hidden="true"><span>29 Nov</span><span>5 Dec</span><span>Today</span></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="method" aria-labelledby="method-h">
+    <div class="wrap stack-6">
+      <h2 class="mo-lt__type" id="method-h" data-moment="liquid-type" data-moment-opts='{"strength": 1}'>Beat last week’s numbers</h2>
+      <div class="grid">
+        <p class="t-lead span-6">Add 2.5 kg or one more rep to what you did last time. Gym Pal keeps last time on screen, so the next number is never a guess.</p>
+        <dl class="gp-pair span-5 start-8">
+          <div class="stack-2"><dt class="t-label muted">Last week</dt><dd class="t-stat">60 × 8</dd></div>
+          <div class="stack-2"><dt class="t-label muted">Today</dt><dd class="t-stat gp-pair__now">62.5 × 8</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="progress" aria-labelledby="progress-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <div class="section-head">
+            <h2 id="progress-h">Charts for weight, bests and training days</h2>
+            <p>Each one fills in from what you log.</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Progress">
+            <button class="tab" role="tab" aria-selected="true" aria-controls="tab-1 screen-1" id="t-1">Track body weight</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-2 screen-2" id="t-2">Check your bests</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-3 screen-3" id="t-3">Keep a streak</button>
+          </div>
+          <div role="tabpanel" id="tab-1" aria-labelledby="t-1" class="stack-4">
+            <p>Weigh in each morning and Gym Pal draws a 7-day average through the daily dots. One salty dinner stops looking like a kilo gained.</p>
+            <a class="link" href="app/progress">See the weight chart</a>
+          </div>
+          <div role="tabpanel" id="tab-2" aria-labelledby="t-2" class="stack-4" hidden>
+            <p>Every finished set is checked against your best for that lift with the Epley estimate of a one-rep max. New bests are listed when you finish.</p>
+            <a class="link" href="app/progress">See your bests</a>
+          </div>
+          <div role="tabpanel" id="tab-3" aria-labelledby="t-3" class="stack-4" hidden>
+            <p>Each day with a session, a meal or a habit logged adds to your streak. The calendar marks the days you trained.</p>
+            <a class="link" href="app/progress">See the calendar</a>
+          </div>
+        </div>
+        <div class="frame frame--split span-6 start-7">
+          <div class="stage stage--fade-br">
+            <div class="at-corner to-edge" id="screen-1" style="--ax:56px;--ay:56px" role="tabpanel" aria-labelledby="t-1">
+              <div class="ui ui-panel gp-w" role="img" aria-label="Body weight over six weeks: daily weigh-ins scatter around a 7-day average that falls from 83.2 to 81.4 kg">
+                <div class="gp-w__head">
+                  <div><span class="gp-w__label">Body weight, 7-day average</span><span class="gp-w__num">81.4 kg</span><span class="gp-w__sub">1.8 kg down in 5 weeks</span></div>
+                  <div class="gp-w__key"><span><i class="dot"></i>Weigh-in</span><span><i class="line"></i>Average</span></div>
+                </div>
+                <svg viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="gp-w__grid" d="M0 138.0H400M0 106.0H400M0 74.0H400M0 42.0H400"/>
+                  <g class="gp-w__dots"><circle cx="4.0" cy="67.6" r="2.4"/><circle cx="13.6" cy="70.8" r="2.4"/><circle cx="23.1" cy="58.0" r="2.4"/><circle cx="32.7" cy="74.0" r="2.4"/><circle cx="42.2" cy="61.2" r="2.4"/><circle cx="51.8" cy="67.6" r="2.4"/><circle cx="61.4" cy="80.4" r="2.4"/><circle cx="70.9" cy="67.6" r="2.4"/><circle cx="80.5" cy="83.6" r="2.4"/><circle cx="90.0" cy="77.2" r="2.4"/><circle cx="99.6" cy="90.0" r="2.4"/><circle cx="109.2" cy="93.2" r="2.4"/><circle cx="118.7" cy="86.8" r="2.4"/><circle cx="128.3" cy="77.2" r="2.4"/><circle cx="137.9" cy="99.6" r="2.4"/><circle cx="147.4" cy="99.6" r="2.4"/><circle cx="157.0" cy="86.8" r="2.4"/><circle cx="166.5" cy="80.4" r="2.4"/><circle cx="176.1" cy="90.0" r="2.4"/><circle cx="185.7" cy="96.4" r="2.4"/><circle cx="195.2" cy="80.4" r="2.4"/><circle cx="204.8" cy="106.0" r="2.4"/><circle cx="214.3" cy="83.6" r="2.4"/><circle cx="223.9" cy="99.6" r="2.4"/><circle cx="233.5" cy="106.0" r="2.4"/><circle cx="243.0" cy="109.2" r="2.4"/><circle cx="252.6" cy="106.0" r="2.4"/><circle cx="262.1" cy="93.2" r="2.4"/><circle cx="271.7" cy="115.6" r="2.4"/><circle cx="281.3" cy="106.0" r="2.4"/><circle cx="290.8" cy="106.0" r="2.4"/><circle cx="300.4" cy="118.8" r="2.4"/><circle cx="310.0" cy="115.6" r="2.4"/><circle cx="319.5" cy="131.6" r="2.4"/><circle cx="329.1" cy="134.8" r="2.4"/><circle cx="338.6" cy="131.6" r="2.4"/><circle cx="348.2" cy="118.8" r="2.4"/><circle cx="357.8" cy="125.2" r="2.4"/><circle cx="367.3" cy="131.6" r="2.4"/><circle cx="376.9" cy="122.0" r="2.4"/><circle cx="386.4" cy="125.2" r="2.4"/><circle cx="396.0" cy="131.6" r="2.4"/></g>
+                  <path class="gp-w__avg" d="M4.0 66.2 L13.6 67.8 L23.1 64.1 L32.7 66.2 L42.2 64.9 L51.8 65.2 L61.4 67.1 L70.9 67.1 L80.5 69.0 L90.0 71.7 L99.6 74.0 L109.2 78.6 L118.7 81.3 L128.3 80.9 L137.9 85.4 L147.4 87.7 L157.0 89.1 L166.5 87.7 L176.1 87.3 L185.7 88.6 L195.2 89.1 L204.8 90.0 L214.3 87.7 L223.9 89.5 L233.5 93.2 L243.0 95.9 L252.6 97.3 L262.1 99.1 L271.7 100.5 L281.3 103.7 L290.8 104.6 L300.4 106.5 L310.0 107.4 L319.5 111.0 L329.1 117.0 L338.6 119.3 L348.2 121.1 L357.8 123.8 L367.3 125.7 L376.9 126.6 L386.4 125.7 L396.0 125.2"/>
+                </svg>
+                <div class="gp-w__axis"><span>31 Oct</span><span>21 Nov</span><span>Today</span></div>
+              </div>
+            </div>
+            <div class="at-corner to-edge" id="screen-2" style="--ax:56px;--ay:56px" role="tabpanel" aria-labelledby="t-2" hidden>
+              <div class="ui ui-panel gp-bests" role="img" aria-label="Personal bests: bench press 62.5 kg for 8, an estimated 79 kg one-rep max, set today, and four other lifts">
+                <div class="ui-head"><div class="ui-title">Personal bests</div><span class="ui-spacer"></span><div class="ui-meta">Estimated max</div></div>
+                <ul class="gp-bests__list">
+                  <li><span class="gp-bests__lift">Bench press</span><span class="gp-bests__when gp-bests__new">New today</span><span class="gp-bests__set">62.5 kg × 8</span><span class="gp-bests__max">79 kg</span></li>
+                  <li><span class="gp-bests__lift">Deadlift</span><span class="gp-bests__when">Fri 4 Dec</span><span class="gp-bests__set">122.5 kg × 5</span><span class="gp-bests__max">143 kg</span></li>
+                  <li><span class="gp-bests__lift">Hip thrust</span><span class="gp-bests__when">Fri 4 Dec</span><span class="gp-bests__set">100 kg × 10</span><span class="gp-bests__max">133 kg</span></li>
+                  <li><span class="gp-bests__lift">Back squat</span><span class="gp-bests__when">Tue 8 Dec</span><span class="gp-bests__set">100 kg × 6</span><span class="gp-bests__max">120 kg</span></li>
+                  <li><span class="gp-bests__lift">Barbell row</span><span class="gp-bests__when">Mon 7 Dec</span><span class="gp-bests__set">60 kg × 8</span><span class="gp-bests__max">76 kg</span></li>
+                  <li><span class="gp-bests__lift">Overhead press</span><span class="gp-bests__when">Mon 7 Dec</span><span class="gp-bests__set">40 kg × 6</span><span class="gp-bests__max">48 kg</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="at-corner to-edge" id="screen-3" style="--ax:56px;--ay:56px" role="tabpanel" aria-labelledby="t-3" hidden data-ui-loop>
+              <div class="ui ui-panel ui-calendar" data-ui="calendar" data-start="7" data-end="12" data-month="Dec">
+                <div class="ui-cal__head">
+                  <div class="ui-cal__month">December <span>2026</span></div>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-chip ui-chip--plain ui-chip--ink" data-cal-range>6-day streak</span>
+                  <span class="ui-cal__nav" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M10 4 6 8l4 4"/></svg></span>
+                  <span class="ui-cal__nav" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></svg></span>
+                </div>
+                <div class="ui-cal__dow" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+                <div class="ui-cal__days">
+                  <span class="ui-cal__d is-out"><b>30</b></span><span class="ui-cal__d" data-d="1"><b>1</b></span><span class="ui-cal__d" data-d="2"><b>2</b></span><span class="ui-cal__d" data-d="3"><b>3</b></span><span class="ui-cal__d" data-d="4"><b>4</b></span><span class="ui-cal__d" data-d="5"><b>5</b></span><span class="ui-cal__d" data-d="6"><b>6</b></span>
+                  <span class="ui-cal__d is-start" data-d="7"><b>7</b></span><span class="ui-cal__d is-in" data-d="8"><b>8</b></span><span class="ui-cal__d is-in" data-d="9"><b>9</b></span><span class="ui-cal__d is-in" data-d="10"><b>10</b></span><span class="ui-cal__d is-in" data-d="11"><b>11</b></span><span class="ui-cal__d is-end is-today" data-d="12"><b>12</b></span><span class="ui-cal__d" data-d="13"><b>13</b></span>
+                  <span class="ui-cal__d is-mark" data-d="14"><b>14</b></span><span class="ui-cal__d" data-d="15"><b>15</b></span><span class="ui-cal__d" data-d="16"><b>16</b></span><span class="ui-cal__d" data-d="17"><b>17</b></span><span class="ui-cal__d" data-d="18"><b>18</b></span><span class="ui-cal__d" data-d="19"><b>19</b></span><span class="ui-cal__d" data-d="20"><b>20</b></span>
+                  <span class="ui-cal__d" data-d="21"><b>21</b></span><span class="ui-cal__d" data-d="22"><b>22</b></span><span class="ui-cal__d" data-d="23"><b>23</b></span><span class="ui-cal__d" data-d="24"><b>24</b></span><span class="ui-cal__d" data-d="25"><b>25</b></span><span class="ui-cal__d" data-d="26"><b>26</b></span><span class="ui-cal__d" data-d="27"><b>27</b></span>
+                  <span class="ui-cal__d" data-d="28"><b>28</b></span><span class="ui-cal__d" data-d="29"><b>29</b></span><span class="ui-cal__d" data-d="30"><b>30</b></span><span class="ui-cal__d" data-d="31"><b>31</b></span><span class="ui-cal__d is-out"><b>1</b></span><span class="ui-cal__d is-out"><b>2</b></span><span class="ui-cal__d is-out"><b>3</b></span>
+                </div>
+                <div class="ui-cal__events">
+                  <div class="ui-cal__ev" data-ev="7"><span class="ui-cal__date"><b>7</b><i>Dec</i></span><span class="ui-cal__evtext"><span class="ui-cal__evtitle">Upper A</span><span class="ui-cal__evsub">18 sets in 54 minutes</span></span></div>
+                  <div class="ui-cal__ev" data-ev="10"><span class="ui-cal__date"><b>10</b><i>Dec</i></span><span class="ui-cal__evtext"><span class="ui-cal__evtitle">Upper B</span><span class="ui-cal__evsub">18 sets in 50 minutes</span></span></div>
+                  <div class="ui-cal__ev" data-ev="14"><span class="ui-cal__date"><b>14</b><i>Dec</i></span><span class="ui-cal__evtext"><span class="ui-cal__evtitle">Upper A, next</span><span class="ui-cal__evsub">The bench press starts at 62.5 kg</span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="habits" aria-labelledby="habits-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <h2 id="habits-h">Water, sleep and steps on the Today screen</h2>
+          <p class="t-lead">Tap a glass to add 250 ml. Enter last night’s hours and the step count from your phone, then tick off habits of your own, like creatine or ten minutes of stretching.</p>
+          <ul class="stack-2">
+            <li>Water target: 35 ml per kg of body weight</li>
+            <li>Sleep and steps: a 7-day average beside today’s</li>
+            <li>Your own habits: one tick each a day</li>
+          </ul>
+          <a class="link" href="app/today">Open Today</a>
+        </div>
+        <div class="frame frame--split span-6 start-7">
+          <div class="stage stage--fade-b"><div class="at-corner" style="--ax:56px;--ay:56px" data-ui-loop>
+            <div class="ui ui-panel ui-toggles" data-ui="toggles">
+              <div class="ui-head">
+                <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+                <div class="ui-title">Today, Saturday</div>
+                <span class="ui-spacer"></span>
+                <div class="ui-meta" data-tg-count>4 of 5 done</div>
+              </div>
+              <ul class="ui-toggles__list">
+                <li class="ui-tg">
+                  <span class="ui-tg__text"><span class="ui-tg__label">Water, 2.9 litres</span><span class="ui-tg__sub">11 glasses of 250 ml</span></span>
+                  <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Water target reached"><i></i></button>
+                </li>
+                <li class="ui-tg">
+                  <span class="ui-tg__text"><span class="ui-tg__label">Sleep, 7 h 20 min</span><span class="ui-tg__sub">7-day average 7 h 05 min</span></span>
+                  <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Sleep logged"><i></i></button>
+                </li>
+                <li class="ui-tg">
+                  <span class="ui-tg__text"><span class="ui-tg__label">Steps, 8,412</span><span class="ui-tg__sub">7-day average 9,130</span></span>
+                  <button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Steps target reached"><i></i></button>
+                </li>
+                <li class="ui-tg">
+                  <span class="ui-tg__text"><span class="ui-tg__label">Creatine</span><span class="ui-tg__sub">5 g with breakfast</span></span>
+                  <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Creatine taken"><i></i></button>
+                </li>
+                <li class="ui-tg">
+                  <span class="ui-tg__text"><span class="ui-tg__label">Stretching</span><span class="ui-tg__sub">10 minutes after training</span></span>
+                  <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Stretching done"><i></i></button>
+                </li>
+              </ul>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-halo" id="programs" aria-labelledby="programs-h">
+    <div class="wrap stack-7">
+      <div class="grid grid--top">
+        <div class="span-5 stack-6">
+          <h2 id="programs-h">Five programs, three to six days a week</h2>
+          <p class="t-lead">Each session lists its exercises, sets and rep ranges. Swap any exercise for another that works the same muscles.</p>
+          <a class="link" href="app/train">See every session</a>
+        </div>
+        <ul class="rows span-6 start-7">
+          <li><span class="rows__name">Full body</span><p>Squat, press and row in every session. Where most people start.</p><span class="rows__value">3 days · Gym</span></li>
+          <li><span class="rows__name">Upper / lower</span><p>Upper body and lower body, twice each a week.</p><span class="rows__value">4 days · Gym</span></li>
+          <li><span class="rows__name">Push / pull / legs</span><p>Pushing, pulling and legs, each twice a week.</p><span class="rows__value">6 days · Gym</span></li>
+          <li><span class="rows__name">Home, no equipment</span><p>Bodyweight only. A table and a chair stand in for the bar and the bench.</p><span class="rows__value">3 days · Home</span></li>
+          <li><span class="rows__name">Dumbbells and a bench</span><p>A pair of adjustable dumbbells and a flat bench, full body.</p><span class="rows__value">3 days · Home</span></li>
+        </ul>
+      </div>
+      <div data-moment="marquee-row" data-moment-opts='{"speed": 36}' aria-label="Some of the 49 exercises">
+        <ul class="mo-mq__track"><li>Back squat</li><li>Bench press</li><li>Deadlift</li><li>Overhead press</li><li>Barbell row</li><li>Pull-up</li><li>Romanian deadlift</li><li>Hip thrust</li><li>Bulgarian split squat</li><li>Lat pulldown</li><li>Dip</li><li>Push-up</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-band" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions</h2>
+          <p class="muted">About cost, your data and the numbers.</p>
+          <a class="link" href="privacy.html">Read how your data is kept</a>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Is Gym Pal free?</h3><p>Yes. There is no paid plan and nothing to sign up for.</p></div>
+          <div class="faq__item"><h3>Where is my log kept?</h3><p>In this browser’s storage, on your device. Nothing is sent to a server, so clearing your browser data deletes it; Settings can export a backup file.</p></div>
+          <div class="faq__item"><h3>Can I use it on my phone and my laptop?</h3><p>Yes, but each keeps its own log. There is no sync between devices yet; move a log with Export and Import in Settings.</p></div>
+          <div class="faq__item"><h3>Is this medical or diet advice?</h3><p>No. The targets come from standard formulas for healthy adults. If you are under 18, pregnant or managing a condition, ask a doctor or dietitian first.</p></div>
+          <div class="faq__item"><h3>What equipment do I need?</h3><p>Three programs need a gym. One needs only a table and a chair, and one needs dumbbells and a bench.</p></div>
+          <div class="faq__item"><h3>Does it work in pounds?</h3><p>Yes. Choose kg or lb and cm or inches, and switch in Settings at any time.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Your numbers, a program and a target</h2>
+        <p class="t-small muted">Free. Your log stays in this browser.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="app/">Get your plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>Gym Pal</a>
+          <p class="footer__lede">A workout log, food diary and progress charts that run in your browser.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Training</h3><ul><li><a href="#workouts">Logger</a></li><li><a href="#programs">Programs</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Food</h3><ul><li><a href="#food">Food diary</a></li><li><a href="#method">Method</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Progress</h3><ul><li><a href="#progress">Charts</a></li><li><a href="#habits">Habits</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Gym Pal</h3><ul><li><a href="#faq">FAQ</a></li><li><a href="app/settings">Settings</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Gym Pal &nbsp; <a href="privacy.html">Privacy</a> &nbsp; <a href="terms.html">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
+</body>
+</html>

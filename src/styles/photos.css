@@ -1,0 +1,41 @@
+/* Food photos and the icon tiles that stand in for them (components/FoodThumb.tsx). Uses app.css's colours. */
+.fthumb {
+  --s: 44px;
+  --tone: var(--soft);
+  position: relative; flex: none; display: grid; place-items: center;
+  width: var(--s); height: var(--s); overflow: hidden;
+  border-radius: calc(var(--s) * 0.16 + 5px);
+  background: color-mix(in oklab, var(--tone) 13%, var(--surface));
+  color: var(--tone);
+}
+.fthumb img { width: 100%; height: 100%; object-fit: cover; }
+/* a hairline edge, so pale plates do not melt into white cards */
+.fthumb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(44 35 37 / 0.07); pointer-events: none; }
+.fthumb--tile::after { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 12%, transparent); }
+.fthumb .icon { width: calc(var(--s) * 0.46); height: calc(var(--s) * 0.46); }
+.fthumb--big .icon * { stroke-width: 1.5; }
+.fthumb--rose { --tone: var(--p); }
+.fthumb--ochre { --tone: var(--c); }
+.fthumb--green { --tone: var(--good); }
+.fthumb--blue { --tone: var(--f); }
+.fthumb--plain { --tone: var(--muted); background: var(--bg-2); }
+
+/* one food: the photo beside its name, and the credit */
+.food-detail__head { display: flex; align-items: flex-start; gap: 18px; }
+.food-detail__head > .grow { padding-top: 4px; }
+@media (max-width: 479px) { .food-detail__head { gap: 14px; } }
+.photo-credit { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 12px; line-height: 1.4; color: var(--soft); text-decoration: none; }
+.photo-credit .icon { width: 12px; height: 12px; }
+.photo-credit:hover { color: var(--accent-text); }
+.photo-credit:hover span:first-child { text-decoration: underline; text-underline-offset: 2px; }
+
+/* the food diary's footnote and the credits sheet */
+.photo-note { margin-top: 6px; }
+.link-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.link-btn:hover { color: var(--accent-text); }
+.credits__intro { margin-bottom: 6px; max-width: 560px; }
+.credit { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.credit__foods { display: block; font-size: 14px; line-height: 1.35; font-weight: 500; }
+.credit__by { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.credit__by a { color: inherit; text-underline-offset: 2px; }
+.credit__by a:hover { color: var(--accent-text); }

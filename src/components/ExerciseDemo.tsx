@@ -19,6 +19,12 @@ export const DEMO_CREDIT = {
 /** True when the exercise has a form drawing. */
 export const hasDemo = (id: string) => !!EX[id]?.demo;
 
+/** A small drawing for a list row, or a plain tile with an icon when the exercise has no drawing. */
+export function ExThumb({ id }: { id: string }) {
+  if (hasDemo(id)) return <ExerciseDemo id={id} variant="thumb" />;
+  return <span className="demo demo--thumb demo--none" aria-hidden="true"><Icon name="train" size="sm" /></span>;
+}
+
 export function ExerciseDemo({ id, variant = 'full' }: { id: string; variant?: 'full' | 'thumb' }) {
   const [still, setStill] = useState(false);
   const ex = EX[id];

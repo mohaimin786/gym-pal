@@ -75,6 +75,8 @@ interface Actions {
   finishSession(): Session | null;
   discardSession(): void;
   deleteSession(id: string): void;
+  /** put a deleted session back, in date order (the undo after deleteSession) */
+  restoreSession(s: Session): void;
   startRest(sec: number, ex: string): void;
   addRest(sec: number): void;
   clearRest(): void;
@@ -240,6 +242,8 @@ export const useStore = create<State>()(
       },
       discardSession: () => set({ active: null, rest: null }),
       deleteSession: (id) => set((s) => ({ sessions: s.sessions.filter((x) => x.id !== id) })),
+      restoreSession: (x) =>
+        set((s) => (s.sessions.some((y) => y.id === x.id) ? {} : { sessions: [...s.sessions, x].sort((a, b) => a.start - b.start) })),
 
       startRest: (sec, ex) => set({ rest: { until: Date.now() + sec * 1000, total: sec, ex } }),
       addRest: (sec) => set((s) => (s.rest ? { rest: { ...s.rest, until: Math.max(Date.now(), s.rest.until) + sec * 1000, total: s.rest.total + sec } } : {})),

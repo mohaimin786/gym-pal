@@ -8,6 +8,7 @@ import { addDays, dayKey, greeting, lastDays, longDay, relDay } from '../lib/dat
 import { GLASS_ML, GOAL_CLOSE_KG } from '../lib/calc';
 import { bodyW, fromUnitW, minutes, n0, nd, sleepText, toUnitW } from '../lib/format';
 import { EX, GROUPS } from '../data/exercises';
+import { ExThumb } from '../components/ExerciseDemo';
 import { MEALS } from '../data/recipes';
 
 export function estimateMinutes(slots: { ex: string; sets: number }[]) {
@@ -62,6 +63,7 @@ export function Today() {
   const stepVals = Object.fromEntries(Object.entries(s.days).map(([k, v]) => [k, v.steps]));
   const sleepAvg = avgOver(sleepVals, 7, today);
   const stepsAvg = avgOver(stepVals, 7, today);
+  const last7 = lastDays(7, today);
   const sleep7 = lastDays(7, today).map((date) => ({ date, v: sleepVals[date] }));
   const steps7 = lastDays(7, today).map((date) => ({ date, v: stepVals[date] }));
 
@@ -102,7 +104,7 @@ export function Today() {
               <h2 className="session__title">{s.active ? s.active.name : next.name}</h2>
               <div className="session__meta">{program.name} · day {dayIndex + 1} of {program.plan.length}</div>
             </div>
-            <Link className="btn btn--ghost btn--sm" to="/train">All sessions</Link>
+            <Link className="btn btn--ghost btn--sm session__more" to="/train">All sessions</Link>
           </div>
           <div className="session__days" aria-hidden="true">
             {program.plan.map((d, i) => <span key={d.name} className={i === dayIndex ? 'on' : i < dayIndex ? 'done' : ''} />)}
@@ -111,13 +113,14 @@ export function Today() {
             {slots.map((x, i) => (
               <li key={`${x.ex}-${i}`}>
                 <span className="n">{String(i + 1).padStart(2, '0')}</span>
+                <ExThumb id={x.ex} />
                 <span>{EX[x.ex]?.name ?? x.ex}</span>
                 <span className="sr">{x.sets} × {repText(x.ex, x.reps)}</span>
               </li>
             ))}
           </ol>
           <div className="tags">{groupsOf(slots.map((x) => x.ex)).map((g) => <span key={g} className="tag">{g}</span>)}</div>
-          <div className="spread push">
+          <div className="spread push session__foot">
             <span className="small muted">
               {s.active ? `Started ${minutes(Date.now() - s.active.start)} ago` : `About ${estimateMinutes(next.slots)} min`}
               {!s.active && lastSession && ` · last time: ${lastSession.name}, ${lastDayText(sessionDay(lastSession), today)}`}
@@ -177,7 +180,7 @@ export function Today() {
         {/* sleep and steps */}
         <section className="card">
           <div className="card__head"><div className="grow"><h2>Sleep and steps</h2><div className="label">The last 7 days</div></div></div>
-          <div className="fields fields--2">
+          <div className="fields fields--2 fields--stack">
             <div className="metric">
               <div className="metric__head">
                 <span className="ico ico--plain"><Icon name="moon" /></span>
@@ -222,12 +225,20 @@ export function Today() {
             <>
               <div className="habit-bar" aria-hidden="true">{s.habits.map((h) => <span key={h.id} className={day.ticks.includes(h.id) ? 'on' : ''} />)}</div>
               <ul className="list">
-                {s.habits.map((h) => (
-                  <li key={h.id} className="item" style={{ minHeight: 52, padding: '8px 0' }}>
-                    <span className="item__main">{h.name}</span>
-                    <Tick checked={day.ticks.includes(h.id)} onChange={() => s.toggleHabit(today, h.id)} label={h.name} />
-                  </li>
-                ))}
+                {s.habits.map((h) => {
+                  const done7 = last7.map((d) => (d === today ? day.ticks : s.days[d]?.ticks ?? []).includes(h.id));
+                  const n = done7.filter(Boolean).length;
+                  return (
+                    <li key={h.id} className="item habit">
+                      <span className="item__main">
+                        <span className="habit__name">{h.name}</span>
+                        <span className="habit__sub">{n ? `${n} of the last 7 days` : 'Not done in the last 7 days'}</span>
+                      </span>
+                      <span className="habit-week" aria-hidden="true">{done7.map((on, i) => <i key={last7[i]} className={on ? 'on' : ''} />)}</span>
+                      <Tick checked={day.ticks.includes(h.id)} onChange={() => s.toggleHabit(today, h.id)} label={h.name} />
+                    </li>
+                  );
+                })}
               </ul>
             </>
           ) : (
@@ -252,7 +263,7 @@ export function Today() {
                 </span>
               )}
             </div>
-            <Sparkline points={spark} label="Body weight, the last 30 days" />
+            <Sparkline points={spark} label="Body weight, the last 30 days" wide />
           </div>
           {s.goalWeight && lastW && <GoalTrack goal={s.goalWeight} nowKg={lastW.avg} unit={s.units.weight} />}
           <form

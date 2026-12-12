@@ -109,7 +109,7 @@
   color: var(--ink-2);
   cursor: pointer;
 }
-.demo__toggle:hover { background: var(--sunk); }
+@media (hover: hover) { .demo__toggle:hover { background: var(--sunk); } }
 .demo__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .demo__credit {
@@ -123,7 +123,7 @@
   text-decoration-color: var(--line-2);
   text-underline-offset: 3px;
 }
-.demo__credit a:hover { color: var(--muted); }
+@media (hover: hover) { .demo__credit a:hover { color: var(--muted); } }
 
 /* side by side: paused, or the reader asked for less motion */
 .demo--full.is-still .demo__frame { animation: none; opacity: 1; }

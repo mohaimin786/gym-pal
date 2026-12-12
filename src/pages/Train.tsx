@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router';
 import { Empty, Icon, useTick } from '../components/ui';
 import type { IconName } from '../components/icons';
 import { SessionSheet } from '../components/workout/SessionSheet';
+import { ExThumb } from '../components/ExerciseDemo';
 import { bestsBySession, bigDuration, exName, weekStart } from '../components/workout/util';
 import { programById, useStore, type Session } from '../lib/store';
 import { doneSets, sessionDay, volume } from '../lib/history';
@@ -102,6 +103,7 @@ export function Train() {
             return (
               <li key={`${e.ex}-${i}`}>
                 <span className="n">{pad2(i)}</span>
+                <ExThumb id={e.ex} />
                 <span>{exName(e.ex)}</span>
                 <span className={`sr${d === e.sets.length ? ' is-done' : ''}`}>{d} of {e.sets.length} sets</span>
               </li>
@@ -135,6 +137,7 @@ export function Train() {
           {plan.slots.map((x, i) => (
             <li key={`${x.ex}-${i}`}>
               <span className="n">{pad2(i)}</span>
+              <ExThumb id={x.ex} />
               <span>{exName(x.ex)}</span>
               <span className="sr">{x.sets} × {repText(x.ex, x.reps)}</span>
             </li>

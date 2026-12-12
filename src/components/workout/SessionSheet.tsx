@@ -30,7 +30,7 @@ export function SessionSheet({ session, open, onClose }: { session: Session | nu
     onClose();
     toast(`Deleted ${s.name} from ${shortDay(sessionDay(s))}`, {
       label: 'Undo',
-      run: () => useStore.setState((st) => (st.sessions.some((x) => x.id === s.id) ? {} : { sessions: [...st.sessions, s].sort((a, b) => a.start - b.start) })),
+      run: () => useStore.getState().restoreSession(s),
     });
   };
 

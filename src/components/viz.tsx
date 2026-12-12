@@ -101,10 +101,11 @@ export function MiniBars({ days, format, label, today }: { days: { date: string;
 }
 
 /** Body weight over time: a 2px line through the 7-day averages, the latest one marked. */
-export function Sparkline({ points, label }: { points: { date: string; v: number }[]; label: string }) {
+export function Sparkline({ points, label, wide }: { points: { date: string; v: number }[]; label: string; wide?: boolean }) {
   if (points.length < 2) return null;
-  const W = 132;
-  const H = 40;
+  // wide: a bigger line with a soft fill under it, which shrinks to fit a narrow card
+  const W = wide ? 220 : 132;
+  const H = wide ? 64 : 40;
   const pad = 5;
   const vs = points.map((p) => p.v);
   const lo = Math.min(...vs);
@@ -116,7 +117,8 @@ export function Sparkline({ points, label }: { points: { date: string; v: number
   const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
   const last = points[points.length - 1];
   return (
-    <svg className="spark" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+    <svg className={`spark${wide ? ' spark--wide' : ''}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+      {wide && <path d={`${d}L${x(points.length - 1).toFixed(1)},${H}L${x(0).toFixed(1)},${H}Z`} className="spark__area" />}
       <path d={d} className="spark__line" />
       <circle cx={x(points.length - 1)} cy={y(last.v)} r={4} className="spark__dot" />
     </svg>

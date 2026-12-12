@@ -9,7 +9,7 @@
   font-size: 13.5px; font-weight: 500; color: var(--muted); text-decoration: none;
   transition: color 160ms var(--ease), background-color 160ms var(--ease);
 }
-.wk-crumb:hover { color: var(--accent-text); background: rgb(44 35 37 / 0.04); }
+@media (hover: hover) { .wk-crumb:hover { color: var(--accent-text); background: rgb(44 35 37 / 0.04); } }
 /* focus rings stay visible on the dark cards */
 .wk-night :focus-visible { outline-color: var(--glow); }
 
@@ -39,7 +39,7 @@
   font-size: 13.5px; font-weight: 500; white-space: nowrap;
   transition: background-color 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease), transform 140ms var(--ease);
 }
-.wk-daytab:hover { color: var(--on-night); box-shadow: inset 0 0 0 1px rgb(246 239 233 / 0.36); }
+@media (hover: hover) { .wk-daytab:hover { color: var(--on-night); box-shadow: inset 0 0 0 1px rgb(246 239 233 / 0.36); } }
 .wk-daytab:active { transform: scale(0.97); }
 .wk-daytab[aria-checked="true"] { background: var(--on-night); color: var(--night); box-shadow: none; }
 .wk-daytab .icon { width: 14px; height: 14px; }
@@ -78,8 +78,8 @@
 .wk-link b { display: block; font-weight: 600; font-size: 15px; transition: color 160ms var(--ease); }
 .wk-link small { display: block; margin-top: 1px; font-size: 13px; line-height: 1.35; color: var(--muted); }
 .wk-link > .icon { margin-left: auto; color: var(--soft); transition: transform 160ms var(--ease), color 160ms var(--ease); }
-.wk-link:hover b { color: var(--accent-text); }
-.wk-link:hover > .icon { color: var(--accent); transform: translateX(2px); }
+@media (hover: hover) { .wk-link:hover b { color: var(--accent-text); } }
+@media (hover: hover) { .wk-link:hover > .icon { color: var(--accent); transform: translateX(2px); } }
 
 /* ---------- Train: history ---------- */
 .wk-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 36px 0 12px; }
@@ -93,7 +93,7 @@
   transition: transform 140ms var(--ease);
 }
 .wk-hrow:active { transform: scale(0.99); }
-.wk-hrow:hover .wk-hrow__title { color: var(--accent-text); }
+@media (hover: hover) { .wk-hrow:hover .wk-hrow__title { color: var(--accent-text); } }
 .wk-hrow > .icon { grid-area: chev; color: var(--soft); }
 .wk-date { grid-area: date; display: grid; place-content: center; text-align: center; width: 50px; height: 54px; border-radius: 14px; background: var(--bg-2); }
 .wk-date small { font: 500 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -183,7 +183,7 @@
 .wk-target { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--ink); color: var(--bg); font: 500 12px/1 var(--mono); }
 .wk-lift__tools { display: flex; flex: none; margin: -2px -8px 0 0; }
 .wk-lift__tools .btn { color: var(--muted); }
-.wk-lift__tools .btn:hover:not(:disabled) { color: var(--ink); }
+@media (hover: hover) { .wk-lift__tools .btn:hover:not(:disabled) { color: var(--ink); } }
 
 /* last time, and the advice for today */
 .wk-last { margin: 14px 0; padding: 12px 14px; border-radius: 14px; background: var(--sunk); }
@@ -251,7 +251,7 @@
 .wk-pick { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 11px 0; border: 0; background: none; color: inherit; text-align: left; transition: transform 140ms var(--ease); }
 .wk-pick + .wk-pick { border-top: 1px solid var(--line); }
 .wk-pick:active { transform: scale(0.99); }
-.wk-pick:hover .item__title { color: var(--accent-text); }
+@media (hover: hover) { .wk-pick:hover .item__title { color: var(--accent-text); } }
 .wk-pick > .icon { flex: none; color: var(--soft); }
 .wk-pick__last { display: block; margin-top: 3px; font: 400 12.5px/1.3 var(--mono); color: var(--accent-text); }
 
@@ -309,7 +309,7 @@
   transition: transform 140ms var(--ease);
 }
 .wk-exrow:active { transform: scale(0.99); }
-.wk-exrow:hover .item__title { color: var(--accent-text); }
+@media (hover: hover) { .wk-exrow:hover .item__title { color: var(--accent-text); } }
 .wk-exrow > .icon { flex: none; color: var(--soft); }
 /* with form drawings: the row is a grid so the drawing (a direct child, so it moves on hover) fills a 56 px column */
 .wk-exrow--thumb, .wk-pick--thumb { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; }

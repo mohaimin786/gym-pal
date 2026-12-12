@@ -1,6 +1,6 @@
 /*
-  The screen after Finish: time, sets, weight lifted and new bests (estimated one-rep max, Epley), then what was
-  done, exercise by exercise.
+  The screen after Finish: time, sets, weight lifted and new bests (estimated one-rep max, Epley), the exercises
+  to add weight to next time (double progression, lib/progress), then what was done, exercise by exercise.
 */
 import { useMemo } from 'react';
 import { Link } from 'react-router';
@@ -9,15 +9,31 @@ import { useStore, type Session } from '../../lib/store';
 import { bests, doneSets, newBests, sessionDay, volume } from '../../lib/history';
 import { longDay } from '../../lib/dates';
 import { liftW, n0, nd, toUnitW } from '../../lib/format';
+import { adviceFor } from '../../lib/progress';
+import { EX } from '../../data/exercises';
 import { bigDuration, exName, setsText } from './util';
 
 export function Summary({ session }: { session: Session }) {
   const sessions = useStore((s) => s.sessions);
   const unit = useStore((s) => s.units.weight);
+  const lifts = useStore((s) => s.lifts);
   const fresh = useMemo(() => newBests(sessions, session), [sessions, session]);
   const before = useMemo(() => bests(sessions.filter((s) => s.id !== session.id && s.start < session.start)), [sessions, session]);
   const [time, timeUnit] = bigDuration((session.end ?? Date.now()) - session.start);
   const sets = doneSets(session);
+  /** exercises whose advice, now this session is saved, is to add weight */
+  const ups = useMemo(() => {
+    const seen = new Set<string>();
+    return session.ex.flatMap((e) => {
+      if (seen.has(e.ex)) return [];
+      seen.add(e.ex);
+      const a = adviceFor(sessions, e.ex, e.reps, unit, lifts);
+      if (a.kind !== 'up') return [];
+      const top = Math.max(...e.sets.map((x) => x.w ?? 0));
+      return [{ ex: e.ex, w: a.w ?? 0, top, n: e.sets.filter((x) => (x.w ?? 0) === top).length, hi: e.reps[1] }];
+    });
+  }, [sessions, session, unit, lifts]);
+  const others = new Set(session.ex.map((e) => e.ex)).size - ups.length;
 
   return (
     <div className="page page--narrow wk-summary">
@@ -67,8 +83,41 @@ export function Summary({ session }: { session: Session }) {
             })}
           </ul>
         ) : (
-          <p className="small muted">A best is a heavier set, or more reps at the same weight. Same weight next time and aim for one more rep.</p>
+          <p className="small muted">A best is a heavier set, or more reps at the same weight than before.</p>
         )}
+      </section>
+
+      <section className="card" aria-labelledby="wk-next-title">
+        <div className="card__head">
+          <span className="ico ico--good"><Icon name="trend-up" /></span>
+          <div className="grow">
+            <h2 id="wk-next-title">Next time</h2>
+            <div className="label">{ups.length ? `Add weight to ${ups.length} ${ups.length === 1 ? 'exercise' : 'exercises'}` : 'Same weights again'}</div>
+          </div>
+        </div>
+        {ups.length > 0 && (
+          <ul className="list">
+            {ups.map(({ ex, w, top, n, hi }) => {
+              const plus = EX[ex]?.kind === 'bodyweight' ? '+' : '';
+              return (
+                <li key={ex} className="wk-next">
+                  <span className="item__main">
+                    <span className="item__title">{exName(ex)}</span>
+                    <span className="item__sub">{n === 1 ? 'Your set' : `All ${n} sets`} at {plus}{liftW(top, unit)} {unit} reached {hi} reps.</span>
+                  </span>
+                  <span className="wk-advice__chip wk-advice__chip--up"><Icon name="trend-up" size="sm" />Go up to {plus}{liftW(w, unit)} {unit}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className="small muted wk-next__note">
+          {ups.length === 0
+            ? 'Aim for a rep or two more on each set. Once every set reaches the top of its range, the logger tells you to add weight.'
+            : others > 0
+              ? 'The rest stay at the same weight until every set reaches the top of its range.'
+              : 'The logger fills in the new weights when you start that session.'}
+        </p>
       </section>
 
       <section className="card" aria-labelledby="wk-did-title">

@@ -7,6 +7,9 @@ import { Empty, Icon, Sheet } from '../ui';
 import { useStore } from '../../lib/store';
 import { EQUIP_LABEL, EX, GROUPS, alternatives, type Exercise } from '../../data/exercises';
 import { lastTime, setsText } from './util';
+import { ExerciseDemo, hasDemo } from '../ExerciseDemo';
+
+const ANY_DEMO = Object.keys(EX).some(hasDemo);
 
 export function SwapSheet({ open, onClose, ex, ticked, onPick }: {
   open: boolean; onClose: () => void; ex: string; ticked: number; onPick: (id: string) => void;
@@ -25,7 +28,8 @@ export function SwapSheet({ open, onClose, ex, ticked, onPick }: {
   const row = (a: Exercise) => {
     const last = lastTime(sessions, a.id);
     return (
-      <button key={a.id} type="button" className="wk-pick" onClick={() => onPick(a.id)}>
+      <button key={a.id} type="button" className={`wk-pick${ANY_DEMO ? ' wk-pick--thumb' : ''}`} onClick={() => onPick(a.id)}>
+        {ANY_DEMO && (hasDemo(a.id) ? <ExerciseDemo id={a.id} variant="thumb" /> : <span className="wk-nodemo" aria-hidden="true"><Icon name="train" size="sm" /></span>)}
         <span className="item__main">
           <span className="item__title">{a.name}</span>
           <span className="item__sub">{a.equipment.map((q) => EQUIP_LABEL[q]).join(' or ')} · {a.muscles}</span>

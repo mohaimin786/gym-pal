@@ -1,12 +1,13 @@
 /*
   Read-only helpers for Train, the session logger and the exercise library: how sets read as text, what was
-  lifted last time, the best set of each exercise, the new bests of each session and the coaching line that
-  explains the suggested weight. Weights go in and come out in kg; the screens convert to the user's unit.
+  lifted last time, the best set of each exercise, the new bests of each session and the chip for the coaching
+  line from lib/progress. Weights go in and come out in kg; the screens convert to the user's unit.
 */
 import { EX } from '../../data/exercises';
 import { bests, sessionDay, type Best } from '../../lib/history';
 import { addDays, fromKey } from '../../lib/dates';
-import { liftW, n0, plateStep, type WeightUnit } from '../../lib/format';
+import { liftW, n0, type WeightUnit } from '../../lib/format';
+import type { Advice } from '../../lib/progress';
 import type { Session, SetLog } from '../../lib/store';
 
 export const exName = (id: string) => EX[id]?.name ?? id;
@@ -108,43 +109,21 @@ export function bigDuration(ms: number): [string, string] {
   return m < 60 ? [String(m), 'min'] : [`${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, 'h'];
 }
 
-export type AdviceKind = 'new' | 'start' | 'same' | 'up' | 'down' | 'reps';
-export interface Advice { w: number | null; kind: AdviceKind; text: string }
-
 /**
-  Stand-in for the coaching line beside last time's sets, in the shape of the lead's progress.ts adviceFor:
-  the weight to use and one short sentence on why. Same rule as the store's suggestWeight: the weight goes up one
-  plate step once every set at the top weight reaches the top of the range.
+  The chip beside the coaching line from lib/progress, by kind: "Add weight", "Lighter today", "Add reps", "Same
+  weight", or how a new exercise starts. The line itself says the weight.
 */
-export function adviceFor(ex: string, reps: [number, number], last: SetLog[], suggest: number | null, unit: WeightUnit): Advice {
+export function adviceChip(a: Advice, ex: string): string {
   const kind = EX[ex]?.kind ?? 'weight';
-  const [lo, hi] = reps;
-  const range = lo === hi ? `${lo}` : `${lo} to ${hi}`;
-  if (kind === 'time') {
-    if (!last.length) return { w: null, kind: 'new', text: `Hold for ${range} seconds.` };
-    return { w: null, kind: 'reps', text: last.every((s) => (s.r ?? 0) >= hi) ? `Every hold reached ${hi} seconds. Hold a little longer.` : 'Hold a few seconds longer than last time.' };
+  switch (a.kind) {
+    case 'up': return 'Add weight';
+    case 'down': return 'Lighter today';
+    case 'reps': return kind === 'time' ? 'Add time' : 'Add reps';
+    case 'same': return a.w != null && a.w > 0 ? 'Same weight' : 'Beat last time';
+    case 'start': return a.w != null && a.w > 0 ? 'Starting weight' : 'Starting point';
+    default: return 'New exercise';
   }
-  if (!last.length) {
-    return { w: null, kind: 'new', text: kind === 'weight' ? `Pick a weight you can lift ${range} times with good form.` : `Aim for ${range} reps a set.` };
-  }
-  const top = Math.max(...last.map((s) => s.w ?? 0));
-  if (suggest != null && top > 0) {
-    return suggest > top + 1e-9
-      ? { w: suggest, kind: 'up', text: `Every set reached ${hi} reps last time, so add ${liftW(plateStep(unit), unit)} ${unit}.` }
-      : { w: suggest, kind: 'same', text: `Stay here until every set reaches ${hi} reps.` };
-  }
-  return { w: null, kind: 'reps', text: last.every((s) => (s.r ?? 0) >= hi) ? `Every set reached ${hi} reps. Add weight, or slow each rep down.` : 'Try to beat last time by a rep.' };
 }
 
-/** The chip beside the advice: "Go up to 62.5 kg", "Stay at 60 kg", "Beat last time". */
-export function adviceChip(a: Advice, bodyweight: boolean, unit: WeightUnit): string {
-  const w = a.w != null && a.w > 0 ? `${bodyweight ? '+' : ''}${liftW(a.w, unit)} ${unit}` : null;
-  switch (a.kind) {
-    case 'up': return w ? `Go up to ${w}` : 'Go up';
-    case 'down': return w ? `Drop to ${w}` : 'Go lighter';
-    case 'same': return w ? `Stay at ${w}` : 'Same weight';
-    case 'start': return w ? `Start at ${w}` : 'Start light';
-    case 'new': return 'First time';
-    default: return 'Beat last time';
-  }
-}
+/** Step-by-step instructions, for exercises that have them (the three cues are always there). */
+export const stepsOf = (id: string): string[] => EX[id]?.steps ?? [];

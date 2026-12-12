@@ -9,9 +9,8 @@ import { LiftCard } from '../components/workout/LiftCard';
 import { SwapSheet } from '../components/workout/SwapSheet';
 import { ExerciseSheet } from '../components/workout/ExerciseInfo';
 import { Summary } from '../components/workout/Summary';
-import { useStore, type Session } from '../lib/store';
+import { programById, useStore, type Session } from '../lib/store';
 import { clock } from '../lib/format';
-import { PROGRAM } from '../data/programs';
 import '../styles/workout.css';
 
 function Elapsed({ start }: { start: number }) {
@@ -27,6 +26,7 @@ export function Logger() {
   const finishSession = useStore((s) => s.finishSession);
   const discardSession = useStore((s) => s.discardSession);
   const swapExercise = useStore((s) => s.swapExercise);
+  const program = useStore((s) => (s.active ? programById(s, s.active.programId) : null));
   const [saved, setSaved] = useState<Session | null>(null);
   const leaving = useRef(false);
   const [info, setInfo] = useState({ id: '', open: false });
@@ -42,7 +42,6 @@ export function Logger() {
 
   const total = active.ex.reduce((n, e) => n + e.sets.length, 0);
   const done = active.ex.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
-  const program = PROGRAM[active.programId];
 
   const finish = () => {
     leaving.current = true;
@@ -82,7 +81,7 @@ export function Logger() {
         <div className="wk-bar__in">
           <Link to="/train" className="btn btn--ghost btn--icon wk-bar__back" aria-label="Back to Train"><Icon name="left" /></Link>
           <div className="grow">
-            <div className="eyebrow wk-bar__eyebrow">{program ? `${program.name} · session ${active.day + 1} of ${program.plan.length}` : 'Session'}</div>
+            <div className="eyebrow wk-bar__eyebrow">{program && program.id === active.programId ? `${program.name} · session ${active.day + 1} of ${program.plan.length}` : 'Session'}</div>
             <h1 className="wk-bar__title">{active.name}</h1>
             <div className="wk-bar__meta">
               <Icon name="clock" size="sm" />

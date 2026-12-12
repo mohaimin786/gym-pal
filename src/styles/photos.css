@@ -24,7 +24,7 @@
 .food-detail__head { display: flex; align-items: flex-start; gap: 18px; }
 .food-detail__head > .grow { padding-top: 4px; }
 @media (max-width: 479px) { .food-detail__head { gap: 14px; } }
-.photo-credit { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 12px; line-height: 1.4; color: var(--soft); text-decoration: none; }
+.photo-credit { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 12px; line-height: 1.4; color: var(--muted); text-decoration: none; }
 .photo-credit .icon { width: 12px; height: 12px; }
 .photo-credit:hover { color: var(--accent-text); }
 .photo-credit:hover span:first-child { text-decoration: underline; text-underline-offset: 2px; }

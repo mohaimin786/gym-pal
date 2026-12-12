@@ -3,6 +3,8 @@ export interface Slot {
   sets: number;
   /** reps, or seconds for timed exercises: [low, high] */
   reps: [number, number];
+  /** rest in seconds between sets; the exercise's own rest when left out */
+  rest?: number;
 }
 
 export interface Day {
@@ -10,14 +12,33 @@ export interface Day {
   slots: Slot[];
 }
 
+/** What a plan needs beyond the floor: a full gym, dumbbells and a bench, or a pull-up bar. */
+export type Kit = 'gym' | 'dumbbells' | 'bar';
+/** Training experience: under 6 months, 6 months to 2 years, more than 2 years. */
+export type Level = 'new' | 'some' | 'lots';
+/** What the plan is best for. */
+export type Aim = 'muscle' | 'strength' | 'lose' | 'fit';
+
 export interface Program {
   id: string;
   name: string;
+  /** sessions a week */
   days: number;
+  /** short label: Gym or Home */
   where: string;
+  /** short label for experience, such as First program */
   level: string;
   blurb: string;
   plan: Day[];
+  /** library plans: what it needs, who it suits, what it is for and about how long a session takes */
+  needs?: Kit[];
+  levels?: Level[];
+  aims?: Aim[];
+  minutes?: number;
+  /** a body part the plan gives extra work, such as Glutes and legs */
+  focus?: string;
+  /** made by the user in the plan builder */
+  mine?: boolean;
 }
 
 const s = (ex: string, sets: number, lo: number, hi: number = lo): Slot => ({ ex, sets, reps: [lo, hi] });

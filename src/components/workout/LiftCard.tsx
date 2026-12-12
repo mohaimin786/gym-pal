@@ -1,21 +1,22 @@
 /*
-  One exercise in the session logger: its target, last time's sets and the suggested weight, then a row per set
-  with weight and reps (or seconds) and a tick. Ticking a set starts the rest timer. Weights are typed in the
-  user's unit and stored in kg.
+  One exercise in the session logger: its target, last time's sets and the coaching line (lib/progress: add
+  weight, stay, or drop), then a row per set with weight and reps (or seconds) and a tick. Ticking a set starts
+  the rest timer. Weights are typed in the user's unit and stored in kg.
 */
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, toast } from '../ui';
-import { suggestWeight, useStore, type ExLog, type Session, type SetLog } from '../../lib/store';
+import { useStore, type ExLog, type Session, type SetLog } from '../../lib/store';
+import { adviceFor, type AdviceKind } from '../../lib/progress';
 import { sessionDay } from '../../lib/history';
 import { dayKey } from '../../lib/dates';
 import { clock, fromUnitW, parseNum, toUnitW, type WeightUnit } from '../../lib/format';
 import { EX } from '../../data/exercises';
 import { lastDayText, repText } from '../../pages/Today';
 import type { IconName } from '../icons';
-import { adviceChip, adviceFor, lastTime, muscleTags, setsText, type AdviceKind } from './util';
+import { adviceChip, lastTime, muscleTags, setsText } from './util';
 
 const round2 = (x: number) => Math.round(x * 100) / 100;
-const ADVICE_ICON: Partial<Record<AdviceKind, IconName>> = { up: 'trend-up', down: 'trend-down', same: 'equal', start: 'flag', reps: 'plus' };
+const ADVICE_ICON: Record<AdviceKind, IconName> = { up: 'trend-up', down: 'trend-down', same: 'equal', start: 'flag', new: 'flag', reps: 'plus' };
 const same = (a: number | null, b: number | null) => (a == null || b == null ? a === b : Math.abs(a - b) < 0.006);
 
 /** A number box for a set that keeps what is typed ("62." or "") and follows changes made elsewhere. */
@@ -58,8 +59,10 @@ export function LiftCard({ ei, log, sessions, unit, onInfo, onSwap }: {
   const e = EX[log.ex];
   const kind = e?.kind ?? 'weight';
   const name = e?.name ?? log.ex;
+  const lifts = useStore((s) => s.lifts);
   const last = useMemo(() => lastTime(sessions, log.ex), [sessions, log.ex]);
-  const suggest = useMemo(() => suggestWeight(sessions, log.ex, log.reps, unit), [sessions, log.ex, log.reps, unit]);
+  const advice = useMemo(() => adviceFor(sessions, log.ex, log.reps, unit, lifts), [sessions, log.ex, log.reps, unit, lifts]);
+  const rest = log.rest ?? e?.rest ?? 90;
   const done = log.sets.filter((s) => s.done).length;
   const complete = done === log.sets.length;
   const n = String(ei + 1).padStart(2, '0');
@@ -89,7 +92,7 @@ export function LiftCard({ ei, log, sessions, unit, onInfo, onSwap }: {
     setSet(ei, si, patch);
     const a = useStore.getState().active;
     const open = a ? a.ex.reduce((k, x) => k + x.sets.filter((y) => !y.done).length, 0) : 0;
-    if (open > 0) startRest(e?.rest ?? 90, log.ex);
+    if (open > 0) startRest(rest, log.ex);
     else {
       clearRest();
       toast('Every set is ticked. Finish to save the session.');
@@ -97,8 +100,6 @@ export function LiftCard({ ei, log, sessions, unit, onInfo, onSwap }: {
   };
 
   const wLabel = kind === 'bodyweight' ? `Added ${unit}` : unit;
-  const advice = adviceFor(log.ex, log.reps, last?.sets ?? [], suggest, unit);
-  const adviceIcon = ADVICE_ICON[advice.kind];
 
   return (
     <section className={`card wk-lift${complete ? ' is-complete' : ''}`} aria-labelledby={titleId}>
@@ -122,8 +123,8 @@ export function LiftCard({ ei, log, sessions, unit, onInfo, onSwap }: {
         <div className="wk-last__v">{last ? setsText(log.ex, last.sets, unit) : 'Not logged yet'}</div>
         <div className="wk-advice">
           <span className={`wk-advice__chip wk-advice__chip--${advice.kind}`}>
-            {adviceIcon && <Icon name={adviceIcon} size="sm" />}
-            {adviceChip(advice, kind === 'bodyweight', unit)}
+            <Icon name={ADVICE_ICON[advice.kind]} size="sm" />
+            {adviceChip(advice, log.ex)}
           </span>
           <span className="wk-advice__text">{advice.text}</span>
         </div>
@@ -164,7 +165,7 @@ export function LiftCard({ ei, log, sessions, unit, onInfo, onSwap }: {
       <footer className="wk-lift__foot">
         <button type="button" className="btn btn--ghost btn--sm" onClick={() => addSet(ei)}><Icon name="plus" size="sm" />Add set</button>
         <button type="button" className="btn btn--ghost btn--sm" onClick={() => removeSet(ei)} disabled={log.sets.length <= 1}><Icon name="minus" size="sm" />Remove set</button>
-        <span className="wk-rest"><Icon name="timer" size="sm" />Rest <b>{clock(e?.rest ?? 90)}</b></span>
+        <span className="wk-rest"><Icon name="timer" size="sm" />Rest <b>{clock(rest)}</b></span>
       </footer>
     </section>
   );

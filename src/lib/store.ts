@@ -6,15 +6,17 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Food } from '../data/foods';
 import type { Goal, Meal, PlanStyle } from '../data/recipes';
-import { PROGRAM, PROGRAMS } from '../data/programs';
-import { EX } from '../data/exercises';
+import { PROGRAM, PROGRAMS, type Program } from '../data/programs';
 import { targetsFor, targetsForGoal, waterFor, type Profile, type Targets, type WeightGoal } from './calc';
-import { plateStep, type HeightUnit, type WeightUnit } from './format';
+import type { HeightUnit, WeightUnit } from './format';
 import { dayKey } from './dates';
+import { adviceFor, type Lift } from './progress';
+
+export { lastSetsFor } from './progress';
 
 export interface Units { weight: WeightUnit; height: HeightUnit }
 export interface SetLog { w: number | null; r: number | null; done: boolean }
-export interface ExLog { ex: string; sets: SetLog[]; reps: [number, number] }
+export interface ExLog { ex: string; sets: SetLog[]; reps: [number, number]; rest?: number }
 export interface Session { id: string; programId: string; day: number; name: string; start: number; end?: number; ex: ExLog[] }
 export interface FoodEntry {
   id: string; date: string; meal: Meal; name: string; detail: string;
@@ -35,6 +37,10 @@ export interface Data {
   /** a goal weight and pace; the targets follow it while set */
   goalWeight: WeightGoal | null;
   programId: string;
+  /** plans the user made in the plan builder */
+  myPrograms: Program[];
+  /** a set the user can do now, per exercise id, for first weights */
+  lifts: Record<string, Lift>;
   nextDay: number;
   active: Session | null;
   rest: Rest | null;
@@ -57,6 +63,10 @@ interface Actions {
   setCustom(t: Targets | null): void;
   setWeightGoal(g: WeightGoal | null): void;
   setProgram(id: string): void;
+  saveProgram(p: Program): void;
+  removeProgram(id: string): void;
+  setLift(ex: string, lift: Lift | null): void;
+  setLifts(lifts: Record<string, Lift>): void;
   startSession(day: number): void;
   setSet(ei: number, si: number, patch: Partial<SetLog>): void;
   addSet(ei: number): void;
@@ -104,6 +114,8 @@ const initial = (): Data => ({
   custom: null,
   goalWeight: null,
   programId: 'full-body',
+  myPrograms: [],
+  lifts: {},
   nextDay: 0,
   active: null,
   rest: null,
@@ -121,32 +133,18 @@ const initial = (): Data => ({
 
 const emptyDay = (): DayLog => ({ water: 0, ticks: [] });
 
-/** The done sets of an exercise from the most recent saved session that has it. */
-export function lastSetsFor(sessions: Session[], ex: string): SetLog[] {
-  for (let i = sessions.length - 1; i >= 0; i--) {
-    const e = sessions[i].ex.find((x) => x.ex === ex);
-    if (e) {
-      const done = e.sets.filter((s) => s.done);
-      if (done.length) return done;
-    }
-  }
-  return [];
+/** The weight to load next, by the same rule as the logger's advice (see lib/progress.ts). */
+export function suggestWeight(sessions: Session[], ex: string, reps: [number, number], unit: WeightUnit, lifts: Record<string, Lift> = {}): number | null {
+  return adviceFor(sessions, ex, reps, unit, lifts).w;
 }
 
-/** The weight to load next: the same top weight, or one plate step up when every set at it reached the top of the range. */
-export function suggestWeight(sessions: Session[], ex: string, reps: [number, number], unit: WeightUnit): number | null {
-  const kind = EX[ex]?.kind;
-  if (kind === 'time') return null;
-  const last = lastSetsFor(sessions, ex);
-  if (!last.length) return null;
-  const top = Math.max(...last.map((s) => s.w ?? 0));
-  if (kind === 'bodyweight' && top <= 0) return null;
-  const atTop = last.filter((s) => (s.w ?? 0) === top);
-  return atTop.every((s) => (s.r ?? 0) >= reps[1]) ? top + plateStep(unit) : top;
+/** A plan from the library or one the user made; the first library plan when the id is gone. */
+export function programById(s: Pick<Data, 'myPrograms'>, id: string): Program {
+  return PROGRAM[id] ?? s.myPrograms.find((p) => p.id === id) ?? PROGRAMS[0];
 }
 
 function sessionFor(state: Data, day: number): Session {
-  const program = PROGRAM[state.programId] ?? PROGRAMS[0];
+  const program = programById(state, state.programId);
   const d = program.plan[day % program.plan.length];
   return {
     id: uid(),
@@ -155,8 +153,8 @@ function sessionFor(state: Data, day: number): Session {
     name: d.name,
     start: Date.now(),
     ex: d.slots.map((slot) => {
-      const w = suggestWeight(state.sessions, slot.ex, slot.reps, state.units.weight);
-      return { ex: slot.ex, reps: slot.reps, sets: Array.from({ length: slot.sets }, () => ({ w, r: null, done: false })) };
+      const w = suggestWeight(state.sessions, slot.ex, slot.reps, state.units.weight, state.lifts);
+      return { ex: slot.ex, reps: slot.reps, rest: slot.rest, sets: Array.from({ length: slot.sets }, () => ({ w, r: null, done: false })) };
     }),
   };
 }
@@ -180,6 +178,25 @@ export const useStore = create<State>()(
       setCustom: (t) => set((s) => ({ custom: t, goalWeight: t ? null : s.goalWeight })),
       setWeightGoal: (g) => set((s) => ({ goalWeight: g, custom: g ? null : s.custom })),
       setProgram: (id) => set({ programId: id, nextDay: 0 }),
+      saveProgram: (p) =>
+        set((s) => {
+          const mine = { ...p, mine: true };
+          const i = s.myPrograms.findIndex((x) => x.id === p.id);
+          return { myPrograms: i < 0 ? [...s.myPrograms, mine] : mapAt(s.myPrograms, i, () => mine) };
+        }),
+      removeProgram: (id) =>
+        set((s) => ({
+          myPrograms: s.myPrograms.filter((p) => p.id !== id),
+          ...(s.programId === id ? { programId: PROGRAMS[0].id, nextDay: 0 } : {}),
+        })),
+      setLift: (ex, lift) =>
+        set((s) => {
+          const lifts = { ...s.lifts };
+          if (lift) lifts[ex] = lift;
+          else delete lifts[ex];
+          return { lifts };
+        }),
+      setLifts: (lifts) => set((s) => ({ lifts: { ...s.lifts, ...lifts } })),
 
       startSession: (day) => set((s) => ({ active: sessionFor(s, day), rest: null })),
       setSet: (ei, si, patch) =>
@@ -198,7 +215,7 @@ export const useStore = create<State>()(
         set((s) => updateActive(s, (a) => ({
           ...a,
           ex: mapAt(a.ex, ei, (e) => {
-            const w = suggestWeight(s.sessions, ex, e.reps, s.units.weight);
+            const w = suggestWeight(s.sessions, ex, e.reps, s.units.weight, s.lifts);
             return { ...e, ex, sets: e.sets.map(() => ({ w, r: null, done: false })) };
           }),
         }))),
@@ -212,7 +229,7 @@ export const useStore = create<State>()(
           return null;
         }
         const saved: Session = { ...a, ex, end: Date.now() };
-        const program = PROGRAM[a.programId] ?? PROGRAMS[0];
+        const program = programById(s, a.programId);
         set({
           sessions: [...s.sessions, saved],
           active: null,

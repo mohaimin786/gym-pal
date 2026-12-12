@@ -2,24 +2,23 @@
   Train: the plan in use with its sessions as tabs, the next one ready to start (or the one in progress to resume),
   ways to change the plan, and every finished session with its time, sets, weight lifted and new bests.
 */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Empty, Icon, useTick } from '../components/ui';
 import type { IconName } from '../components/icons';
 import { SessionSheet } from '../components/workout/SessionSheet';
 import { bestsBySession, bigDuration, exName, weekStart } from '../components/workout/util';
-import { useStore, type Session } from '../lib/store';
+import { programById, useStore, type Session } from '../lib/store';
 import { doneSets, sessionDay, volume } from '../lib/history';
 import { addDays, dayKey, fromKey, longDay } from '../lib/dates';
 import { minutes, n0, toUnitW } from '../lib/format';
-import { PROGRAM, PROGRAMS } from '../data/programs';
 import { EXERCISES } from '../data/exercises';
 import { estimateMinutes, groupsOf, lastDayText, repText } from './Today';
 import '../styles/workout.css';
 
 const LINKS: { to: string; icon: IconName; tone: string; title: string; note: string }[] = [
   { to: '/train/plans', icon: 'list', tone: '', title: 'Browse plans', note: 'Ready-made plans for the gym and for home' },
-  { to: '/train/find', icon: 'goal', tone: 'ico--good', title: 'Find a plan for me', note: 'A few questions about your goal, days and kit' },
+  { to: '/train/find', icon: 'goal', tone: 'ico--good', title: 'Find my plan', note: 'A few questions about your goal, days and kit' },
   { to: '/train/build', icon: 'edit', tone: 'ico--ochre', title: 'Build your own', note: 'Pick the days and the exercises' },
   { to: '/train/exercises', icon: 'train', tone: 'ico--plain', title: 'Exercise library', note: `${EXERCISES.length} exercises with how-to cues` },
 ];
@@ -28,13 +27,12 @@ const pad2 = (i: number) => String(i + 1).padStart(2, '0');
 
 export function Train() {
   const navigate = useNavigate();
-  const programId = useStore((s) => s.programId);
   const nextDay = useStore((s) => s.nextDay);
   const active = useStore((s) => s.active);
   const sessions = useStore((s) => s.sessions);
   const unit = useStore((s) => s.units.weight);
   const startSession = useStore((s) => s.startSession);
-  const program = PROGRAM[programId] ?? PROGRAMS[0];
+  const program = useStore((s) => programById(s, s.programId));
   const n = program.plan.length;
   const next = nextDay % n;
   const [picked, setPicked] = useState<{ id: string; day: number } | null>(null);
@@ -42,7 +40,19 @@ export function Train() {
   const plan = program.plan[day];
   const [view, setView] = useState<{ s: Session; open: boolean; n: number } | null>(null);
   const [limit, setLimit] = useState(10);
+  const tabsRef = useRef<HTMLDivElement>(null);
   useTick(!!active, 30_000);
+
+  // on a narrow screen the session tabs scroll sideways: keep the chosen one in view
+  useEffect(() => {
+    const box = tabsRef.current;
+    const el = box?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (!box || !el) return;
+    const b = box.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (r.right > b.right - 20) box.scrollLeft += r.right - b.right + 20;
+    else if (r.left < b.left + 20) box.scrollLeft -= b.left + 20 - r.left;
+  }, [day, program.id, active]);
 
   const today = dayKey();
   const ordered = useMemo(() => [...sessions].sort((a, b) => b.start - a.start), [sessions]);
@@ -109,7 +119,7 @@ export function Train() {
     const sets = plan.slots.reduce((k, s) => k + s.sets, 0);
     hero = (
       <section className="card card--night card--fill wk-hero wk-night" aria-labelledby="wk-hero-title">
-        <div className="wk-daytabs" role="radiogroup" aria-label={`Sessions in ${program.name}`}>
+        <div ref={tabsRef} className="wk-daytabs" role="radiogroup" aria-label={`Sessions in ${program.name}`}>
           {program.plan.map((d, i) => (
             <button key={`${d.name}-${i}`} type="button" role="radio" aria-checked={i === day} className="wk-daytab" onClick={() => setPicked({ id: program.id, day: i })}>
               {i === next ? <i className="wk-daytab__next" aria-hidden="true" /> : doneThisWeek(i) ? <Icon name="check" size="sm" /> : null}
@@ -193,7 +203,9 @@ export function Train() {
             <h2 id="wk-plan-title" className="wk-plan__name">{program.name}</h2>
             {program.blurb && <p className="wk-plan__blurb">{program.blurb}</p>}
             <div className="wk-facts">
+              {program.mine && <span className="pill pill--good">Yours</span>}
               <span className="pill pill--accent">{program.days} days a week</span>
+              {program.minutes ? <span className="pill"><Icon name="timer" size="sm" />About {program.minutes} min</span> : null}
               {program.where && <span className="pill"><Icon name={program.where === 'Home' ? 'house' : 'train'} size="sm" />{program.where}</span>}
               {program.level && <span className="pill">{program.level}</span>}
             </div>
@@ -206,6 +218,11 @@ export function Train() {
                 {Array.from({ length: Math.max(program.days, thisWeek) }, (_, i) => <span key={i} className={i < thisWeek ? 'on' : ''} />)}
               </div>
             </div>
+            {program.mine && (
+              <div className="wk-plan__actions">
+                <Link className="btn btn--line btn--sm" to={`/train/build/${program.id}`}><Icon name="edit" size="sm" />Edit plan</Link>
+              </div>
+            )}
           </section>
 
           <nav className="card wk-links" aria-label="Plans and exercises">

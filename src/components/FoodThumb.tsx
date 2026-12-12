@@ -128,7 +128,7 @@ export function PhotoCredits({ open, onClose }: { open: boolean; onClose: () => 
     >
       <p className="small muted credits__intro">
         The food photos come from Wikimedia Commons and are used under the licences below. They are cropped and
-        resized for Gym Pal. Each name links to the original photo.
+        resized for Gym Pal. Each credit links to the original photo.
       </p>
       <ul className="list credits">
         {list.map(({ photo, foods }) => {

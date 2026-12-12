@@ -1,0 +1,12 @@
+Exercise drawings in this folder
+
+Source:   Everkinetic exercise data, https://github.com/everkinetic/data
+Authors:  Greg Priday and Frank Paczynski (Everkinetic)
+Licence:  Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+          https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes made for Gym Pal: files renamed from <number>-relaxation.svg and <number>-tension.svg to
+<number>-a.svg (start position) and <number>-b.svg (finish position), and optimised with svgo
+(coordinates rounded to one decimal place). The drawings themselves are unchanged.
+
+These files are shared under the same licence, CC BY-SA 4.0.

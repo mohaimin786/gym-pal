@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Icon, Meter, NumField, Tick, toast } from '../components/ui';
 import { MacroBars, MiniBars, Ring, Sparkline, WeekStrip } from '../components/viz';
-import { useDay, useStore, useTargets } from '../lib/store';
+import { programById, useDay, useStore, useTargets } from '../lib/store';
 import { activeDays, avgOver, foodOn, sessionDay, streak, totals, trainingDays, weightTrend } from '../lib/history';
 import { addDays, dayKey, greeting, lastDays, longDay, relDay } from '../lib/dates';
 import { GLASS_ML, GOAL_CLOSE_KG } from '../lib/calc';
 import { bodyW, fromUnitW, minutes, n0, nd, sleepText, toUnitW } from '../lib/format';
-import { PROGRAM, PROGRAMS } from '../data/programs';
 import { EX, GROUPS } from '../data/exercises';
 import { MEALS } from '../data/recipes';
 
@@ -43,7 +42,7 @@ export function Today() {
   const s = useStore();
   const t = useTargets();
   const day = useDay(today);
-  const program = PROGRAM[s.programId] ?? PROGRAMS[0];
+  const program = programById(s, s.programId);
   const dayIndex = s.active ? s.active.day : s.nextDay % program.plan.length;
   const next = program.plan[dayIndex];
   const slots = s.active ? s.active.ex.map((e) => ({ ex: e.ex, sets: e.sets.length, reps: e.reps })) : next.slots;

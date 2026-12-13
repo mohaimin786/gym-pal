@@ -7,7 +7,8 @@ import { activeDays, avgOver, foodOn, sessionDay, streak, totals, trainingDays, 
 import { addDays, dayKey, greeting, lastDays, longDay, relDay } from '../lib/dates';
 import { GLASS_ML, GOAL_CLOSE_KG } from '../lib/calc';
 import { bodyW, fromUnitW, minutes, n0, nd, sleepText, toUnitW } from '../lib/format';
-import { EX, GROUPS } from '../data/exercises';
+import { EX } from '../data/exercises';
+import { PART_LABEL, daysOfSession, sessionParts, upNext } from '../lib/body';
 import { ExThumb } from '../components/ExerciseDemo';
 import { MEALS } from '../data/recipes';
 
@@ -21,14 +22,9 @@ export const repText = (ex: string, r: [number, number]) => {
   return r[0] === r[1] ? `${r[0]}${unit}` : `${r[0]}–${r[1]}${unit}`;
 };
 
-/** "Legs, chest and back" as tags, in the order the exercises come */
+/** The body parts a session works, as tags, in the order the exercises come: Back, Chest, Shoulders */
 export function groupsOf(exIds: string[]) {
-  const seen: string[] = [];
-  for (const id of exIds) {
-    const g = EX[id]?.group;
-    if (g && !seen.includes(g)) seen.push(g);
-  }
-  return seen.map((g) => GROUPS.find((x) => x.id === g)?.label ?? g);
+  return sessionParts({ slots: exIds.map((ex) => ({ ex, sets: 1, reps: [1, 1] as [number, number] })) }).map((p) => PART_LABEL[p]);
 }
 
 /** "today", "yesterday" or "Thu 10 Dec", for the middle of a sentence */
@@ -44,7 +40,9 @@ export function Today() {
   const t = useTargets();
   const day = useDay(today);
   const program = programById(s, s.programId);
-  const dayIndex = s.active ? s.active.day : s.nextDay % program.plan.length;
+  const doneToday = s.sessions.filter((x) => x.programId === program.id && sessionDay(x) === today).map((x) => x.day);
+  const up = upNext(program, s.nextDay, today, doneToday);
+  const dayIndex = s.active ? s.active.day : up.day;
   const next = program.plan[dayIndex];
   const slots = s.active ? s.active.ex.map((e) => ({ ex: e.ex, sets: e.sets.length, reps: e.reps })) : next.slots;
   const todayFood = foodOn(s.food, today);
@@ -76,7 +74,7 @@ export function Today() {
   const habitsDone = s.habits.filter((h) => day.ticks.includes(h.id)).length;
 
   const start = () => {
-    if (!s.active) s.startSession(s.nextDay);
+    if (!s.active) s.startSession(dayIndex);
     navigate('/train/session');
   };
 
@@ -100,9 +98,11 @@ export function Today() {
         <section className="card card--night card--fill">
           <div className="spread" style={{ alignItems: 'flex-start' }}>
             <div>
-              <div className="eyebrow">{s.active ? 'Session in progress' : 'Next session'}</div>
+              <div className="eyebrow">
+                {s.active ? 'Session in progress' : up.rest ? `Rest day today · next: ${up.when}` : up.when === 'Today' ? 'Today' : up.when ? `Next: ${up.when}` : 'Next session'}
+              </div>
               <h2 className="session__title">{s.active ? s.active.name : next.name}</h2>
-              <div className="session__meta">{program.name} · day {dayIndex + 1} of {program.plan.length}</div>
+              <div className="session__meta">{program.name} · {program.week ? daysOfSession(program, dayIndex) : `day ${dayIndex + 1} of ${program.plan.length}`}</div>
             </div>
             <Link className="btn btn--ghost btn--sm session__more" to="/train">All sessions</Link>
           </div>
@@ -114,7 +114,7 @@ export function Today() {
               <li key={`${x.ex}-${i}`}>
                 <span className="n">{String(i + 1).padStart(2, '0')}</span>
                 <ExThumb id={x.ex} />
-                <span>{EX[x.ex]?.name ?? x.ex}</span>
+                <span className="ex-list__name">{EX[x.ex]?.name ?? x.ex}<small>{EX[x.ex]?.muscles}</small></span>
                 <span className="sr">{x.sets} × {repText(x.ex, x.reps)}</span>
               </li>
             ))}

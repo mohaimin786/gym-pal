@@ -13,7 +13,8 @@ import { programById, useStore, type Session } from '../lib/store';
 import { doneSets, sessionDay, volume } from '../lib/history';
 import { addDays, dayKey, fromKey, longDay } from '../lib/dates';
 import { minutes, n0, toUnitW } from '../lib/format';
-import { EXERCISES } from '../data/exercises';
+import { EX, EXERCISES } from '../data/exercises';
+import { daysOfSession, upNext } from '../lib/body';
 import { estimateMinutes, groupsOf, lastDayText, repText } from './Today';
 import '../styles/workout.css';
 
@@ -35,7 +36,9 @@ export function Train() {
   const startSession = useStore((s) => s.startSession);
   const program = useStore((s) => programById(s, s.programId));
   const n = program.plan.length;
-  const next = nextDay % n;
+  const todayKey = dayKey();
+  const up = upNext(program, nextDay, todayKey, sessions.filter((x) => x.programId === program.id && sessionDay(x) === todayKey).map((x) => x.day));
+  const next = up.day;
   const [picked, setPicked] = useState<{ id: string; day: number } | null>(null);
   const day = picked && picked.id === program.id && picked.day < n ? picked.day : next;
   const plan = program.plan[day];
@@ -104,7 +107,7 @@ export function Train() {
               <li key={`${e.ex}-${i}`}>
                 <span className="n">{pad2(i)}</span>
                 <ExThumb id={e.ex} />
-                <span>{exName(e.ex)}</span>
+                <span className="ex-list__name">{exName(e.ex)}<small>{EX[e.ex]?.muscles}</small></span>
                 <span className={`sr${d === e.sets.length ? ' is-done' : ''}`}>{d} of {e.sets.length} sets</span>
               </li>
             );
@@ -130,7 +133,10 @@ export function Train() {
             </button>
           ))}
         </div>
-        <div className="eyebrow wk-hero__eyebrow">{day === next ? 'Next session' : 'Another session'} · {day + 1} of {n}</div>
+        <div className="eyebrow wk-hero__eyebrow">
+          {day !== next ? 'Another session' : up.rest ? `Rest day today · next: ${up.when}` : up.when === 'Today' ? 'Today' : up.when ? `Next: ${up.when}` : 'Next session'}
+          {' · '}{program.week ? daysOfSession(program, day) : `${day + 1} of ${n}`}
+        </div>
         <h2 id="wk-hero-title" className="session__title">{plan.name}</h2>
         <div className="session__meta">About {estimateMinutes(plan.slots)} min · {plan.slots.length} exercises · {sets} sets</div>
         <ol className="ex-list">
@@ -138,7 +144,7 @@ export function Train() {
             <li key={`${x.ex}-${i}`}>
               <span className="n">{pad2(i)}</span>
               <ExThumb id={x.ex} />
-              <span>{exName(x.ex)}</span>
+              <span className="ex-list__name">{exName(x.ex)}<small>{EX[x.ex]?.muscles}</small></span>
               <span className="sr">{x.sets} × {repText(x.ex, x.reps)}</span>
             </li>
           ))}
@@ -147,7 +153,9 @@ export function Train() {
         <div className="spread push wk-hero__foot">
           <span className="small muted">
             {last ? `Last done ${lastDayText(sessionDay(last), today)}` : 'Not done yet'}
-            {day !== next && ` · next in order is ${program.plan[next].name}`}
+            {day !== next && (program.week
+              ? ` · ${up.when === 'Today' ? 'today’s' : `${up.when}’s`} session is ${program.plan[next].name}`
+              : ` · next in order is ${program.plan[next].name}`)}
           </span>
           <button type="button" className="btn btn--cream btn--lg" onClick={start}>
             {day === next ? 'Start session' : `Start ${plan.name}`}<Icon name="right" size="sm" />

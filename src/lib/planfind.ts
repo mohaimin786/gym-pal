@@ -4,6 +4,8 @@
 */
 import { EX } from '../data/exercises';
 import { PROGRAMS, type Aim, type Kit, type Level, type Program } from '../data/programs';
+import { personalFit } from './advice';
+import type { Profile } from './calc';
 
 export interface Answers {
   aim: Aim;
@@ -53,7 +55,8 @@ export function kitText(p: Program): string {
   return n.map((k) => (k === 'dumbbells' ? 'Dumbbells and a bench' : 'A pull-up bar')).join(' and ');
 }
 
-export function rankPlans(a: Answers, list: Program[] = PROGRAMS): Match[] {
+/** With a profile, the ranking also weighs the person's age, BMI and goal (see personalFit). */
+export function rankPlans(a: Answers, list: Program[] = PROGRAMS, me?: Profile): Match[] {
   const out: Match[] = [];
   const atGym = a.kit.includes('gym');
   for (const p of list) {
@@ -69,7 +72,7 @@ export function rankPlans(a: Answers, list: Program[] = PROGRAMS): Match[] {
 
     // days: more days than they have is the worst miss
     if (p.days === a.days) { score += 30; reasons.unshift(`${p.days} days a week, as you asked`); }
-    else if (p.days < a.days) { score += 30 - (a.days - p.days) * 8; reasons.push(`${p.days} days a week, so you keep a spare day`); }
+    else if (p.days < a.days) { score += 30 - (a.days - p.days) * 8; reasons.push(`${p.days} days a week, so you keep ${a.days - p.days > 1 ? "spare days" : "a spare day"}`); }
     else { score -= 40 * (p.days - a.days); cautions.push(`Needs ${p.days} days a week; you said ${a.days}`); }
 
     // experience
@@ -99,7 +102,15 @@ export function rankPlans(a: Answers, list: Program[] = PROGRAMS): Match[] {
     if (!atGym && a.kit.length && !needs.length) score -= 6;
     if (!atGym) reasons.push(needs.length ? `Needs only ${kitText(p).toLowerCase()}` : 'No equipment needed');
 
-    out.push({ program: p, score, reasons: reasons.slice(0, 4), cautions });
+    // what suits this person's age, weight and goal comes right after the days
+    if (me) {
+      const fit = personalFit(me, p);
+      score += fit.score;
+      reasons.splice(1, 0, ...fit.reasons);
+      cautions.unshift(...fit.cautions);
+    }
+
+    out.push({ program: p, score, reasons: reasons.slice(0, 4), cautions: cautions.slice(0, 3) });
   }
   return out.sort((x, y) => y.score - x.score);
 }

@@ -27,3 +27,9 @@
 
 .set-foot { margin-top: 24px; max-width: 62ch; }
 .set-foot a { color: var(--muted); }
+
+.set-bmi { display: grid; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--bg-2); }
+.set-check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.set-check input { flex: none; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--accent); }
+.set-check > span { display: grid; gap: 2px; }
+.set-check a { color: var(--accent-text); }

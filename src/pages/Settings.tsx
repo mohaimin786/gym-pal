@@ -7,9 +7,9 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Icon, NumField, PageHead, Segmented, Sheet, toast } from '../components/ui';
 import type { IconName } from '../components/icons';
 import { snapshot, useStore, type Data, type Habit } from '../lib/store';
-import { ACTIVITY, GOALS, MAX_AGE, MIN_AGE, effectiveGoal, isUnder18, type Profile, type Sex } from '../lib/calc';
+import { ACTIVITY, BMI_BAND_LABEL, GOALS, MAX_AGE, MIN_AGE, bmiBand, bmiOf, effectiveGoal, isUnder18, type Profile, type Sex } from '../lib/calc';
 import type { Goal } from '../data/recipes';
-import { CM_PER_IN, fromUnitW, plural, toUnitW } from '../lib/format';
+import { CM_PER_IN, fromUnitW, nd, plural, toUnitW } from '../lib/format';
 import { dayKey, dayMonth } from '../lib/dates';
 import '../styles/settings.css';
 
@@ -88,6 +88,7 @@ function ProfileCard() {
   const [weight, setWeight] = useState<number | null>(profile ? Math.round(toUnitW(profile.weightKg, units.weight) * 10) / 10 : null);
   const [activity, setActivity] = useState(profile?.activity ?? 1.55);
   const [goal, setGoal] = useState<Goal>(profile?.goal ?? 'maintain');
+  const [lowerBmi, setLowerBmi] = useState(!!profile?.lowerBmi);
 
   const heightCm = units.height === 'cm' ? cm : ft != null ? (ft * 12 + (inch ?? 0)) * CM_PER_IN : null;
   const weightKg = weight != null ? fromUnitW(weight, units.weight) : null;
@@ -95,7 +96,11 @@ function ProfileCard() {
   const heightOk = heightCm != null && heightCm >= 120 && heightCm <= 230;
   const weightOk = weightKg != null && weightKg >= 30 && weightKg <= 300;
   const teen = ageOk && isUnder18(age!);
-  const next: Profile | null = ageOk && heightOk && weightOk ? { sex, age: age!, heightCm: heightCm!, weightKg: weightKg!, activity, goal: teen && goal === 'lose' ? 'maintain' : goal } : null;
+  const next: Profile | null = ageOk && heightOk && weightOk
+    ? { sex, age: age!, heightCm: heightCm!, weightKg: weightKg!, activity, goal: teen && goal === 'lose' ? 'maintain' : goal, ...(lowerBmi ? { lowerBmi: true } : {}) }
+    : null;
+  const bmi = heightOk && weightOk ? bmiOf({ heightCm: heightCm!, weightKg: weightKg! }) : null;
+  const band = bmi != null ? bmiBand({ heightCm: heightCm!, weightKg: weightKg!, lowerBmi }) : null;
   const changed = !!next && (!profile || JSON.stringify(next) !== JSON.stringify({ ...profile, heightCm: profile.heightCm }));
 
   if (!profile) {
@@ -131,6 +136,18 @@ function ProfileCard() {
           )}
           <NumField label="Weight" value={weight} onChange={setWeight} unit={units.weight} hint={weight != null && !weightOk ? 'That weight looks off. Check the number.' : 'Logging a weigh-in on Today updates this too.'} />
         </div>
+        {bmi != null && band && (
+          <div className="set-bmi">
+            <p className="small"><b className="num">BMI {nd(bmi, 1)}</b> · {BMI_BAND_LABEL[band]}</p>
+            <label className="set-check small">
+              <input type="checkbox" checked={lowerBmi} onChange={(e) => setLowerBmi(e.target.checked)} />
+              <span>
+                Use the lower BMI cut-offs (23 and 27.5)
+                <span className="tiny muted">Advised by NICE for South Asian, Chinese, other Asian, Middle Eastern, Black African and African-Caribbean family backgrounds. <Link to="/train/guide#gd-bmi">Why</Link></span>
+              </span>
+            </label>
+          </div>
+        )}
         <div className="field">
           <label className="small set-label" htmlFor="set-activity">How active you are</label>
           <select id="set-activity" className="input" value={activity} onChange={(e) => setActivity(Number(e.target.value))}>
@@ -141,6 +158,7 @@ function ProfileCard() {
           <span className="small set-label">Goal</span>
           <Segmented label="Goal" block value={teen && goal === 'lose' ? 'maintain' : goal} options={GOALS.filter((g) => !(teen && g.id === 'lose')).map((g) => ({ id: g.id, label: g.label }))} onChange={setGoal} />
           {teen && <span className="tiny muted">Under 18 there is no calorie cut: you are still growing, so the goal stays at maintenance or building muscle.</span>}
+          {!teen && goal === 'lose' && bmi != null && bmi < 18.5 && <span className="tiny muted">At a BMI under 18.5 Gym Pal won’t plan a calorie cut, so your calories stay at maintenance.</span>}
           {(custom || goalWeight) && <span className="tiny muted">{custom ? 'You typed in your own daily numbers, so those stay in use.' : 'You have a goal weight, so its plan sets your calories.'} <Link to="/targets">See targets</Link></span>}
         </div>
         <div className="set-actions">
@@ -158,7 +176,7 @@ function UnitsCard() {
   const setUnits = useStore((s) => s.setUnits);
   return (
     <Section id="units" icon="scale" title="Units" sub="Everything is kept in kg and cm and shown in these">
-      <div className="fields fields--2">
+      <div className="fields fields--2 fields--stack">
         <div className="field">
           <span className="small set-label">Weight</span>
           <Segmented label="Weight unit" block value={units.weight} options={[{ id: 'kg', label: 'Kilograms (kg)' }, { id: 'lb', label: 'Pounds (lb)' }]} onChange={(w) => setUnits({ ...units, weight: w })} />

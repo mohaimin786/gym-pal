@@ -39,6 +39,11 @@ export interface Program {
   focus?: string;
   /** made by the user in the plan builder */
   mine?: boolean;
+  /**
+    Plans tied to days of the week: the session for each day, Monday first, null for a rest day.
+    Without it, sessions simply run in turn.
+  */
+  week?: (number | null)[];
 }
 
 const s = (ex: string, sets: number, lo: number, hi: number = lo, rest?: number): Slot =>
@@ -158,6 +163,21 @@ export const PROGRAMS: Program[] = [
       { name: 'Push', slots: [s('bench-press', 4, 6, 8), s('seated-barbell-press', 3, 8, 10), s('incline-db-press', 3, 8, 12), s('lateral-raise', 3, 12, 15), s('rope-pushdown', 3, 10, 12)] },
       { name: 'Pull', slots: [s('deadlift', 3, 5), s('pull-up', 3, 6, 10), s('t-bar-row', 3, 8, 10), s('face-pull', 3, 12, 15), s('ez-bar-curl', 3, 8, 12)] },
       { name: 'Legs', slots: [s('back-squat', 4, 6, 8), s('romanian-deadlift', 3, 8, 10), s('leg-press', 3, 10, 12), s('seated-leg-curl', 3, 10, 12), s('seated-calf-raise', 3, 12, 15), s('cable-crunch', 3, 10, 15)] },
+    ],
+  },
+  {
+    id: 'six-day-split',
+    name: 'Six-day split',
+    days: 6,
+    where: 'Gym',
+    level: 'After 3 to 6 months',
+    blurb: 'Back, chest and shoulders; then legs and arms; then abs, core and forearms. Each twice a week, Sunday off.',
+    needs: ['gym'], levels: ['some', 'lots'], aims: ['muscle', 'strength'], minutes: 60,
+    week: [0, 1, 2, 0, 1, 2, null],
+    plan: [
+      { name: 'Back, chest and shoulders', slots: [s('bench-press', 3, 6, 10), s('lat-pulldown', 3, 8, 12), s('incline-db-press', 3, 8, 12), s('seated-cable-row', 3, 8, 12), s('overhead-press', 3, 6, 10), s('lateral-raise', 3, 12, 15), s('face-pull', 2, 12, 15)] },
+      { name: 'Legs, biceps and triceps', slots: [s('back-squat', 3, 6, 10), s('romanian-deadlift', 3, 8, 10), s('leg-press', 3, 10, 12), s('leg-curl', 2, 10, 12), s('calf-raise', 3, 10, 15), s('barbell-curl', 3, 8, 12), s('triceps-pushdown', 3, 10, 12)] },
+      { name: 'Abs, core and forearms', slots: [s('hanging-leg-raise', 3, 8, 12), s('cable-crunch', 3, 10, 15), s('pallof-press', 3, 10, 12), s('plank', 3, 30, 60), s('wrist-curl', 3, 12, 15), s('reverse-wrist-curl', 2, 12, 15), s('farmers-carry', 3, 30, 45)] },
     ],
   },
   {

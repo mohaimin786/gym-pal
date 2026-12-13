@@ -424,6 +424,27 @@ const rows: Row[] = [
     'Stand tall with a dumbbell in one hand.',
     'Bend sideways towards the dumbbell, then pull back up past straight.',
     'Finish all reps on one side, then switch.']],
+  ['pallof-press', 'Pallof press', 'core', 'Obliques, deep core', ['cable'], 'weight', 60, [
+    'Stand side-on to a cable set at chest height, the handle held at your chest.',
+    'Brace and press the handle straight out without letting it turn you.',
+    'Hold for a breath, bring it back in, then do the other side.']],
+  // forearms and grip
+  ['wrist-curl', 'Wrist curl', 'arms', 'Forearms', ['dumbbell', 'barbell'], 'weight', 60, [
+    'Sit with your forearms on your thighs, palms up, wrists just past your knees.',
+    'Let the weight roll down to your fingertips, then curl it up with your wrists only.',
+    'Keep your forearms still: only your hands move.']],
+  ['reverse-wrist-curl', 'Reverse wrist curl', 'arms', 'Forearms', ['dumbbell', 'barbell'], 'weight', 60, [
+    'Set up as for a wrist curl, but with your palms facing down.',
+    'Lift the backs of your hands up as far as they go.',
+    'Use a light weight and lower it slowly.']],
+  ['farmers-carry', 'Farmer’s carry', 'arms', 'Forearms, upper traps, core', ['dumbbell'], 'time', 90, [
+    'Pick up a heavy dumbbell in each hand with a flat back, as in a deadlift.',
+    'Stand tall with your shoulders down and walk with short, steady steps.',
+    'Walk for the time, then put the weights down the way you picked them up.']],
+  ['dead-hang', 'Dead hang', 'arms', 'Forearms, lats, shoulders', ['bodyweight'], 'time', 90, [
+    'Hold a pull-up bar with both hands, a little wider than your shoulders.',
+    'Hang with straight arms and your shoulders gently pulled away from your ears.',
+    'Breathe and hold, and step down before your grip gives out.']],
 ];
 
 /**

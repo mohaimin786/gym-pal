@@ -9,6 +9,9 @@ import { Icon, Sheet, toast } from '../components/ui';
 import { ExThumb, hasDemo } from '../components/ExerciseDemo';
 import { ExerciseSheet } from '../components/workout/ExerciseInfo';
 import { StartingLifts } from '../components/plans/StartingLifts';
+import { PartSets, PlanFit, WeekStrip } from '../components/plans/PlanInsights';
+import { PART_LABEL, daysOfSession, sessionParts, startText, weekOf } from '../lib/body';
+import { dayKey } from '../lib/dates';
 import { PROGRAM, PROGRAMS, AIM_LABEL, type Program } from '../data/programs';
 import { EX } from '../data/exercises';
 import { kitText, mainLifts } from '../lib/planfind';
@@ -26,7 +29,8 @@ const WHERE: { id: Where; label: string }[] = [
 ];
 
 const isGym = (p: Program) => (p.needs ?? []).includes('gym');
-const sets = (p: Program) => p.plan.reduce((k, d) => k + d.slots.reduce((a, s) => a + s.sets, 0), 0);
+/** hard sets in one week of the plan */
+const sets = (p: Program) => weekOf(p).reduce<number>((k, d) => (d === null || !p.plan[d] ? k : k + p.plan[d].slots.reduce((a, s) => a + s.sets, 0)), 0);
 export const planMinutes = (p: Program) => p.minutes ?? Math.round(p.plan.reduce((k, d) => k + estimateMinutes(d.slots), 0) / p.plan.length / 5) * 5;
 
 /** A few exercises from across a plan for its card, the main lifts of each session first, and ones with a drawing ahead of ones without. */
@@ -159,7 +163,7 @@ export function PlanDetail() {
     const before = useStore.getState();
     const prev = { programId: before.programId, nextDay: before.nextDay };
     before.setProgram(p.id);
-    toast(`Now using ${p.name}. Next up: ${p.plan[0].name}.`, { label: 'Undo', run: () => useStore.setState(prev) });
+    toast(`Now using ${p.name}. ${startText(p, dayKey())}.`, { label: 'Undo', run: () => useStore.setState(prev) });
     if (asks) setLiftsOpen(true);
   };
 
@@ -198,7 +202,15 @@ export function PlanDetail() {
         )}
       </div>
 
-      <p className="pl-sum small muted">{plural(p.plan.length, 'session')} in turn, {plural(total, 'set')} a week. Tap an exercise to see how it’s done.</p>
+      <WeekStrip p={p} />
+      <div className="pl-insights">
+        <PartSets p={p} />
+        <PlanFit p={p} />
+      </div>
+
+      <p className="pl-sum small muted">
+        {p.week ? `${plural(p.plan.length, 'session')}, each on its own days` : `${plural(p.plan.length, 'session')} in turn`}, {plural(total, 'set')} a week. Tap an exercise to see how it’s done.
+      </p>
 
       <div className="pl-days">
         {p.plan.map((d, di) => (
@@ -209,6 +221,10 @@ export function PlanDetail() {
                 <h2 id={`pl-day-${di}`}>{d.name}</h2>
                 <div className="label">{plural(d.slots.length, 'exercise')} · {plural(d.slots.reduce((k, s) => k + s.sets, 0), 'set')} · about {estimateMinutes(d.slots)} min</div>
               </div>
+            </div>
+            <div className="pl-day__parts">
+              {p.week && <span className="pill pill--accent"><Icon name="calendar" size="sm" />{daysOfSession(p, di)}</span>}
+              {sessionParts(d).map((part) => <span key={part} className="tag">{PART_LABEL[part]}</span>)}
             </div>
             <ul className="pl-rows">
               {d.slots.map((s, si) => (

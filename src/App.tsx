@@ -9,6 +9,7 @@ import { Exercises } from './pages/Exercises';
 import { PlansPage, PlanDetail } from './pages/Plans';
 import { FindPlan } from './pages/FindPlan';
 import { BuildPlan } from './pages/BuildPlan';
+import { Guide } from './pages/Guide';
 import { FoodPage } from './pages/Food';
 import { Meals } from './pages/Meals';
 import { Progress } from './pages/Progress';
@@ -31,6 +32,7 @@ export function App() {
         <Route path="train/find" element={<FindPlan />} />
         <Route path="train/build" element={<BuildPlan />} />
         <Route path="train/build/:id" element={<BuildPlan />} />
+        <Route path="train/guide" element={<Guide />} />
         <Route path="food" element={<FoodPage />} />
         <Route path="meals" element={<Meals />} />
         <Route path="progress" element={<Progress />} />

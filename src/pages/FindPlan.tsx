@@ -8,6 +8,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Choice, Icon, toast } from '../components/ui';
 import { ExThumb } from '../components/ExerciseDemo';
 import { StartingLifts } from '../components/plans/StartingLifts';
+import { ForYou } from '../components/plans/ForYou';
+import { startText } from '../lib/body';
+import { dayKey } from '../lib/dates';
 import { PROGRAM, LEVEL_LABEL, type Aim, type Kit, type Level, type Program } from '../data/programs';
 import { kitText, rankPlans, type Answers, type Match } from '../lib/planfind';
 import { useStore } from '../lib/store';
@@ -40,7 +43,8 @@ type Draft = { aim: Aim | null; level: Level | null; days: number | null; gym: b
 export function FindPlan() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const profileGoal = useStore((s) => s.profile?.goal);
+  const profile = useStore((s) => s.profile);
+  const profileGoal = profile?.goal;
   const unit = useStore((s) => s.units.weight);
   const lifts = useStore((s) => s.lifts);
   const preset = params.get('plan');
@@ -55,7 +59,7 @@ export function FindPlan() {
     d.aim && d.level && d.days && d.gym != null && d.minutes && d.focus !== undefined
       ? { aim: d.aim, level: d.level, days: d.days, kit: d.gym ? ['gym'] : d.home, minutes: d.minutes, focus: d.focus }
       : null;
-  const matches: Match[] = answers ? rankPlans(answers).slice(0, 3) : [];
+  const matches: Match[] = answers ? rankPlans(answers, undefined, profile ?? undefined).slice(0, 3) : [];
 
   const go = (n: number) => { setStep(n); window.scrollTo(0, 0); };
   /** pick an answer and move on, after a moment so the choice shows */
@@ -69,7 +73,7 @@ export function FindPlan() {
     const s = useStore.getState();
     s.setProgram(p.id);
     if (l && Object.keys(l).length) s.setLifts(l);
-    toast(`You’re set: ${p.name}. Next up is ${p.plan[0].name}.`);
+    toast(`You’re set: ${p.name}. ${startText(p, dayKey())}.`);
     navigate('/train');
   };
 
@@ -112,7 +116,11 @@ export function FindPlan() {
                   </button>
                 ))}
               </div>
-              <p className="tiny muted" style={{ marginTop: 12 }}>Pick what you can keep up most weeks. Three good days beat five you skip.</p>
+              <p className="tiny muted" style={{ marginTop: 12 }}>
+                {profile && profile.age < 18
+                  ? `At ${profile.age}, 3 or 4 days with rest days between is the advice. Pick what you can keep up most weeks.`
+                  : 'Pick what you can keep up most weeks. Three good days beat five you skip.'}
+              </p>
             </>
           )}
           {step === 3 && (
@@ -160,6 +168,7 @@ export function FindPlan() {
 
       {step === 6 && (
         <div className="pf-results step-enter">
+          <ForYou limit={3} />
           {matches.map((m, i) => (
             <section key={m.program.id} className={`card pf-match${i === 0 ? ' is-best' : ''}`} aria-labelledby={`pf-m-${i}`}>
               <div className="pf-match__top">

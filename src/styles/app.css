@@ -566,6 +566,8 @@ button.goal-col { cursor: pointer; }
 .session__days span.on { background: var(--glow); }
 .ex-list { list-style: none; margin: 14px 0 0; padding: 0; counter-reset: ex; }
 .ex-list li { display: grid; grid-template-columns: 22px 44px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 8px 0; border-top: 1px solid var(--on-night-line); font-size: 15px; }
+.ex-list__name { display: grid; gap: 1px; min-width: 0; }
+.ex-list__name small { font-size: 12px; line-height: 1.35; color: var(--on-night-2); }
 /* the tile is solid: a see-through one leaves the drawing's white page to show as a black box */
 .ex-list .demo--thumb { border-radius: 10px; background: color-mix(in srgb, var(--night) 92%, var(--on-night)); }
 .ex-list .demo--thumb, .ex-list .demo--none { width: 44px; }

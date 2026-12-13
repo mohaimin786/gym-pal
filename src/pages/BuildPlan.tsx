@@ -11,15 +11,17 @@ import { PROGRAM, type Kit, type Program, type Slot } from '../data/programs';
 import { uid, useStore } from '../lib/store';
 import { plural } from '../lib/format';
 import { estimateMinutes } from './Today';
+import { WD, WEEKDAYS, partsText, sessionParts } from '../lib/body';
 import '../styles/workout.css';
 import '../styles/plans.css';
 
-interface DraftDay { key: string; name: string; slots: Slot[] }
+/** on: the days of the week this session falls on, Monday 0; empty when sessions run in turn */
+interface DraftDay { key: string; name: string; slots: Slot[]; on: number[] }
 
 const MAX_DAYS = 7;
 const MAX_SLOTS = 12;
 /** exercises that need a pull-up bar at home */
-const BAR_EX = new Set(['pull-up', 'chin-up', 'hanging-leg-raise', 'hanging-knee-raise']);
+const BAR_EX = new Set(['pull-up', 'chin-up', 'hanging-leg-raise', 'hanging-knee-raise', 'dead-hang']);
 
 const defaultSlot = (e: Exercise): Slot =>
   e.kind === 'time' ? { ex: e.id, sets: 3, reps: [30, 45] } : e.kind === 'bodyweight' ? { ex: e.id, sets: 3, reps: [8, 15] } : { ex: e.id, sets: 3, reps: [8, 12] };
@@ -34,7 +36,10 @@ function needsOf(days: DraftDay[]): Kit[] {
   return out;
 }
 
-const fromProgram = (p: Program): DraftDay[] => p.plan.map((d) => ({ key: uid(), name: d.name, slots: d.slots.map((s) => ({ ...s, reps: [s.reps[0], s.reps[1]] as [number, number] })) }));
+const fromProgram = (p: Program): DraftDay[] => p.plan.map((d, i) => ({
+  key: uid(), name: d.name, slots: d.slots.map((s) => ({ ...s, reps: [s.reps[0], s.reps[1]] as [number, number] })),
+  on: (p.week ?? []).flatMap((w, wd) => (w === i ? [wd] : [])),
+}));
 
 export function BuildPlan() {
   const { id } = useParams();
@@ -47,13 +52,21 @@ export function BuildPlan() {
   const source = editing ?? (from ? PROGRAM[from] ?? mine.find((p) => p.id === from) ?? null : null);
 
   const [name, setName] = useState(() => (editing ? editing.name : source ? `${source.name}, my version` : ''));
-  const [days, setDays] = useState<DraftDay[]>(() => (source ? fromProgram(source) : [{ key: uid(), name: 'Day 1', slots: [] }]));
+  const [days, setDays] = useState<DraftDay[]>(() => (source ? fromProgram(source) : [{ key: uid(), name: 'Day 1', slots: [], on: [] }]));
   const [useNow, setUseNow] = useState(!editing || editing.id === current);
   const [picker, setPicker] = useState<{ day: number; open: boolean }>({ day: 0, open: false });
   const [tried, setTried] = useState(false);
 
   const empty = days.findIndex((d) => !d.slots.length);
-  const problem = !name.trim() ? 'Give the plan a name.' : empty >= 0 ? `Add at least one exercise to ${days[empty].name || `session ${empty + 1}`}.` : '';
+  const tied = days.some((d) => d.on.length > 0);
+  const dayless = tied ? days.findIndex((d) => !d.on.length) : -1;
+  const problem = !name.trim() ? 'Give the plan a name.'
+    : empty >= 0 ? `Add at least one exercise to ${days[empty].name || `session ${empty + 1}`}.`
+      : dayless >= 0 ? `Pick days for ${days[dayless].name || `session ${dayless + 1}`}, or clear the days on every session to run them in turn.` : '';
+  /** a day of the week belongs to one session: picking it here takes it off any other */
+  const toggleDay = (i: number, wd: number) => setDays((ds) => ds.map((d, j) => (j === i
+    ? { ...d, on: d.on.includes(wd) ? d.on.filter((x) => x !== wd) : [...d.on, wd].sort((a, b) => a - b) }
+    : { ...d, on: d.on.filter((x) => x !== wd) })));
 
   const patchDay = (i: number, patch: Partial<DraftDay>) => setDays((ds) => ds.map((d, j) => (j === i ? { ...d, ...patch } : d)));
   const patchSlot = (i: number, k: number, patch: Partial<Slot>) => setDays((ds) => ds.map((d, j) => (j === i ? { ...d, slots: d.slots.map((s, m) => (m === k ? { ...s, ...patch } : s)) } : d)));
@@ -66,7 +79,7 @@ export function BuildPlan() {
     return { ...d, slots };
   }));
   const removeSlot = (i: number, k: number) => setDays((ds) => ds.map((d, j) => (j === i ? { ...d, slots: d.slots.filter((_, m) => m !== k) } : d)));
-  const addDay = () => setDays((ds) => (ds.length >= MAX_DAYS ? ds : [...ds, { key: uid(), name: `Day ${ds.length + 1}`, slots: [] }]));
+  const addDay = () => setDays((ds) => (ds.length >= MAX_DAYS ? ds : [...ds, { key: uid(), name: `Day ${ds.length + 1}`, slots: [], on: [] }]));
   const removeDay = (i: number) => {
     const before = days;
     setDays((ds) => ds.filter((_, j) => j !== i));
@@ -79,13 +92,17 @@ export function BuildPlan() {
     const planId = editing?.id ?? `my-${uid()}`;
     const plan = days.map((d, i) => ({ name: d.name.trim() || `Day ${i + 1}`, slots: d.slots }));
     const needs = needsOf(days);
+    const week: (number | null)[] = Array(7).fill(null);
+    days.forEach((d, i) => d.on.forEach((wd) => { week[wd] = i; }));
+    const onDays = week.filter((w) => w !== null).length;
     const prog: Program = {
       id: planId,
       name: name.trim().slice(0, 40),
-      days: plan.length,
+      days: tied ? onDays : plan.length,
+      ...(tied ? { week } : {}),
       where: needs.includes('gym') ? 'Gym' : 'Home',
       level: 'Your plan',
-      blurb: `${plural(plan.length, 'session')} a week, made by you.`,
+      blurb: tied ? `${plural(onDays, 'day')} a week on set days, made by you.` : `${plural(plan.length, 'session')} a week, made by you.`,
       plan,
       needs,
       mine: true,
@@ -105,7 +122,7 @@ export function BuildPlan() {
         <div>
           <Link to={back} className="wk-crumb"><Icon name="left" size="sm" />{editing || from ? 'Back to the plan' : 'Plans'}</Link>
           <h1>{editing ? 'Edit your plan' : 'Build a plan'}</h1>
-          <p>Sessions run in order, one after the other. Gym Pal suggests your weights as you log.</p>
+          <p>Sessions run in turn, or give each one its days of the week. Gym Pal suggests your weights as you log.</p>
         </div>
       </header>
 
@@ -126,6 +143,19 @@ export function BuildPlan() {
               <input id={`pb-day-${d.key}`} className="input pb-day__name" value={d.name} maxLength={30} placeholder={`Day ${i + 1}`} onChange={(e) => patchDay(i, { name: e.target.value })} />
               <span className="pb-day__time small muted">{d.slots.length ? `about ${estimateMinutes(d.slots)} min` : ''}</span>
               {days.length > 1 && <button type="button" className="btn btn--ghost btn--icon btn--sm" aria-label={`Remove ${d.name || `session ${i + 1}`}`} onClick={() => removeDay(i)}><Icon name="trash" size="sm" /></button>}
+            </div>
+            <div className="pb-week" role="group" aria-label={`Days of the week for ${d.name || `session ${i + 1}`}`}>
+              <span className="pb-week__label small muted">Days</span>
+              {WD.map((w, wd) => {
+                const on = d.on.includes(wd);
+                const other = !on && days.some((x) => x.on.includes(wd));
+                return (
+                  <button key={w} type="button" className={`pb-wd${on ? ' is-on' : other ? ' is-other' : ''}`} aria-pressed={on} aria-label={WEEKDAYS[wd]} onClick={() => toggleDay(i, wd)}>
+                    {w.slice(0, 2)}
+                  </button>
+                );
+              })}
+              {d.slots.length > 0 && <span className="pb-works small muted">Works {partsText(sessionParts(d)).toLowerCase()}</span>}
             </div>
 
             {d.slots.length ? (

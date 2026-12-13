@@ -18,6 +18,8 @@ export interface Profile {
   weightKg: number;
   activity: number;
   goal: Goal;
+  /** use the lower BMI cut-offs NICE advises for South Asian, Chinese, other Asian, Middle Eastern, Black African and African-Caribbean family backgrounds */
+  lowerBmi?: boolean;
 }
 
 export interface Targets { kcal: number; p: number; c: number; f: number }
@@ -47,7 +49,34 @@ export const calorieFloor = (sex: Sex) => (sex === 'male' ? 1500 : 1200);
 export const MIN_AGE = 16;
 export const MAX_AGE = 100;
 export const isUnder18 = (age: number) => age < 18;
-export const effectiveGoal = (p: Profile): Goal => (isUnder18(p.age) && p.goal === 'lose' ? 'maintain' : p.goal);
+/* ---------- BMI ---------- */
+
+export const bmiOf = (p: Pick<Profile, 'heightCm' | 'weightKg'>) => p.weightKg / (p.heightCm / 100) ** 2;
+
+export type BmiBand = 'under' | 'healthy' | 'over' | 'obese';
+
+/** WHO cut-offs, or NICE's lower ones (23 and 27.5) for the family backgrounds it names. */
+export function bmiBand(p: Pick<Profile, 'heightCm' | 'weightKg' | 'lowerBmi'>): BmiBand {
+  const b = bmiOf(p);
+  if (b < 18.5) return 'under';
+  if (b < (p.lowerBmi ? 23 : 25)) return 'healthy';
+  if (b < (p.lowerBmi ? 27.5 : 30)) return 'over';
+  return 'obese';
+}
+
+export const BMI_BAND_LABEL: Record<BmiBand, string> = {
+  under: 'underweight range',
+  healthy: 'healthy weight range',
+  over: 'overweight range',
+  obese: 'obese range',
+};
+
+/** Weight at the top of the healthy range for a height: protein is set from this for people above it. */
+export const healthyTopKg = (p: Pick<Profile, 'heightCm' | 'lowerBmi'>) => (p.lowerBmi ? 23 : 25) * (p.heightCm / 100) ** 2;
+
+/** No calorie cut under 18 (still growing) or at a BMI under 18.5 (already underweight). */
+export const noCut = (p: Profile) => isUnder18(p.age) || bmiOf(p) < 18.5;
+export const effectiveGoal = (p: Profile): Goal => (noCut(p) && p.goal === 'lose' ? 'maintain' : p.goal);
 
 /** true when the goal's calories would fall under the floor, so the floor is used instead */
 export const atFloor = (p: Profile) => tdee(p) * GOAL_ADJUST[effectiveGoal(p)] < calorieFloor(p.sex);
@@ -63,7 +92,8 @@ export function macrosFor(kcal: number, weightKg: number, goal: Goal): Targets {
 export function targetsFor(p: Profile): Targets {
   const goal = effectiveGoal(p);
   const kcal = Math.max(calorieFloor(p.sex), Math.round((tdee(p) * GOAL_ADJUST[goal]) / 10) * 10);
-  return macrosFor(kcal, p.weightKg, goal);
+  // protein per kg of a healthy weight, so it isn't set sky-high for people carrying a lot of fat
+  return macrosFor(kcal, Math.min(p.weightKg, healthyTopKg(p)), goal);
 }
 
 /** About 7,700 kcal per kg of body weight lost or gained. */
@@ -118,7 +148,7 @@ export const goalKcal = (p: Profile, g: WeightGoal) => kcalForPace(p, goalDir(p.
 
 export function targetsForGoal(p: Profile, g: WeightGoal): Targets {
   const dir = goalDir(p.weightKg, g.kg);
-  return macrosFor(goalKcal(p, g), p.weightKg, dir < 0 ? 'lose' : dir > 0 ? 'gain' : 'maintain');
+  return macrosFor(goalKcal(p, g), Math.min(p.weightKg, healthyTopKg(p)), dir < 0 ? 'lose' : dir > 0 ? 'gain' : 'maintain');
 }
 
 export interface Forecast {

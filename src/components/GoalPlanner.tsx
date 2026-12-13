@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Icon, NumField, Segmented, toast, useWidth } from './ui';
 import { useStore } from '../lib/store';
 import {
-  PACES, calorieFloor, forecast, goalDir, isUnder18, kcalForPace, macroKcal, macrosFor, paceKg, tdee,
+  PACES, calorieFloor, forecast, goalDir, healthyTopKg, isUnder18, kcalForPace, macroKcal, macrosFor, paceKg, tdee,
   type PaceId, type Profile, type Targets,
 } from '../lib/calc';
 import { bodyW, fromUnitW, n0, nd, toUnitW, type WeightUnit } from '../lib/format';
@@ -165,7 +165,7 @@ function WeightMode({ profile, unit, inUse, saved, onUse, onStop }: {
             ))}
           </div>
         )}
-        {sel && dir !== 0 && <PlanTargets t={macrosFor(sel.kcal, nowKg, dir < 0 ? 'lose' : 'gain')} />}
+        {sel && dir !== 0 && <PlanTargets t={macrosFor(sel.kcal, Math.min(nowKg, healthyTopKg(profile)), dir < 0 ? 'lose' : 'gain')} />}
       </div>
 
       <div className="forecast">
@@ -234,7 +234,7 @@ function KcalMode({ profile, unit, current, inUse, saved, onUse, onStop }: {
   const lowest = teen ? Math.round(burn / 10) * 10 : floor;
   const ok = kcal != null && kcal >= lowest && kcal <= 6000;
   const goal: Goal = kcal == null ? 'maintain' : kcal < burn - 100 ? 'lose' : kcal > burn + 100 ? 'gain' : 'maintain';
-  const auto = macrosFor(Math.round(kcal ?? 0), profile.weightKg, goal);
+  const auto = macrosFor(Math.round(kcal ?? 0), Math.min(profile.weightKg, healthyTopKg(profile)), goal);
   const mac = own ?? (kcal != null ? { p: auto.p, c: auto.c, f: auto.f } : { p: null, c: null, f: null });
   const filled = mac.p != null && mac.c != null && mac.f != null;
   const sum = filled ? macroKcal({ p: mac.p!, c: mac.c!, f: mac.f! }) : null;

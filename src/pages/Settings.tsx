@@ -11,12 +11,15 @@ import { ACTIVITY, BMI_BAND_LABEL, GOALS, MAX_AGE, MIN_AGE, bmiBand, bmiOf, effe
 import type { Goal } from '../data/recipes';
 import { CM_PER_IN, fromUnitW, nd, plural, toUnitW } from '../lib/format';
 import { dayKey, dayMonth } from '../lib/dates';
+import { AccountPanel, SyncLine } from '../components/Account';
+import { cloudEnabled } from '../lib/cloud';
 import '../styles/settings.css';
 
 const LAST_BACKUP = 'gympal:last-backup';
 const MAX_HABITS = 10;
 
 const SECTIONS: { id: string; label: string; icon: IconName }[] = [
+  ...(cloudEnabled ? [{ id: 'account', label: 'Account', icon: 'cloud' as IconName }] : []),
   { id: 'profile', label: 'Profile', icon: 'user' },
   { id: 'units', label: 'Units', icon: 'scale' },
   { id: 'habits', label: 'Habits', icon: 'check' },
@@ -24,7 +27,7 @@ const SECTIONS: { id: string; label: string; icon: IconName }[] = [
   { id: 'reset', label: 'Start over', icon: 'trash' },
 ];
 
-const ICO_TONE: Record<string, string> = { units: ' ico--ochre', habits: ' ico--good', backup: ' ico--plain', reset: ' ico--danger' };
+const ICO_TONE: Record<string, string> = { account: ' ico--f', units: ' ico--ochre', habits: ' ico--good', backup: ' ico--plain', reset: ' ico--danger' };
 
 function Section({ id, icon, title, sub, children, tone }: { id: string; icon: IconName; title: string; sub?: ReactNode; children: ReactNode; tone?: 'danger' }) {
   return (
@@ -56,6 +59,11 @@ export function Settings() {
         {SECTIONS.map((s) => <a key={s.id} className="chip" href={`#${s.id}`}><Icon name={s.icon} size="sm" />{s.label}</a>)}
       </nav>
       <div className="stack" style={{ ['--gap' as string]: '16px' }}>
+        {cloudEnabled && (
+          <Section id="account" icon="cloud" title="Account and sync" sub={<SyncLine />}>
+            <AccountPanel />
+          </Section>
+        )}
         <ProfileCard />
         <UnitsCard />
         <HabitsCard />

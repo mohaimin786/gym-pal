@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Choice, Icon, NumField, Segmented } from '../components/ui';
 import { Mark } from '../components/Shell';
@@ -8,6 +8,8 @@ import { ACTIVITY, MAX_AGE, MIN_AGE, effectiveGoal, isUnder18, targetsFor, type 
 import { CM_PER_IN, KG_PER_LB, fromUnitW, n0 } from '../lib/format';
 import { PROGRAMS } from '../data/programs';
 import { PLAN_STYLES, type Goal, type PlanStyle } from '../data/recipes';
+import { GoogleButton } from '../components/Account';
+import { cloudEnabled } from '../lib/cloud';
 
 const STEPS = ['About you', 'Your body', 'Activity', 'Goal', 'Program', 'Your plan'];
 
@@ -27,6 +29,11 @@ export function Setup() {
   const [goal, setGoal] = useState<Goal | null>(null);
   const [programId, setProgramId] = useState('full-body');
   const [style, setStyle] = useState<PlanStyle>('desi');
+  // signing in on the first step can bring a whole log in from the account: then there is nothing to set up
+  const hadProfile = useRef(existing != null);
+  useEffect(() => {
+    if (!hadProfile.current && existing) navigate('/today', { replace: true });
+  }, [existing, navigate]);
 
   const heightCm = units.height === 'cm' ? cm : ft != null ? (ft * 12 + (inch ?? 0)) * CM_PER_IN : null;
   const weightKg = weight != null ? fromUnitW(weight, units.weight) : null;
@@ -74,7 +81,11 @@ export function Setup() {
           {step === 0 && (
             <>
               <h1>Let’s work out your plan</h1>
-              <p className="lead">Six short steps. Your answers stay in this browser and nothing is sent anywhere.</p>
+              <p className="lead">
+                {cloudEnabled
+                  ? 'Six short steps. Your answers stay in this browser unless you sign in with Google.'
+                  : 'Six short steps. Your answers stay in this browser and nothing is sent anywhere.'}
+              </p>
               <div className="fields">
                 <div className="fields fields--2">
                   <div className="field"><span>Weight in</span><Segmented label="Weight unit" block value={units.weight} options={[{ id: 'kg', label: 'kg' }, { id: 'lb', label: 'lb' }]} onChange={(w) => setUnits((u) => ({ ...u, weight: w }))} /></div>
@@ -90,6 +101,12 @@ export function Setup() {
                   <p className="note">Under 18, Gym Pal keeps calories at maintenance: you can build muscle or stay where you are, but there is no calorie cut. Teenagers are still growing, so talk to a doctor before dieting.</p>
                 )}
               </div>
+              {cloudEnabled && (
+                <div className="setup-signin">
+                  <p><b>Used Gym Pal before?</b> Sign in to bring your log to this device.</p>
+                  <GoogleButton />
+                </div>
+              )}
             </>
           )}
 

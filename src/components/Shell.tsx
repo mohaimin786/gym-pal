@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { StoreTile } from './Account';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Icon, Toaster, useTick } from './ui';
 import type { IconName } from './icons';
@@ -36,14 +37,7 @@ export function Shell() {
           ))}
         </nav>
         <div className="side__foot">
-          <Link to="/settings#backup" className="store-tile">
-            <span className="store-tile__ico"><Icon name="download" size="sm" /></span>
-            <span className="grow">
-              <b>On this device</b>
-              <span>Back up your log</span>
-            </span>
-            <Icon name="right" size="sm" />
-          </Link>
+          <StoreTile />
           <div className="side__links">
             <a href="/">Home</a>
             <a href="/privacy.html">Privacy</a>

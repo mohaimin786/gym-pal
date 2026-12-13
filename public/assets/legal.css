@@ -1,0 +1,52 @@
+/* The Privacy and Terms pages: a short summary card, then numbered sections in one readable column,
+   with the contents beside them on wide screens. Colours and type come from system.css and base.css. */
+.legal-top { border-bottom: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent); }
+.legal-top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
+.legal-top .nav__logo { display: inline-flex; align-items: center; gap: 10px; color: var(--p-ink); text-decoration: none; font-weight: 500; font-size: 19px; }
+.legal-top .row { display: flex; align-items: center; gap: 20px; }
+.legal-top .row a:not(.btn) { color: var(--p-muted); text-decoration: none; font-size: 15px; }
+@media (hover: hover) { .legal-top .row a:not(.btn):hover { color: var(--p-ink); } }
+@media (max-width: 560px) { .legal-top .row a:not(.btn) { display: none; } }
+
+.legal { padding: clamp(40px, 7vw, 88px) 0 104px; }
+.legal__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 1024px) {
+  .legal__grid { grid-template-columns: 200px minmax(0, 70ch); justify-content: center; gap: 80px; }
+}
+.legal__toc { position: sticky; top: 32px; align-self: start; font-size: 14px; }
+.legal__toc p { margin: 0; font: 500 11.5px/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-muted); }
+.legal__toc ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 9px; }
+.legal .legal__toc a { color: var(--p-muted); text-decoration: none; line-height: 1.35; display: block; }
+@media (hover: hover) { .legal .legal__toc a:hover { color: var(--p-ink); } }
+@media (max-width: 1023px) { .legal__toc { display: none; } }
+
+.legal__body { min-width: 0; }
+.legal h1 { font-size: clamp(42px, 6vw, 64px); letter-spacing: -0.04em; line-height: 1; font-weight: 500; margin: 0 0 16px; }
+.legal__meta { color: var(--p-muted); font-size: 15px; margin: 0 0 32px; }
+.legal__short {
+  background: #fff; border: 1px solid transparent; border-radius: 20px; padding: 24px 28px 22px; margin: 0 0 16px;
+  box-shadow: 0 1px 2px rgb(44 35 37 / 0.05), 0 8px 24px -12px rgb(44 35 37 / 0.14);
+}
+.legal__short h2 { font-size: 17px; letter-spacing: -0.01em; margin: 0 0 10px; }
+.legal .legal__short ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.legal section { margin-top: 44px; scroll-margin-top: 24px; }
+.legal h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 500; margin: 0 0 12px; }
+.legal h2 .n { color: var(--p-muted); font-variant-numeric: tabular-nums; margin-right: 10px; }
+.legal h3 { font-size: 17px; font-weight: 600; margin: 22px 0 6px; }
+.legal p, .legal li { font-size: 16.5px; line-height: 1.65; text-wrap: pretty; }
+.legal p { margin: 0 0 12px; }
+.legal article ul { margin: 0 0 12px; padding-left: 22px; list-style: disc; }
+.legal article li { margin: 0; padding-left: 2px; }
+.legal article li + li { margin-top: 6px; }
+.legal article li::marker { color: var(--p-accent); }
+.legal .legal__short li + li { margin-top: 0; }
+.legal a { color: var(--p-accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.legal .fill { background: #f6ecd9; color: #7a4e0e; border-radius: 6px; padding: 1px 6px; font-weight: 500; }
+.legal dl { margin: 0 0 12px; display: grid; gap: 10px; }
+.legal dt { font-weight: 600; }
+.legal dd { margin: 2px 0 0; color: var(--p-muted); font-size: 15.5px; line-height: 1.6; }
+
+.legal-foot { border-top: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent); padding: 28px 0 40px; font-size: 14px; color: var(--p-muted); }
+.legal-foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+.legal-foot nav { display: flex; gap: 18px; }
+.legal-foot a { color: inherit; }

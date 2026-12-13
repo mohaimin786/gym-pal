@@ -121,6 +121,22 @@ export async function syncNow(): Promise<string | null> {
   }
 }
 
+/**
+ * For "Start over": sign out without syncing, and forget which account this browser's log belonged to.
+ * The next sign-in then loads the account's log here, instead of sending this now-empty log up over it.
+ */
+export async function forgetThisDevice(): Promise<void> {
+  if (!cloudEnabled) return;
+  if (useCloud.getState().status !== 'out') await signOutCloud(true);
+  const m = readMeta();
+  delete m.owner;
+  delete m.uid;
+  delete m.user;
+  delete m.lastSync;
+  m.parts = {};
+  writeMeta(m);
+}
+
 /** Delete the account copy and the sign-in itself. The log on this device stays. */
 export async function deleteCloudAccount(): Promise<string | null> {
   try {

@@ -12,7 +12,7 @@ import type { Goal } from '../data/recipes';
 import { CM_PER_IN, fromUnitW, nd, plural, toUnitW } from '../lib/format';
 import { dayKey, dayMonth } from '../lib/dates';
 import { AccountPanel, SyncLine } from '../components/Account';
-import { cloudEnabled } from '../lib/cloud';
+import { cloudEnabled, forgetThisDevice, useCloud } from '../lib/cloud';
 import '../styles/settings.css';
 
 const LAST_BACKUP = 'gympal:last-backup';
@@ -361,6 +361,7 @@ function BackupCard() {
 /* ---------- start over ---------- */
 function ResetCard() {
   const reset = useStore((s) => s.reset);
+  const signedIn = useCloud((s) => s.status === 'in' || s.status === 'starting');
   const sessions = useStore((s) => s.sessions.length);
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -382,7 +383,8 @@ function ResetCard() {
               type="button"
               className="btn btn--danger"
               disabled={typed.trim().toLowerCase() !== 'delete'}
-              onClick={() => {
+              onClick={async () => {
+                await forgetThisDevice();
                 reset();
                 localStorage.removeItem(LAST_BACKUP);
                 setOpen(false);
@@ -396,6 +398,7 @@ function ResetCard() {
       >
         <div className="stack">
           <p className="small">{sessions ? `Your ${plural(sessions, 'session')}, food log and weigh-ins will be gone for good.` : 'Your profile and log will be gone for good.'} Download a backup first if you might want them back.</p>
+          {signedIn && <p className="small">You will be signed out first. Your Google account keeps its copy: sign in again to bring it back, or delete it under Account and sync.</p>}
           <div className="field">
             <label className="small set-label" htmlFor="set-confirm">Type <b>delete</b> to confirm</label>
             <input id="set-confirm" className="input" value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />

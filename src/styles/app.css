@@ -597,7 +597,9 @@ button.goal-col { cursor: pointer; }
 .ring__center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .ring__center b { font-size: 30px; line-height: 1; font-weight: 600; letter-spacing: -0.035em; }
 .ring__center span { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
-.food-sum { display: flex; align-items: center; gap: 24px; }
+.food-sum { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px 24px; }
+/* the bars need about 160px: in a narrow card they go under the ring instead of squeezing beside it */
+.food-sum > .grow { flex: 1 1 160px; min-width: 0; }
 .food-sum__eaten { margin-bottom: 14px; font-size: 14px; }
 .food-sum__eaten b { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin-right: 4px; }
 @media (max-width: 479px) { .food-sum { gap: 16px; } }
@@ -615,7 +617,7 @@ button.goal-col { cursor: pointer; }
 .mbar__top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; margin-bottom: 6px; }
 .mbar__name { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
 .mbar__name i { width: 9px; height: 9px; border-radius: 3px; background: var(--x); }
-.mbar__val { color: var(--muted); }
+.mbar__val { color: var(--muted); white-space: nowrap; }
 .mbar__val b { color: var(--ink); font-weight: 600; }
 .mbar__track { height: 8px; border-radius: 999px; background: color-mix(in oklab, var(--x) 13%, var(--surface)); overflow: hidden; }
 .mbar__track span { display: block; height: 100%; border-radius: inherit; background: var(--x); transform-origin: left; transform: scaleX(var(--k)); transition: transform 600ms var(--ease); }

@@ -6,6 +6,10 @@ import './styles/app.css';
 import { App } from './App';
 import { bootCloud } from './lib/cloud';
 
+// a host without rewrite rules sends unknown /app/ paths to 404.html, which comes back here as /app/?to=<path>
+const to = new URLSearchParams(location.search).get('to');
+if (to && to.startsWith('/app/') && !to.startsWith('//')) history.replaceState(null, '', to);
+
 bootCloud();
 
 createRoot(document.getElementById('root')!).render(

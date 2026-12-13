@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Gym Pal</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+  // an app page this host could not find on its own (such as a plan you made): hand it to the app
+  if (location.pathname.indexOf('/app/') === 0) location.replace('/app/?to=' + encodeURIComponent(location.pathname + location.search));
+</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f6f0eb; color: #2c2325;
+    font: 16px/1.5 "Host Grotesk", system-ui, sans-serif; text-align: center; padding: 24px; }
+  h1 { font-size: 40px; font-weight: 500; letter-spacing: -0.03em; margin: 0 0 8px; }
+  p { color: #6a5d5e; margin: 0 0 24px; }
+  a { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #9a3c4c; color: #fff; text-decoration: none; font-weight: 500; }
+  a + a { background: none; color: #2c2325; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>This page isn’t here</h1>
+    <p>The link may be old, or the address mistyped.</p>
+    <a href="/app/">Open Gym Pal</a><a href="/">Home</a>
+  </main>
+</body>
+</html>

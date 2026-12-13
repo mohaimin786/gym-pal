@@ -2,15 +2,21 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
+import { PROGRAMS } from './src/data/programs';
 
 /*
   The site is two parts:
   - public/      the home page, privacy and terms pages and their assets, copied to dist/ as they are;
   - app/ + src/  the Gym Pal app, a React single-page app served under /app/.
   Every app route also gets its own copy of app/index.html in dist/, so a refresh on /app/food works on any
-  static host, with or without rewrite rules.
+  static host, with or without rewrite rules; that includes the page of each built-in plan. The few left (a plan
+  you made yourself) are caught by public/404.html, and on most hosts by the rewrite rules beside it.
 */
-export const APP_ROUTES = ['start', 'today', 'train', 'train/session', 'train/exercises', 'food', 'meals', 'progress', 'targets', 'settings'];
+export const APP_ROUTES = [
+  'start', 'today', 'train', 'train/session', 'train/exercises', 'train/plans', 'train/find', 'train/build',
+  'train/guide', 'food', 'meals', 'progress', 'targets', 'settings',
+  ...PROGRAMS.map((p) => `train/plans/${p.id}`),
+];
 
 function appRoutes(): Plugin {
   const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {

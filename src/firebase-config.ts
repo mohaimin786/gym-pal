@@ -26,4 +26,11 @@ export const firebaseConfig: FirebaseWebConfig | null = {
   appId: '1:123456789012:web:abc123def456',
 };
 */
-export const firebaseConfig: FirebaseWebConfig | null = null;
+export const firebaseConfig: FirebaseWebConfig | null = {
+  apiKey: 'AIzaSyBaZiIdaVFi2iCIkW7MzZBwJn2MuEVM6Bk',
+  authDomain: 'gympal-cac6c.firebaseapp.com',
+  projectId: 'gympal-cac6c',
+  storageBucket: 'gympal-cac6c.firebasestorage.app',
+  messagingSenderId: '372696209796',
+  appId: '1:372696209796:web:70b39ac389f99de47365d1',
+};

@@ -6,8 +6,8 @@ except option C.
 
 ## Before you publish
 
-1. **Your contact email.** `public/privacy.html` and `public/terms.html` say `[your email address]` in their
-   last section. Send Claude the address to use, or edit the two files on GitHub (pencil icon) and replace it.
+1. **Your contact email.** Set to mohaiminbaseer@gmail.com in the last section of `public/privacy.html` and
+   `public/terms.html`. To change it, edit the two files on GitHub (pencil icon) or ask Claude.
 2. **Google sign-in** (optional). Follow `docs/firebase-setup.md`. Without it, the site works and the
    sign-in button simply doesn't show.
 3. **Your domain.** Once you know it, add it in Firebase (step 10 of the Firebase guide) and send it to

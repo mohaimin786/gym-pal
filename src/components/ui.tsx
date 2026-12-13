@@ -162,9 +162,8 @@ export function Sheet({ open, onClose, title, children, footer, wide }: { open: 
   return (
     <dialog
       ref={ref}
-      className="sheet"
+      className={wide ? 'sheet sheet--wide' : 'sheet'}
       aria-labelledby={titleId}
-      style={wide ? { width: 'min(720px, calc(100vw - 32px))' } : undefined}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

@@ -1,17 +1,21 @@
 /*
   Food photos. A food's photo (a 240 px Commons thumbnail listed in data/food-photos.ts), or, when it has none
-  yet, a tile with a food icon on a soft tint by category, so the list looks finished either way. Also the
+  yet, a tile with a food icon on a soft tint by category, so the list looks finished either way. Restaurant items
+  borrow the photo and icon of a similar plain food (their `look`), never the restaurant's own pictures. Also the
   photo credit for one food and the full list of photo credits that the licences ask for.
 */
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Icon, Sheet } from './ui';
 import type { IconName } from './icons';
-import { FOODS, type Food, type FoodCat } from '../data/foods';
+import { FOOD, FOODS, type Food, type FoodCat } from '../data/foods';
 import { FOOD_PHOTOS, type FoodPhoto } from '../data/food-photos';
 import '../styles/photos.css';
 
 type Tone = 'rose' | 'ochre' | 'green' | 'blue' | 'plain';
-type ThumbFood = Pick<Food, 'id' | 'name' | 'cat'>;
+type ThumbFood = Pick<Food, 'id' | 'name' | 'cat' | 'look'>;
+
+/** the id whose photo a food shows: its own, or the similar plain food's it borrows */
+export const photoIdOf = (f: ThumbFood) => (FOOD_PHOTOS[f.id] || !f.look ? f.id : f.look);
 
 /** tints follow the app's colours: protein rose, carbs ochre, fat and drinks blue, plants green */
 const TONE: Record<FoodCat, Tone> = {
@@ -20,6 +24,7 @@ const TONE: Record<FoodCat, Tone> = {
 };
 
 function iconFor(f: ThumbFood): IconName {
+  if (f.look && FOOD[f.look]) return iconFor(FOOD[f.look]);
   const t = `${f.id} ${f.name}`.toLowerCase();
   const is = (re: RegExp) => re.test(t);
   switch (f.cat) {
@@ -46,6 +51,7 @@ function iconFor(f: ThumbFood): IconName {
       return is(/soup|nihari|haleem|daal|\bdal\b|sambar|paya|ramen|pho\b|miso|kadhi|curry|salan|qorma|korma|rajma|chana|makhani/) ? 'soup' : 'cooking-pot';
     case 'fast':
       if (is(/pizza|garlic bread/)) return 'pizza';
+      if (is(/coleslaw|salad/)) return 'salad';
       if (is(/soft-serve|ice cream/)) return 'ice-cream-cone';
       if (is(/milkshake/)) return 'cup-soda';
       return 'hamburger';
@@ -62,7 +68,7 @@ function iconFor(f: ThumbFood): IconName {
 export function FoodThumb({ food, kind = 'quick', size = 44, alt = '', className = '' }: {
   food?: ThumbFood | null; kind?: 'quick' | 'recipe'; size?: number; alt?: string; className?: string;
 }) {
-  const photo = food ? FOOD_PHOTOS[food.id] : undefined;
+  const photo = food ? FOOD_PHOTOS[photoIdOf(food)] : undefined;
   const [failed, setFailed] = useState<string | null>(null);
   const tone: Tone = food ? TONE[food.cat] ?? 'plain' : 'plain';
   const style = { '--s': `${size}px` } as CSSProperties;
@@ -83,13 +89,15 @@ export function FoodThumb({ food, kind = 'quick', size = 44, alt = '', className
   );
 }
 
-/** "Photo: author, licence", linking to the photo's page on Wikimedia Commons */
-export function PhotoCredit({ id, className = '' }: { id: string; className?: string }) {
+/** "Photo: author, licence", linking to the photo's page on Wikimedia Commons. A borrowed photo says it shows a
+    similar food. */
+export function PhotoCredit({ food, className = '' }: { food: ThumbFood; className?: string }) {
+  const id = photoIdOf(food);
   const p = FOOD_PHOTOS[id];
   if (!p) return null;
   return (
     <a className={`photo-credit ${className}`} href={p.url} target="_blank" rel="noopener noreferrer">
-      <span>Photo: {p.by}, {p.lic}</span>
+      <span>{id !== food.id ? 'Photo of a similar food' : 'Photo'}: {p.by}, {p.lic}</span>
       <Icon name="external-link" size="sm" />
       <span className="sr-only"> (Wikimedia Commons, opens in a new tab)</span>
     </a>
@@ -108,7 +116,7 @@ const licenceUrl = (lic: string) => {
 function creditList() {
   const byPhoto = new Map<string, { photo: FoodPhoto; foods: Food[] }>();
   for (const f of FOODS) {
-    const photo = FOOD_PHOTOS[f.id];
+    const photo = FOOD_PHOTOS[f.id]; // restaurant items only borrow these, so they are not listed
     if (!photo) continue;
     const g = byPhoto.get(photo.src);
     if (g) g.foods.push(f);

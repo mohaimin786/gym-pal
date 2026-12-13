@@ -325,6 +325,7 @@ dialog.sheet {
   border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-up); overflow: hidden;
 }
 dialog.sheet[open] { display: flex; flex-direction: column; animation: sheet-in 320ms var(--ease); }
+@media (min-width: 640px) { dialog.sheet--wide { width: min(720px, calc(100vw - 32px)); } }
 dialog.sheet.is-closing { animation: sheet-out 200ms var(--ease) forwards; }
 dialog.sheet::backdrop { background: rgb(36 26 28 / 0.38); animation: fade-in 240ms var(--ease); }
 dialog.sheet.is-closing::backdrop { animation: fade-out 200ms var(--ease) forwards; }

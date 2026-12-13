@@ -1,12 +1,29 @@
 /*
   Gym Pal's food list. Values are per 100 g (per 100 ml for drinks), rounded typical values from public food
   composition tables and common recipes. Cooked dishes, restaurant food and brands vary, so the app calls these
-  estimates; anyone can add their own foods.
+  estimates; anyone can add their own foods. Restaurant menus, with numbers per item as sold, are in
+  restaurants.ts and are added to the list at the end.
 */
+import { RESTAURANT_FOODS } from './restaurants';
+
 export type FoodCat = 'protein' | 'dairy' | 'grains' | 'fruit' | 'veg' | 'fats' | 'dish' | 'street' | 'fast' | 'sweet' | 'drink' | 'other';
 export type Cuisine = 'pk' | 'in' | 'cn' | 'me' | 'jp' | 'kr' | 'th' | 'vn' | 'id' | 'it' | 'us' | 'uk' | 'mx' | 'latam' | 'af';
 
-export interface Serving { label: string; g: number }
+export interface Serving {
+  label: string;
+  /** weight; for restaurant items an approximate one */
+  g: number;
+  /** the numbers for exactly this serving, when known (restaurant items): used instead of g × the per-100 g values */
+  m?: Macros;
+  /** how many of this serving make the whole thing, such as 8 slices in a medium pizza */
+  pieces?: number;
+  /** what the serving belongs to, such as the crust of a pizza */
+  group?: string;
+}
+
+/** where a restaurant item's numbers come from: pub, the restaurant's own; kcal, its calories with our protein,
+    carbs and fat; est, our estimate */
+export type Src = 'pub' | 'kcal' | 'est';
 
 export interface Food {
   id: string;
@@ -26,6 +43,16 @@ export interface Food {
   ml?: boolean;
   /** made by the user on this device */
   mine?: boolean;
+  /** restaurant items: the chain's id in restaurants.ts, where the numbers come from, and how they were made */
+  brand?: string;
+  src?: Src;
+  note?: string;
+  /** what one serving is called, such as slice, burger or box */
+  unit?: string;
+  /** counted in servings only, with no grams option */
+  byPiece?: boolean;
+  /** a plain food whose photo and icon this item shows */
+  look?: string;
 }
 
 type Opt = { s?: [string, number][]; aka?: string; cu?: Cuisine; ml?: boolean };
@@ -404,11 +431,14 @@ const rows: Row[] = [
   ['jaggery', 'Jaggery (gur)', 'other', 383, 0.4, 98, 0.1, { s: [['1 piece', 20]], aka: 'gur, shakkar', cu: 'pk' }],
 ];
 
-export const FOODS: Food[] = rows.map(([id, name, cat, kcal, p, c, f, o]) => ({
-  id, name, cat, kcal, p, c, f,
-  servings: (o?.s ?? []).map(([label, g]) => ({ label, g })),
-  aka: o?.aka, cuisine: o?.cu, ml: o?.ml,
-}));
+export const FOODS: Food[] = [
+  ...rows.map(([id, name, cat, kcal, p, c, f, o]): Food => ({
+    id, name, cat, kcal, p, c, f,
+    servings: (o?.s ?? []).map(([label, g]) => ({ label, g })),
+    aka: o?.aka, cuisine: o?.cu, ml: o?.ml,
+  })),
+  ...RESTAURANT_FOODS,
+];
 
 export const FOOD: Record<string, Food> = Object.fromEntries(FOODS.map((x) => [x.id, x]));
 
@@ -434,10 +464,11 @@ export const CUISINE_LABEL: Record<Cuisine, string> = {
 };
 
 /** The browse chips in the food search. */
-export type Shelf = 'all' | 'pk' | 'fast' | 'world' | 'basics' | 'sweet' | 'drink' | 'mine';
+export type Shelf = 'all' | 'pk' | 'rest' | 'fast' | 'world' | 'basics' | 'sweet' | 'drink' | 'mine';
 export const SHELVES: { id: Shelf; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'pk', label: 'Pakistani' },
+  { id: 'rest', label: 'Restaurants' },
   { id: 'fast', label: 'Fast food' },
   { id: 'world', label: 'World dishes' },
   { id: 'basics', label: 'Basics' },
@@ -447,9 +478,12 @@ export const SHELVES: { id: Shelf; label: string }[] = [
 ];
 
 const BASIC: FoodCat[] = ['protein', 'dairy', 'grains', 'fruit', 'veg', 'fats', 'other'];
+/** restaurant items live on their own shelf (and in search), so the other shelves stay plain food */
 export function onShelf(x: Food, shelf: Shelf): boolean {
+  if (shelf === 'all') return true;
+  if (shelf === 'rest') return !!x.brand;
+  if (x.brand) return false;
   switch (shelf) {
-    case 'all': return true;
     case 'pk': return x.cuisine === 'pk';
     case 'fast': return x.cat === 'fast';
     case 'world': return (x.cat === 'dish' || x.cat === 'street') && x.cuisine !== 'pk';
@@ -465,6 +499,12 @@ export interface Macros { kcal: number; p: number; c: number; f: number }
 export function macrosFor(food: Food, grams: number): Macros {
   const k = grams / 100;
   return { kcal: food.kcal * k, p: food.p * k, c: food.c * k, f: food.f * k };
+}
+
+/** `count` of a serving: its own numbers when it has them, otherwise from its weight */
+export function servingMacros(food: Food, s: Serving, count: number): Macros {
+  if (!s.m) return macrosFor(food, s.g * count);
+  return { kcal: s.m.kcal * count, p: s.m.p * count, c: s.m.c * count, f: s.m.f * count };
 }
 
 export const unitOf = (food: Food) => (food.ml ? 'ml' : 'g');

@@ -39,3 +39,11 @@
 .credit__by { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 .credit__by a { color: inherit; text-underline-offset: 2px; }
 @media (hover: hover) { .credit__by a:hover { color: var(--accent-text); } }
+
+/* restaurants (components/AddFood.tsx): the open chain's heading, and the line that says where the numbers come from */
+.brand-head { display: grid; justify-items: start; gap: 4px; padding-bottom: 4px; }
+.brand-head > .btn { margin-left: -10px; }
+.brand-head__name { font-size: 20px; letter-spacing: -0.02em; margin: 2px 0 2px; }
+.src-note { display: grid; justify-items: start; gap: 6px; margin-top: 2px; }
+.src-note p { margin: 0; text-wrap: pretty; }
+.src-note a { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; white-space: nowrap; }

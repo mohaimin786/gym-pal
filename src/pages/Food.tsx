@@ -12,10 +12,11 @@ import { n0 } from '../lib/format';
 import { MEALS, type Meal } from '../data/recipes';
 import { FOOD, FOODS } from '../data/foods';
 import { FOOD_PHOTOS } from '../data/food-photos';
+import { BRANDS } from '../data/restaurants';
 
 const isMeal = (x: string | null): x is Meal => MEALS.some((m) => m.id === x);
 const PK = FOODS.filter((f) => f.cuisine === 'pk').length;
-const FAST = FOODS.filter((f) => f.cat === 'fast').length;
+const MENU = FOODS.filter((f) => f.brand).length;
 const HAS_PHOTOS = Object.keys(FOOD_PHOTOS).length > 0;
 
 export function FoodPage() {
@@ -73,7 +74,7 @@ export function FoodPage() {
         </div>
         <div className="food-hero__cta">
           <button type="button" className="btn btn--primary btn--lg" onClick={() => open(mealNow())}><Icon name="plus" size="sm" />Add food</button>
-          <p className="tiny muted">{FOODS.length} foods to search, with {PK} Pakistani dishes and {FAST} fast-food items. Add your own for anything missing.</p>
+          <p className="tiny muted">{FOODS.length} foods to search: {PK} Pakistani dishes, and {MENU} items from {BRANDS.length} restaurant menus such as KFC, Domino’s and Cheezious. Add your own for anything missing.</p>
         </div>
       </section>
 

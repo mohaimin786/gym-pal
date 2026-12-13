@@ -1,14 +1,18 @@
 /*
-  The add-food sheet: search the food list (with shelves for Pakistani food, fast food and world dishes), pick a
-  serving, see the numbers, add. Also recipes, a quick calorie entry, and the user's own foods.
+  The add-food sheet: search the food list (with shelves for Pakistani food, restaurants, fast food and world
+  dishes), pick a serving, see the numbers, add. Also recipes, a quick calorie entry, and the user's own foods.
+  Restaurant items are counted in servings (slices, burgers, boxes) with the restaurant's numbers, or our estimate,
+  for each serving, and say which.
 */
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Empty, Icon, NumField, Segmented, Sheet } from './ui';
+import type { IconName } from './icons';
 import { FoodThumb, PhotoCredit } from './FoodThumb';
+import { BRAND, BRANDS, type Brand } from '../data/restaurants';
 import { uid, useStore } from '../lib/store';
 import {
-  CUISINE_LABEL, FOODS, SHELVES, macrosFor, onShelf, searchFoods, unitOf,
-  type Food, type FoodCat, type Macros, type Shelf,
+  CUISINE_LABEL, FOODS, SHELVES, macrosFor, onShelf, searchFoods, servingMacros, unitOf,
+  type Food, type FoodCat, type Macros, type Serving, type Shelf, type Src,
 } from '../data/foods';
 import { MEALS, RECIPES, perServing, type Meal, type Recipe } from '../data/recipes';
 import { FOOD } from '../data/foods';
@@ -27,10 +31,50 @@ const SHORT_CAT: Record<FoodCat, string> = {
   protein: 'Protein', dairy: 'Dairy', grains: 'Bread and grains', fruit: 'Fruit', veg: 'Vegetables', fats: 'Oils and nuts',
   dish: 'Dish', street: 'Street food', fast: 'Fast food', sweet: 'Sweet', drink: 'Drink', other: 'Extras',
 };
-const tagLine = (f: Food) => (f.mine ? 'My food' : f.cuisine ? `${CUISINE_LABEL[f.cuisine]} · ${SHORT_CAT[f.cat].toLowerCase()}` : SHORT_CAT[f.cat]);
-/** browsing order: dishes and fast food before flour and raw ingredients */
+const tagLine = (f: Food) => (f.mine ? 'My food' : f.brand ? BRAND[f.brand].name : f.cuisine ? `${CUISINE_LABEL[f.cuisine]} · ${SHORT_CAT[f.cat].toLowerCase()}` : SHORT_CAT[f.cat]);
+/** browsing order: dishes and fast food before flour and raw ingredients, restaurant menus last */
 const BROWSE: FoodCat[] = ['dish', 'fast', 'street', 'grains', 'sweet', 'drink', 'protein', 'dairy', 'fruit', 'veg', 'fats', 'other'];
-const browseSort = (list: Food[]) => [...list].sort((a, b) => Number(!!b.mine) - Number(!!a.mine) || BROWSE.indexOf(a.cat) - BROWSE.indexOf(b.cat));
+const browseSort = (list: Food[]) => [...list].sort((a, b) =>
+  Number(!!b.mine) - Number(!!a.mine) || Number(!!a.brand) - Number(!!b.brand) || BROWSE.indexOf(a.cat) - BROWSE.indexOf(b.cat));
+const SRC_LABEL: Record<Src, string> = { pub: 'Published', kcal: 'Calories published', est: 'Estimated' };
+const SRC_PILL: Record<Src, string> = { pub: 'pill pill--good', kcal: 'pill', est: 'pill pill--warn' };
+const BRAND_SRC: Record<Src, string> = { pub: 'published values', kcal: 'published calories', est: 'estimated values' };
+const RESTAURANT_COUNT = Object.fromEntries(BRANDS.map((b) => [b.id, FOODS.filter((f) => f.brand === b.id).length]));
+const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+
+const plural = (n: number, w: string) =>
+  n === 1 ? w : /(s|x|ch|sh)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`;
+/** a restaurant amount in words: "2 slices · Medium, hand tossed", "Whole pizza (8 slices) · Large", "2 burgers", "2 × 6 nuggets" */
+function amountText(f: Food, s: Serving, qty: number): string {
+  const n = nd(qty, 2);
+  if (s.pieces && f.unit === 'slice') {
+    const size = `${s.label}${s.group ? `, ${s.group.toLowerCase()}` : ''}`;
+    return qty === s.pieces ? `Whole pizza (${s.pieces} slices) · ${size}` : `${n} ${plural(qty, 'slice')} · ${size}`;
+  }
+  const one = /^1 ([A-Za-z]+)$/.exec(s.label);
+  if (one) return `${n} ${plural(qty, one[1])}`;
+  return qty === 1 ? s.label : `${n} × ${s.label}`;
+}
+
+/** where a restaurant's numbers come from, with a link to the page they come from */
+function SourceNote({ brand, food }: { brand: Brand; food?: Food }) {
+  const src = food?.src ?? brand.src;
+  const how = food?.note ?? brand.about;
+  return (
+    <div className="src-note">
+      <span className={SRC_PILL[src]}>{SRC_LABEL[src]}</span>
+      <p className="small muted">
+        {src === 'est' ? `${brand.name} hasn't published exact values. ${how}` : food?.note ? `${brand.about} ${food.note}` : brand.about}
+        {brand.url && (
+          <>
+            {' '}
+            <a href={brand.url} target="_blank" rel="noopener noreferrer">{hostOf(brand.url)}<span className="sr-only"> (opens in a new tab)</span></a>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
 const servingsOf = (f: Food) => (f.servings.length ? f.servings : [{ label: `100 ${unitOf(f)}`, g: 100 }]);
 const mealLabel = (m: Meal) => MEALS.find((x) => x.id === m)?.label ?? m;
 const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
@@ -80,6 +124,8 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
   const [tab, setTab] = useState<Tab>('search');
   const [q, setQ] = useState('');
   const [shelf, setShelf] = useState<Shelf>('all');
+  // the restaurant open on the Restaurants shelf, or null for the list of restaurants
+  const [brandId, setBrandId] = useState<string | null>(null);
   const [limit, setLimit] = useState(40);
   const [added, setAdded] = useState<{ id: string; text: string } | null>(null);
 
@@ -96,12 +142,19 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
   const [mine, setMine] = useState({ name: '', per: '100' as '100' | 'serving', label: '1 serving', g: null as number | null, drink: false, kcal: null as number | null, p: null as number | null, c: null as number | null, f: null as number | null });
 
   const all = useMemo(() => [...myFoods.map((f) => ({ ...f, mine: true })), ...FOODS], [myFoods]);
-  const shelfList = useMemo(() => all.filter((f) => onShelf(f, shelf)), [all, shelf]);
+  const brand = shelf === 'rest' && brandId ? BRAND[brandId] : null;
+  const shelfList = useMemo(() => all.filter((f) => onShelf(f, shelf) && (!brand || f.brand === brand.id)), [all, shelf, brand]);
   const results = useMemo(() => (q.trim() ? searchFoods(q, shelfList) : browseSort(shelfList)), [q, shelfList]);
   const recentFoods = recent.map((id) => all.find((f) => f.id === id)).filter((f): f is Food => !!f).slice(0, 6);
   const showRecent = !q.trim() && shelf === 'all' && recentFoods.length > 0;
+  // the Restaurants shelf opens on its list of restaurants; a search there looks through every menu
+  const showBrands = shelf === 'rest' && !brand && !q.trim();
 
+  const top = useRef<HTMLDivElement>(null);
+  const toTop = () => top.current?.closest('.sheet__body')?.scrollTo({ top: 0 });
+  const openBrand = (id: string | null) => { setBrandId(id); setLimit(40); toTop(); };
   const pick = (f: Food) => {
+    toTop();
     setFood(f);
     setServ(0);
     setQty(1);
@@ -111,9 +164,26 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
   // amount of the picked food
   const sv = food ? servingsOf(food) : [];
   const unit = food ? unitOf(food) : 'g';
-  const g = food ? (serv === 'g' ? grams ?? 0 : sv[serv].g * (qty ?? 0)) : 0;
-  const m = food ? macrosFor(food, g) : null;
-  const detail = !food ? '' : serv === 'g' ? `${n0(g)} ${unit}` : `${qty === 1 ? '' : `${nd(qty ?? 0, 2)} × `}${sv[serv].label}, ${n0(g)} ${unit}`;
+  const cur = serv === 'g' ? null : sv[serv];
+  const g = food ? (cur ? cur.g * (qty ?? 0) : grams ?? 0) : 0;
+  const amount = cur ? qty ?? 0 : grams ?? 0;
+  const m = food ? (cur ? servingMacros(food, cur, qty ?? 0) : macrosFor(food, g)) : null;
+  const detail = !food ? ''
+    : !cur ? `${n0(g)} ${unit}`
+    : food.brand ? `${BRAND[food.brand].short} · ${amountText(food, cur, qty ?? 0)}`
+    : `${qty === 1 ? '' : `${nd(qty ?? 0, 2)} × `}${cur.label}, ${n0(g)} ${unit}`;
+  // pizzas come in crusts, each with its sizes
+  const crusts = [...new Set(sv.map((x) => x.group).filter((x): x is string => !!x))];
+  const sizes = sv.map((x, i) => ({ x, i })).filter(({ x }) => !crusts.length || x.group === cur?.group);
+  const pickServing = (i: number) => {
+    // a whole pizza stays a whole pizza in the new size
+    if (cur?.pieces && qty === cur.pieces && sv[i].pieces) setQty(sv[i].pieces ?? 1);
+    setServ(i);
+  };
+  const pickCrust = (crust: string) => {
+    const i = sv.findIndex((x) => x.group === crust && x.label === cur?.label);
+    pickServing(i >= 0 ? i : sv.findIndex((x) => x.group === crust));
+  };
 
   const rm = recipe ? perServing(recipe) : null;
   const rTotal = rm ? { kcal: rm.kcal * (portions ?? 0), p: rm.p * (portions ?? 0), c: rm.c * (portions ?? 0), f: rm.f * (portions ?? 0) } : null;
@@ -172,7 +242,7 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
     footer = (
       <>
         <button type="button" className="btn btn--line btn--lg" style={{ flex: 'none' }} onClick={() => setFood(null)}><Icon name="left" size="sm" />Back</button>
-        <button type="button" className="btn btn--primary btn--lg" disabled={g <= 0} onClick={() => log({ name: food.name, detail, m, foodId: food.id })}>Add to {mealLabel(meal).toLowerCase()} · {n0(m.kcal)} kcal</button>
+        <button type="button" className="btn btn--primary btn--lg" disabled={amount <= 0} onClick={() => log({ name: food.name, detail, m, foodId: food.id })}>Add to {mealLabel(meal).toLowerCase()} · {n0(m.kcal)} kcal</button>
       </>
     );
   } else if (tab === 'recipes' && recipe && rTotal) {
@@ -192,14 +262,17 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
 
   const row = (f: Food) => {
     const s0 = servingsOf(f)[0];
+    const sub = f.brand
+      ? `${BRAND[f.brand].short} · ${f.unit === 'slice' && s0.pieces ? `1 slice, ${s0.label.toLowerCase()}` : s0.label}${f.src === 'est' ? ' · estimate' : ''}`
+      : `${tagLine(f)} · ${s0.label}`;
     return (
       <button key={f.id} type="button" className="food-result" onClick={() => pick(f)}>
         <FoodThumb food={f} size={44} />
         <span className="item__main">
           <span className="item__title">{f.name}</span>
-          <span className="item__sub">{tagLine(f)} · {s0.label}</span>
+          <span className="item__sub">{sub}</span>
         </span>
-        <span className="item__end"><b className="num">{n0((f.kcal * s0.g) / 100)}</b> <span className="tiny muted">kcal</span></span>
+        <span className="item__end"><b className="num">{n0(servingMacros(f, s0, 1).kcal)}</b> <span className="tiny muted">kcal</span></span>
         <Icon name="right" size="sm" className="soft" />
       </button>
     );
@@ -207,7 +280,7 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
 
   return (
     <Sheet open={open} onClose={onClose} title={title} footer={footer} wide>
-      <div className="addfood">
+      <div className="addfood" ref={top}>
         <Segmented label="Meal" block value={meal} options={MEALS.map((x) => ({ id: x.id, label: x.label }))} onChange={setMeal} />
 
         {!food && !recipe && (
@@ -234,8 +307,8 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
               <input
                 className="input"
                 type="search"
-                placeholder="Biryani, roti, Zinger, banana…"
-                aria-label="Search foods"
+                placeholder={brand ? `Search ${brand.short}` : shelf === 'rest' ? 'Search every menu' : 'Biryani, roti, Zinger, banana…'}
+                aria-label={brand ? `Search the ${brand.name} menu` : 'Search foods'}
                 value={q}
                 autoFocus={canHover()}
                 onChange={(e) => { setQ(e.target.value); setLimit(40); }}
@@ -244,9 +317,33 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
             </div>
             <div className="chips" role="group" aria-label="Food shelves">
               {SHELVES.filter((x) => x.id !== 'mine' || myFoods.length).map((x) => (
-                <button key={x.id} type="button" className="chip" aria-pressed={shelf === x.id} onClick={() => { setShelf(x.id); setLimit(40); }}>{x.label}</button>
+                <button key={x.id} type="button" className="chip" aria-pressed={shelf === x.id} onClick={() => { setShelf(x.id); setBrandId(null); setLimit(40); }}>{x.label}</button>
               ))}
             </div>
+
+            {showBrands && (
+              <div className="results-group">
+                <div className="eyebrow">Restaurants</div>
+                {BRANDS.map((b) => (
+                  <button key={b.id} type="button" className="food-result" onClick={() => openBrand(b.id)}>
+                    <span className={`fthumb fthumb--tile fthumb--${b.icon === 'drumstick' || b.icon === 'cooking-pot' ? 'rose' : 'ochre'}`}><Icon name={b.icon as IconName} /></span>
+                    <span className="item__main">
+                      <span className="item__title">{b.name}</span>
+                      <span className="item__sub">{RESTAURANT_COUNT[b.id]} items · {BRAND_SRC[b.src]}{b.pk ? '' : ` · ${b.id === 'kfc-uk' ? 'UK' : 'US'}`}</span>
+                    </span>
+                    <Icon name="right" size="sm" className="soft" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {brand && (
+              <div className="brand-head">
+                <button type="button" className="btn btn--ghost btn--sm" onClick={() => openBrand(null)}><Icon name="left" size="sm" />All restaurants</button>
+                <h3 className="brand-head__name">{brand.name}</h3>
+                <SourceNote brand={brand} />
+              </div>
+            )}
 
             {showRecent && (
               <div className="results-group">
@@ -255,9 +352,9 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
               </div>
             )}
 
-            {results.length ? (
+            {showBrands ? null : results.length ? (
               <div className="results-group">
-                <div className="eyebrow">{q.trim() ? `${results.length} ${results.length === 1 ? 'match' : 'matches'}` : `${shelfList.length} foods`}</div>
+                <div className="eyebrow">{q.trim() ? `${results.length} ${results.length === 1 ? 'match' : 'matches'}` : `${shelfList.length} ${brand ? 'items' : 'foods'}`}</div>
                 {results.slice(0, limit).map(row)}
                 {results.length > limit && (
                   <button type="button" className="btn btn--line btn--block" style={{ marginTop: 10 }} onClick={() => setLimit((n) => n + 60)}>Show more</button>
@@ -287,25 +384,50 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
               <div className="grow">
                 <div className="eyebrow">{tagLine(food)}</div>
                 <h3 className="food-detail__name">{food.name}</h3>
-                <p className="small muted">
-                  Per 100 {unit}: {n0(food.kcal)} kcal · {nd(food.p, 1)} g protein · {nd(food.c, 1)} g carbs · {nd(food.f, 1)} g fat
-                </p>
-                <PhotoCredit id={food.id} />
+                {food.brand ? (
+                  <SourceNote brand={BRAND[food.brand]} food={food} />
+                ) : (
+                  <p className="small muted">
+                    Per 100 {unit}: {n0(food.kcal)} kcal · {nd(food.p, 1)} g protein · {nd(food.c, 1)} g carbs · {nd(food.f, 1)} g fat
+                  </p>
+                )}
+                <PhotoCredit food={food} />
               </div>
             </div>
-            <div className="field" style={{ marginTop: 18 }}>
-              <span>Serving</span>
-              <div className="serv" role="group" aria-label="Serving">
-                {sv.map((x, i) => (
-                  <button key={x.label} type="button" className="chip" aria-pressed={serv === i} onClick={() => setServ(i)}>{x.label} <span className="soft">· {x.g} {unit}</span></button>
+            {crusts.length > 1 && (
+              <div className="field" style={{ marginTop: 18 }}>
+                <span>Crust</span>
+                <div className="serv" role="group" aria-label="Crust">
+                  {crusts.map((c) => (
+                    <button key={c} type="button" className="chip" aria-pressed={cur?.group === c} onClick={() => pickCrust(c)}>{c}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="field" style={{ marginTop: crusts.length > 1 ? 14 : 18 }}>
+              <span>{food.unit === 'slice' ? 'Size' : 'Serving'}</span>
+              <div className="serv" role="group" aria-label={food.unit === 'slice' ? 'Size' : 'Serving'}>
+                {sizes.map(({ x, i }) => (
+                  <button key={i} type="button" className="chip" aria-pressed={serv === i} onClick={() => pickServing(i)}>
+                    {x.label}{' '}
+                    <span className="soft">· {x.m ? (x.pieces && food.unit === 'slice' ? `${x.pieces} slices` : `${n0(x.m.kcal)} kcal`) : `${x.g} ${unit}`}</span>
+                  </button>
                 ))}
-                <button type="button" className="chip" aria-pressed={serv === 'g'} onClick={() => setServ('g')}>{unit === 'ml' ? 'Millilitres' : 'Grams'}</button>
+                {!food.byPiece && <button type="button" className="chip" aria-pressed={serv === 'g'} onClick={() => setServ('g')}>{unit === 'ml' ? 'Millilitres' : 'Grams'}</button>}
               </div>
             </div>
             <div style={{ marginTop: 16 }}>
               {serv === 'g'
                 ? <Stepper label={`Amount in ${unit}`} unit={unit} value={grams} onChange={setGrams} step={10} min={0} />
-                : <Stepper label="How many" value={qty} onChange={setQty} step={0.5} min={0} />}
+                : <Stepper label={food.unit === 'slice' ? 'Slices' : 'How many'} value={qty} onChange={setQty} step={food.byPiece ? 1 : 0.5} min={0} />}
+              {cur?.pieces && food.unit === 'slice' && (
+                <div className="serv" role="group" aria-label="Quick amounts" style={{ marginTop: 10 }}>
+                  {cur.pieces >= 4 && (
+                    <button type="button" className="chip" aria-pressed={qty === cur.pieces / 2} onClick={() => setQty((cur.pieces ?? 0) / 2)}>Half pizza <span className="soft">· {cur.pieces / 2} slices</span></button>
+                  )}
+                  <button type="button" className="chip" aria-pressed={qty === cur.pieces} onClick={() => setQty(cur.pieces ?? 1)}>Whole pizza <span className="soft">· {cur.pieces} slices</span></button>
+                </div>
+              )}
             </div>
             <Preview m={m} />
             {food.mine && (

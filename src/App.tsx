@@ -6,6 +6,9 @@ import { Today } from './pages/Today';
 import { Train } from './pages/Train';
 import { Logger } from './pages/Logger';
 import { Exercises } from './pages/Exercises';
+import { PlansPage, PlanDetail } from './pages/Plans';
+import { FindPlan } from './pages/FindPlan';
+import { BuildPlan } from './pages/BuildPlan';
 import { FoodPage } from './pages/Food';
 import { Meals } from './pages/Meals';
 import { Progress } from './pages/Progress';
@@ -23,6 +26,11 @@ export function App() {
         <Route path="train" element={<Train />} />
         <Route path="train/session" element={<Logger />} />
         <Route path="train/exercises" element={<Exercises />} />
+        <Route path="train/plans" element={<PlansPage />} />
+        <Route path="train/plans/:id" element={<PlanDetail />} />
+        <Route path="train/find" element={<FindPlan />} />
+        <Route path="train/build" element={<BuildPlan />} />
+        <Route path="train/build/:id" element={<BuildPlan />} />
         <Route path="food" element={<FoodPage />} />
         <Route path="meals" element={<Meals />} />
         <Route path="progress" element={<Progress />} />

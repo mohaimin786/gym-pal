@@ -137,7 +137,7 @@ export const PROGRAMS: Program[] = [
     days: 4,
     where: 'Gym',
     level: 'Any level',
-    blurb: 'Two lower-body days built around the glutes, and two lighter upper-body days to keep things balanced.',
+    blurb: 'Two lower-body days built around the glutes, plus two lighter upper-body days.',
     needs: ['gym'], levels: ['new', 'some', 'lots'], aims: ['muscle', 'fit', 'lose'], minutes: 60, focus: 'Glutes and legs',
     plan: [
       { name: 'Glutes', slots: [s('hip-thrust', 4, 8, 12), s('romanian-deadlift', 3, 8, 10), s('bulgarian-split-squat', 3, 8, 12), s('cable-kickback', 3, 12, 15), s('hip-abduction', 3, 12, 20)] },
@@ -226,7 +226,7 @@ export const PROGRAMS: Program[] = [
     days: 4,
     where: 'Home',
     level: 'After 3 to 6 months',
-    blurb: 'Upper and lower days with a doorway pull-up bar. Harder versions of each move as you get stronger.',
+    blurb: 'Upper and lower days with a doorway pull-up bar, and harder moves as you get stronger.',
     needs: ['bar'], levels: ['some', 'lots'], aims: ['muscle', 'strength', 'fit'], minutes: 50,
     plan: [
       { name: 'Upper A', slots: [s('pull-up', 4, 5, 10), s('push-up', 4, 10, 20), s('chin-up', 3, 5, 10), s('pike-push-up', 3, 6, 10), s('hanging-leg-raise', 3, 8, 12)] },

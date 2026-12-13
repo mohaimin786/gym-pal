@@ -83,17 +83,19 @@ export function rankPlans(a: Answers, list: Program[] = PROGRAMS): Match[] {
 
     // session length
     const min = p.minutes ?? 60;
-    if (min <= a.minutes + 5) { score += 10; reasons.push(`About ${min} minutes a session`); }
-    else { score -= Math.round(((min - a.minutes) / 15) * 12); cautions.push(`Sessions take about ${min} minutes`); }
+    // a time is a rough guess, so ten minutes over still counts as close
+    const over = min - a.minutes;
+    if (over <= 0) { score += 10; reasons.push(`About ${min} minutes a session`); }
+    else if (over <= 10) score += 6;
+    else { score -= Math.round((over / 15) * 10); cautions.push(`Sessions take about ${min} minutes`); }
 
-    // focus
+    // focus: a plan that leans on one area is only a good pick when asked for
     if (a.focus && p.focus === a.focus) { score += 35; reasons.unshift(`Extra work for your ${a.focus.toLowerCase()}`); }
-    else if (a.focus && p.focus && p.focus !== a.focus) score -= 10;
-    else if (!a.focus && p.focus) score -= 5;
+    else if (p.focus) { score -= a.focus ? 20 : 15; cautions.push(`Puts extra work on the ${p.focus.toLowerCase()}`); }
 
-    // kit: use what they have
+    // kit: use what they have, and someone with a gym rarely wants a home plan
     const needs = p.needs ?? [];
-    if (atGym && p.where === 'Home') score -= 15;
+    if (atGym && p.where === 'Home') score -= 40;
     if (!atGym && a.kit.length && !needs.length) score -= 6;
     if (!atGym) reasons.push(needs.length ? `Needs only ${kitText(p).toLowerCase()}` : 'No equipment needed');
 

@@ -26,6 +26,8 @@ export interface FoodEntry {
 export interface DayLog { water: number; sleep?: number; steps?: number; ticks: string[] }
 export interface Habit { id: string; name: string }
 export interface Weigh { date: string; kg: number }
+/** a body measurement, always kept in cm (see lib/measures.ts for the parts) */
+export interface Measure { date: string; part: string; cm: number }
 export interface Rest { until: number; total: number; ex: string }
 
 export interface Data {
@@ -51,6 +53,7 @@ export interface Data {
   days: Record<string, DayLog>;
   habits: Habit[];
   weights: Weigh[];
+  measures: Measure[];
   planStyle: PlanStyle;
   planGoal: Goal | null;
   grocery: string[];
@@ -95,6 +98,9 @@ interface Actions {
   setHabits(habits: Habit[]): void;
   logWeight(date: string, kg: number): void;
   removeWeight(date: string): void;
+  /** one measurement per part per day: a second one the same day replaces the first */
+  logMeasure(date: string, part: string, cm: number): void;
+  removeMeasure(date: string, part: string): void;
   setPlan(style: PlanStyle, goal: Goal | null): void;
   toggleGrocery(key: string): void;
   clearGrocery(): void;
@@ -130,6 +136,7 @@ const initial = (): Data => ({
   days: {},
   habits: DEFAULT_HABITS,
   weights: [],
+  measures: [],
   planStyle: 'desi',
   planGoal: null,
   grocery: [],
@@ -291,6 +298,11 @@ export const useStore = create<State>()(
           profile: s.profile && date >= (s.weights[s.weights.length - 1]?.date ?? '') ? { ...s.profile, weightKg: kg } : s.profile,
         })),
       removeWeight: (date) => set((s) => ({ weights: s.weights.filter((w) => w.date !== date) })),
+      logMeasure: (date, part, cm) =>
+        set((s) => ({
+          measures: [...s.measures.filter((m) => !(m.date === date && m.part === part)), { date, part, cm }].sort((a, b) => a.date.localeCompare(b.date)),
+        })),
+      removeMeasure: (date, part) => set((s) => ({ measures: s.measures.filter((m) => !(m.date === date && m.part === part)) })),
 
       setPlan: (style, goal) => set({ planStyle: style, planGoal: goal, grocery: [] }),
       toggleGrocery: (key) => set((s) => ({ grocery: s.grocery.includes(key) ? s.grocery.filter((k) => k !== key) : [...s.grocery, key] })),

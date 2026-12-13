@@ -92,3 +92,51 @@ export function avgOver(values: Record<string, number | undefined>, n: number, e
 }
 
 export { sessionDay };
+
+export interface LiftPoint { date: string; e1rm: number; w: number; r: number }
+
+/** an exercise's best set on each day it was done (by estimated one-rep max), oldest first */
+export function liftHistory(sessions: Session[], ex: string): LiftPoint[] {
+  const byDay = new Map<string, LiftPoint>();
+  for (const s of sessions) {
+    const date = sessionDay(s);
+    for (const e of s.ex) {
+      if (e.ex !== ex) continue;
+      for (const set of e.sets) {
+        if (!set.done || !set.w || !set.r) continue;
+        const v = e1rm(set.w, set.r);
+        const cur = byDay.get(date);
+        if (!cur || v > cur.e1rm + 1e-9) byDay.set(date, { date, e1rm: v, w: set.w, r: set.r });
+      }
+    }
+  }
+  return [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** weighted exercises with at least one done set, the most often done first */
+export function liftsDone(sessions: Session[]): { ex: string; days: number; last: string }[] {
+  const seen = new Map<string, Set<string>>();
+  for (const s of sessions) {
+    for (const e of s.ex) {
+      if (EX[e.ex]?.kind !== 'weight' || !e.sets.some((x) => x.done && x.w && x.r)) continue;
+      if (!seen.has(e.ex)) seen.set(e.ex, new Set());
+      seen.get(e.ex)!.add(sessionDay(s));
+    }
+  }
+  return [...seen.entries()]
+    .map(([ex, days]) => ({ ex, days: days.size, last: [...days].sort().pop() ?? '' }))
+    .sort((a, b) => b.days - a.days || b.last.localeCompare(a.last));
+}
+
+/** sets done per training day */
+export function setsByDay(sessions: Session[]): Map<string, { sets: number; names: string[] }> {
+  const out = new Map<string, { sets: number; names: string[] }>();
+  for (const s of sessions) {
+    const d = sessionDay(s);
+    const cur = out.get(d) ?? { sets: 0, names: [] };
+    cur.sets += doneSets(s);
+    cur.names.push(s.name);
+    out.set(d, cur);
+  }
+  return out;
+}

@@ -38,6 +38,12 @@ export function relDay(k: string, today: string = dayKey()) {
   return shortDay(k);
 }
 
+/** relDay inside a sentence: "today", "yesterday", or the date as it is */
+export const relDayIn = (k: string, today: string = dayKey()) => {
+  const r = relDay(k, today);
+  return r === shortDay(k) ? r : r.toLowerCase();
+};
+
 export function greeting(d: Date = new Date()) {
   const h = d.getHours();
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';

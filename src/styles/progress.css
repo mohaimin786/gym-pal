@@ -1,0 +1,41 @@
+/* The Progress page (pages/Progress.tsx). Uses app.css's colours, cards, stat tiles and charts. */
+.pg .card__head.pg-head { flex-wrap: wrap; }
+.pg-stats { margin-bottom: 18px; }
+.pg-stats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pg-lifts { margin-bottom: 16px; }
+.pg-empty { margin: 0; max-width: 60ch; }
+.pg-foot { margin-top: 12px; max-width: 72ch; text-wrap: pretty; }
+.pg-note { margin-top: 14px; }
+.pg-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.pg-how { margin-top: 8px; }
+
+/* add a weigh-in or a measurement, under a hairline */
+.pg-form {
+  display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 220px) auto; justify-content: start;
+  align-items: end; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line);
+}
+.pg-form .btn { height: 44px; }
+.pg-form--measure { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
+.pg-form input[type="date"] { min-width: 0; }
+
+/* lists with a value and a remove button */
+.pg-list, .pg-measures { margin-top: 8px; }
+.pg-list li, .pg-measures li { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.pg-list li + li, .pg-measures li + li { border-top: 1px solid var(--line); }
+.pg-list .btn, .pg-measures .btn { color: var(--soft); }
+.pg-measures li { padding: 10px 0; }
+.pg-measures .spark { flex: none; }
+.pg-measures__v { min-width: 72px; text-align: right; font-weight: 600; }
+
+@media (max-width: 639px) {
+  .pg-head .seg { width: 100%; grid-auto-columns: 1fr; }
+  .pg-head .seg button { padding: 0 6px; white-space: nowrap; }
+  .pg-stats:not(.pg-stats--3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pg-stats:not(.pg-stats--3) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pg-stats--3 { gap: 8px; }
+  .pg-stats--3 .stat { padding: 12px; }
+  .pg-stats--3 .stat__value { font-size: 20px; }
+  .pg-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pg-form > .btn { grid-column: 1 / -1; }
+  .pg-measures .spark { display: none; }
+}

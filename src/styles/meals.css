@@ -1,0 +1,62 @@
+/* The Meals page (pages/Meals.tsx): plan, recipes and shopping list. Uses app.css's cards, chips, lists and buttons. */
+.ml { display: grid; gap: 16px; }
+.ml-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.ml-note { margin: -4px 0 0; max-width: 72ch; text-wrap: pretty; }
+.ml-warn { margin: -6px 0 0; max-width: 72ch; padding: 10px 14px; border-radius: 12px; background: var(--tint); color: var(--ink-2); text-wrap: pretty; }
+.ml-warn a { color: var(--accent-text); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+.ml-grid { align-items: start; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+
+/* one day of meals */
+.ml-day { padding-top: 8px; padding-bottom: 8px; }
+.ml-meal { padding: 12px 0 4px; }
+.ml-meal + .ml-meal { border-top: 1px solid var(--line); }
+.ml-meal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ml-meal__head .btn { margin-right: -10px; }
+.ml-meal .food-result { padding: 10px 0; }
+
+/* the day's total, beside the meals on desktop */
+.ml-sum { display: grid; gap: 12px; position: sticky; top: 16px; }
+.ml-sum__kcal { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.ml-sum__kcal small { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.ml-sum p { margin: 0; }
+.ml-sum__add { margin-top: 4px; }
+
+/* recipe list */
+.ml-recipes { padding-top: 14px; padding-bottom: 6px; }
+.ml-recipes .eyebrow { margin-bottom: 2px; }
+
+/* recipe sheet */
+.ml-recipe { display: grid; gap: 14px; }
+.ml-recipe__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ml-recipe__n { align-items: center; }
+.ml-recipe__n .num { min-width: 104px; text-align: center; }
+.ml-recipe__h { font-size: 15px; margin: 6px 0 -4px; }
+.ml-ingredients li, .ml-shop li { display: flex; align-items: center; gap: 12px; padding: 10px 0; min-height: 48px; }
+.ml-amt { text-align: right; flex: none; font-size: 14px; }
+.ml-amt .soft { font-weight: 400; }
+.ml-count::before { content: " · "; }
+.ml-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 68ch; }
+.ml-steps li { padding-left: 4px; text-wrap: pretty; }
+.ml-steps li::marker { color: var(--soft); font-variant-numeric: tabular-nums; }
+.ml-recipe > .tiny { margin: 0; }
+
+/* shopping list */
+.ml-shop__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.ml-shop__bar p { margin: 0; max-width: 60ch; }
+.ml-shop { columns: 2 340px; column-gap: 16px; }
+.ml-aisle { break-inside: avoid; margin-bottom: 16px; padding-top: 16px; padding-bottom: 6px; }
+.ml-aisle .eyebrow { margin-bottom: 4px; }
+.ml-shop li.is-done .grow, .ml-shop li.is-done .ml-amt { color: var(--soft); text-decoration: line-through; text-decoration-color: var(--line-2); }
+
+@media (max-width: 899px) {
+  .ml-grid { grid-template-columns: minmax(0, 1fr); }
+  .ml-sum { position: static; }
+}
+@media (max-width: 559px) {
+  .ml-controls .seg button { padding: 0 10px; }
+  .ml-amt { font-size: 13px; max-width: 50%; }
+  .ml-count { display: block; font-size: 12px; }
+  .ml-count::before { content: none; }
+  .ml-recipe__row .seg { width: 100%; }
+  .ml-recipe__row .seg button { flex: 1; padding: 0 6px; }
+}

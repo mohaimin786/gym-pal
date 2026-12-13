@@ -79,7 +79,7 @@ const servingsOf = (f: Food) => (f.servings.length ? f.servings : [{ label: `100
 const mealLabel = (m: Meal) => MEALS.find((x) => x.id === m)?.label ?? m;
 const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
 
-function Preview({ m }: { m: Macros }) {
+export function Preview({ m }: { m: Macros }) {
   return (
     <div className="preview">
       <div className="pv--kcal"><b>{n0(m.kcal)}</b><span>kcal</span></div>

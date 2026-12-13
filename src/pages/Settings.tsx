@@ -232,7 +232,7 @@ function HabitsCard() {
         }}
       >
         <label className="sr-only" htmlFor="set-habit">New habit</label>
-        <input id="set-habit" className="input" value={name} maxLength={40} placeholder={full ? `Up to ${MAX_HABITS} habits` : 'Eight hours of sleep, 10,000 steps…'} disabled={full} onChange={(e) => setName(e.target.value)} />
+        <input id="set-habit" className="input" value={name} maxLength={40} placeholder={full ? `Up to ${MAX_HABITS} habits` : 'Sleep 8 hours'} disabled={full} onChange={(e) => setName(e.target.value)} />
         <button type="submit" className="btn btn--line" disabled={!clean || dupe || full}><Icon name="plus" size="sm" />Add</button>
       </form>
       {dupe && clean && <p className="tiny muted" style={{ marginTop: 6 }}>You already have that one.</p>}

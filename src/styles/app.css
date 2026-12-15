@@ -413,6 +413,16 @@ dialog.sheet.is-closing::backdrop { animation: fade-out 200ms var(--ease) forwar
 .step-enter { animation: step-in 360ms var(--ease); }
 @keyframes step-in { from { opacity: 0; transform: translateY(8px); } }
 
+/* a page arriving: its head, then each block 40ms after the one before. Backwards fill only, so once it
+   has played nothing is left on the blocks (a lingering translate would catch fixed bars inside them). */
+@keyframes page-in { from { opacity: 0; translate: 0 10px; } }
+.main > .page > * { animation: page-in 420ms var(--ease) backwards; }
+.main > .page > :nth-child(2) { animation-delay: 40ms; }
+.main > .page > :nth-child(3) { animation-delay: 80ms; }
+.main > .page > :nth-child(4) { animation-delay: 120ms; }
+.main > .page > :nth-child(n+5) { animation-delay: 160ms; }
+@media (prefers-reduced-motion: reduce) { .main > .page > * { animation: none; } }
+
 /* targets */
 .goal-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 /* each column shares four rows (heading, calories, weekly change, macros) so the numbers line up across goals */

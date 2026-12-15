@@ -7,7 +7,7 @@
 <meta name="description" content="Pick a program, log each set beside last session’s numbers and track meals against a calorie target from your height, weight and goal. Free, no sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Gym Pal: workout log and food diary for gym-goers">
-<meta property="og:description" content="Five programs, a set-by-set logger and a food diary with a calorie target. Free, in your browser.">
+<meta property="og:description" content="16 programs, a set-by-set logger and a food diary with a calorie target. Free, in your browser.">
 <meta property="og:url" content="https://good-snow-hummingbird-43.hostingersite.com/">
 <meta property="og:image" content="https://good-snow-hummingbird-43.hostingersite.com/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -48,6 +48,7 @@
 <link rel="stylesheet" href="assets/ui/toggles/fragment.css">
 <link rel="stylesheet" href="assets/ui/calendar/fragment.css">
 <link rel="stylesheet" href="assets/diagrams/diagram.css">
+<link rel="stylesheet" href="assets/motion/story.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -186,11 +187,11 @@
               <p class="t-label">Train</p>
               <a href="#workouts">Workout logger<span>Last session beside each set</span></a>
               <a href="#workouts">Rest timer<span>Starts when you tick a set</span></a>
-              <a href="#programs">Exercise library<span>49 exercises with how-to cues</span></a>
+              <a href="app/train/exercises">Exercise library<span>104 exercises with how-to drawings</span></a>
             </div>
             <div class="menu-col span-3">
               <p class="t-label">Plan</p>
-              <a href="#programs">Programs<span>Three to six days a week</span></a>
+              <a href="#programs">Programs<span>Two to six days a week</span></a>
               <a href="#progress">Personal bests<span>Estimated one-rep maxes</span></a>
             </div>
             <a class="menu-card span-3 start-10" href="#programs">
@@ -221,12 +222,12 @@
           <div class="wrap grid">
             <div class="menu-col span-3">
               <p class="t-label">Track</p>
-              <a href="#food">Food diary<span>119 foods, or a quick entry</span></a>
+              <a href="#food">Food diary<span>596 foods, or a quick entry</span></a>
               <a href="#food">Calorie target<span>From height, weight and goal</span></a>
             </div>
             <div class="menu-col span-3">
               <p class="t-label">Cook</p>
-              <a href="#food">Recipes<span>13 recipes with their macros</span></a>
+              <a href="#food">Recipes<span>24 recipes with their macros</span></a>
               <a href="#food">Meal plans<span>Scaled to your target</span></a>
               <a href="#food">Grocery list<span>Adds up a plan in grams</span></a>
             </div>
@@ -251,9 +252,15 @@
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
         <h1 id="hero-h">Workout log and food diary for gym-goers</h1>
-        <p class="hero__lead">Pick one of 5 programs, log each set beside last session’s numbers and track meals against a calorie target worked out from your height, weight and goal.</p>
+        <p class="hero__lead">Pick one of 16 programs, log each set beside last session’s numbers and track meals against a calorie target worked out from your height, weight and goal.</p>
         <div class="btn-row"><a class="btn btn--primary" href="app/">Get your plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#programs">See the programs</a></div>
-        <p class="hero__proof">Free, with no sign-up. Your log is saved in this browser.</p>
+        <p class="hero__proof">Free, with no sign-up. Sign in with Google to sync your devices.</p>
+        <dl class="stats gp-stats">
+          <div><dt>programs</dt><dd class="t-stat" data-m-count>16</dd></div>
+          <div><dt>exercises</dt><dd class="t-stat" data-m-count>104</dd></div>
+          <div><dt>foods</dt><dd class="t-stat" data-m-count>596</dd></div>
+          <div><dt>recipes</dt><dd class="t-stat" data-m-count>24</dd></div>
+        </dl>
       </div>
       <div class="hero__art span-6 start-7" role="img" aria-label="Gym Pal's Upper A session with the bench press done, and a card saying the session was saved with a new best" data-fx="fluted-glass" data-fx-seed="4127" data-fx-params='{"speed":0,"calmX":0.3,"calmY":0.8}'>
         <div class="ly-piece ly-piece--main" aria-hidden="true">
@@ -379,7 +386,7 @@
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6">
-            <h3>Searches 119 foods</h3>
+            <h3>Searches 596 foods</h3>
             <p>Type “chicken” and pick grams or a serving. Calories, protein, carbs and fat are counted per 100 g.</p>
             <div class="panel" data-fx="silk-folds" data-fx-seed="4127" data-fx-params='{"drift":0}'>
               <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:56px;--ay-sm:24px" data-ui-loop>
@@ -412,9 +419,9 @@
       <div class="grid">
         <article class="card card--row card--open span-6">
           <h3>Writes your grocery list</h3>
-          <p>Pick a three-day meal plan built from 13 recipes. Portions scale to your target and each ingredient is added up in grams.</p>
+          <p>Pick a three-day meal plan built from 24 recipes. Portions scale to your target and each ingredient is added up in grams.</p>
           <div class="panel" data-fx="silk-folds" data-fx-seed="6021" data-fx-params='{"drift":0}'>
-            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:56px;--ay-sm:24px">
+            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:56px;--ay-sm:24px" data-ui-cycles="1">
               <div class="ui ui-panel ui-checks" data-ui="checklist">
                 <div class="ui-checks__head"><div class="ui-title">Lose fat, 3 days</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 5</div></div>
                 <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
@@ -433,7 +440,7 @@
           <h3>Shows each day against target</h3>
           <p>The food diary keeps a running total by meal, and your last 14 days sit side by side as bars.</p>
           <div class="panel" data-fx="silk-folds" data-fx-seed="7044" data-fx-params='{"drift":0}'>
-            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:56px;--ay-sm:24px">
+            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:56px;--ay-sm:24px" data-ui-cycles="1">
               <div class="ui ui-panel ui-stat" data-ui="stat" data-ui-opts='{"fill":true}' data-values="2210,2350,1980,2240,2105,2278,2290,2150,2010,2330,2185,1940,2270,2185" data-prev="2350,2420,2290,2380,2260,2410,2330,2300,2250,2390,2310,2280,2340,2300">
                 <div class="ui-stat__head">
                   <div class="ui-stat__top">
@@ -459,6 +466,45 @@
           </div>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="foods" aria-labelledby="foods-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="foods-h">Desi food and gym staples, all counted</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead muted">596 foods, from nihari and daal chawal to oats and whey, plus the menus of 11 restaurant chains. Each one has its calories, protein, carbs and fat.</p>
+          <a class="link" href="app/food">Open the food diary</a>
+        </div>
+      </div>
+      <div class="fill gp-foods">
+        <div data-moment="marquee-row" data-moment-opts='{"speed": 28, "gap": 40}' aria-label="Some of the 596 foods, with calories for a usual serving">
+          <ul class="mo-mq__track"><li class="gp-food"><img src="img/food/lg/chicken-biryani.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Chicken biryani</b><small>616 kcal a plate</small></span></li><li class="gp-food"><img src="img/food/lg/grilled-chicken-breast.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Chicken breast</b><small>248 kcal a breast</small></span></li><li class="gp-food"><img src="img/food/lg/chicken-karahi.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Chicken karahi</b><small>460 kcal a bowl</small></span></li><li class="gp-food"><img src="img/food/lg/rolled-oats.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Rolled oats</b><small>190 kcal a bowl</small></span></li><li class="gp-food"><img src="img/food/lg/nihari.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Nihari</b><small>501 kcal a bowl</small></span></li><li class="gp-food"><img src="img/food/lg/greek-yogurt.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Greek yogurt, 0%</b><small>100 kcal a pot</small></span></li><li class="gp-food"><img src="img/food/lg/chapli-kebab.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Chapli kebab</b><small>259 kcal a kebab</small></span></li><li class="gp-food"><img src="img/food/lg/banana.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Banana</b><small>105 kcal each</small></span></li><li class="gp-food"><img src="img/food/lg/dal-chawal.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Daal chawal</b><small>540 kcal a plate</small></span></li><li class="gp-food"><img src="img/food/lg/baked-salmon-fillet.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Salmon</b><small>227 kcal a fillet</small></span></li><li class="gp-food"><img src="img/food/lg/aloo-paratha.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Aloo paratha</b><small>378 kcal each</small></span></li><li class="gp-food"><img src="img/food/lg/protein-powder-scoop.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Whey protein</b><small>120 kcal a scoop</small></span></li><li class="gp-food"><img src="img/food/lg/chana-chaat.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Chana chaat</b><small>262 kcal a plate</small></span></li><li class="gp-food"><img src="img/food/lg/chicken-tikka.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Chicken tikka</b><small>230 kcal a piece</small></span></li><li class="gp-food"><img src="img/food/lg/lassi.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Salted lassi</b><small>165 kcal a glass</small></span></li><li class="gp-food"><img src="img/food/lg/haleem.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Haleem</b><small>402 kcal a bowl</small></span></li></ul>
+        </div>
+      </div>
+      <details class="gp-credits">
+          <summary>Photo credits</summary>
+          <p>From Wikimedia Commons, cropped to squares.</p>
+          <ul>
+              <li><a href="https://commons.wikimedia.org/wiki/File:A_home_made_plate_of_mutton_biryani_served_with_chicken_kassa_cooked_in_the_bengali_style.jpg" rel="noopener">Chicken biryani</a>: Subhrajyoti07, CC BY-SA 4.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Grilled_chicken_breast,_Santo_Domingo,_La_Palma.jpg" rel="noopener">Chicken breast</a>: Gerda Arendt, CC0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Karahi_Chicken.jpg" rel="noopener">Chicken karahi</a>: Pankajrawat3, CC BY-SA 4.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Rolled_oats.jpg" rel="noopener">Rolled oats</a>: Hankwang, Public domain</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Nihari.JPG" rel="noopener">Nihari</a>: Miansari66, Public domain</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Greek_yoghurt_with_honey.jpg" rel="noopener">Greek yogurt, 0%</a>: ProjectManhattan, CC BY-SA 3.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Chapli_Kebab.jpg" rel="noopener">Chapli kebab</a>: Murcotipton, CC BY-SA 3.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Cavendish_banana_from_Maracaibo.jpg" rel="noopener">Banana</a>: Wilfredo Rodríguez (Wilfredor), CC BY-SA 3.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Dal_Bhat_Tarkari_Machha.jpg" rel="noopener">Daal chawal</a>: Gaurav Dhwaj Khadka, CC BY-SA 4.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Oven-baked_teriyaki_salmon_with_vegetables.jpg" rel="noopener">Salmon</a>: HaJunkiyada, CC BY-SA 4.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Aloo_Paratha_(96238).jpg" rel="noopener">Aloo paratha</a>: Gannu03, CC BY-SA 4.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Chocolate_Pea_Protein_Powder.jpg" rel="noopener">Whey protein</a>: Em87128712, CC BY-SA 4.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Punjabi_Chana_Chaat.JPG" rel="noopener">Chana chaat</a>: Miansari66, CC0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Chicken_tikka_in_Araku_Valley,_Andhra_Pradesh_01.jpg" rel="noopener">Chicken tikka</a>: Satdeep Gill, CC BY-SA 4.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Lassi_1.jpg" rel="noopener">Salted lassi</a>: Gaurav Dhwaj Khadka, CC BY-SA 4.0</li>
+              <li><a href="https://commons.wikimedia.org/wiki/File:Haleem_02.jpg" rel="noopener">Haleem</a>: Nizzan Cohen, CC BY 4.0</li>
+          </ul>
+        </details>
     </div>
   </section>
 
@@ -615,7 +661,7 @@
     <div class="wrap stack-7">
       <div class="grid grid--top">
         <div class="span-5 stack-6">
-          <h2 id="programs-h">Five programs, three to six days a week</h2>
+          <h2 id="programs-h">16 programs, two to six days a week</h2>
           <p class="t-lead">Each session lists its exercises, sets and rep ranges. Swap any exercise for another that works the same muscles.</p>
           <a class="link" href="app/train">See every session</a>
         </div>
@@ -627,8 +673,9 @@
           <li><span class="rows__name">Dumbbells and a bench</span><p>A pair of adjustable dumbbells and a flat bench, full body.</p><span class="rows__value">3 days · Home</span></li>
         </ul>
       </div>
-      <div data-moment="marquee-row" data-moment-opts='{"speed": 36}' aria-label="Some of the 49 exercises">
-        <ul class="mo-mq__track"><li>Back squat</li><li>Bench press</li><li>Deadlift</li><li>Overhead press</li><li>Barbell row</li><li>Pull-up</li><li>Romanian deadlift</li><li>Hip thrust</li><li>Bulgarian split squat</li><li>Lat pulldown</li><li>Dip</li><li>Push-up</li></ul>
+      <div class="gp-lib">
+        <p>Every program draws on the same 104 exercises. Each has a drawing of how to do it and three cues to keep in mind.</p>
+        <a class="link" href="app/train/exercises">Browse the exercise library</a>
       </div>
     </div>
   </section>
@@ -646,7 +693,7 @@
           <div class="faq__item"><h3>Where is my log kept?</h3><p>In this browser’s storage, on your device. Sign in with Google and a copy is also kept in your account, so it is safe if the browser is cleared. Settings can also export a backup file.</p></div>
           <div class="faq__item"><h3>Can I use it on my phone and my laptop?</h3><p>Yes. Sign in with Google on both and the same log is on each, synced a few seconds after every change.</p></div>
           <div class="faq__item"><h3>Is this medical or diet advice?</h3><p>No. The targets come from standard formulas for healthy adults. If you are under 18, pregnant or managing a condition, ask a doctor or dietitian first.</p></div>
-          <div class="faq__item"><h3>What equipment do I need?</h3><p>Three programs need a gym. One needs only a table and a chair, and one needs dumbbells and a bench.</p></div>
+          <div class="faq__item"><h3>What equipment do I need?</h3><p>Eleven of the 16 programs need a gym. Two need only your body weight (a table and a chair help), one needs a doorway pull-up bar, and two need dumbbells and a bench.</p></div>
           <div class="faq__item"><h3>Does it work in pounds?</h3><p>Yes. Choose kg or lb and cm or inches, and switch in Settings at any time.</p></div>
         </div>
       </div>
@@ -659,7 +706,7 @@
     <div class="closing__cta close--type">
       <div class="section-head">
         <h2 id="close-h">Your numbers, a program and a target</h2>
-        <p class="t-small muted">Free. Your log stays in this browser.</p>
+        <p class="t-small muted">Free, with no sign-up. Sign in with Google to sync your log.</p>
       </div>
       <a class="btn btn--primary btn--xl btn--wide" href="app/">Get your plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
@@ -685,5 +732,6 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/diagrams/mount.js"></script>
+<script type="module" src="assets/motion/story.js"></script>
 </body>
 </html>

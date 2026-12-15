@@ -1,0 +1,108 @@
+/*
+  Gym Pal's scroll story for the home page (story.js does the timing). Transform and opacity only, plus one
+  clip on the weight line. Nothing is hidden until story.js marks the page (html.st-on), and it marks only what is
+  still below the fold, so a page whose script never runs, or runs late, simply stands. Under
+  prefers-reduced-motion story.js never marks the page and the rules at the end stop the rest.
+*/
+:root { --st-ease: cubic-bezier(.22, 1, .36, 1); }
+/* the hero's depth values are set on each piece, so a change never restyles what is inside it */
+@property --st-x { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --st-y { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --st-s { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+/* ---------------------------------------------------------------- reveals */
+/* a block: fades up into place; frames and the app window rise further and settle from a slight scale.
+   The individual translate and scale properties add to any transform the block has of its own (a card's hover lift). */
+html.st-on .st { transition: opacity 700ms var(--st-ease) var(--st-d, 0ms), translate 1000ms var(--st-ease) var(--st-d, 0ms), scale 1000ms var(--st-ease) var(--st-d, 0ms); }
+html.st-on .st:not(.st-in) { opacity: 0; translate: 0 28px; }
+html.st-on .st--big:not(.st-in) { translate: 0 56px; scale: .965; }
+html.st-on .st--side:not(.st-in) { translate: -18px 0; }
+
+/* a heading: each word rises out of its own mask, 40ms after the one before */
+.st-w { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.st-w__in { display: inline-block; transition: translate 900ms var(--st-ease) calc(var(--st-d, 0ms) + var(--i, 0) * 40ms); }
+html.st-on .st-split:not(.st-in) .st-w__in { translate: 0 110%; }
+
+/* ---------------------------------------------------------------- the logger scene (#workouts) */
+.gp-in { transition: box-shadow 200ms var(--st-ease), background-color 300ms var(--st-ease); }
+.gp-in:is(.st-typing, .st-focus) { box-shadow: inset 0 0 0 1.5px var(--u-accent, #9a3c4c); background: #fff; }
+.gp-in:is(.st-typing, .st-focus):empty::before { content: ""; }
+.gp-in.st-typing::after { content: ""; width: 1.5px; height: 16px; margin-left: 2px; background: currentColor; animation: st-caret 900ms steps(1) infinite; }
+@keyframes st-caret { 50% { opacity: 0; } }
+.gp-set .gp-tick, .gp-set .gp-in { transition: background-color 300ms var(--st-ease), box-shadow 300ms var(--st-ease), color 300ms var(--st-ease); }
+.gp-set.st-ticked .gp-tick { animation: st-pop 420ms var(--st-ease); }
+.gp-set.st-ticked .gp-tick path { stroke-dasharray: 16; stroke-dashoffset: 16; animation: st-draw 360ms var(--st-ease) 80ms forwards; }
+@keyframes st-pop { 0% { scale: .7; } 60% { scale: 1.08; } 100% { scale: 1; } }
+@keyframes st-draw { to { stroke-dashoffset: 0; } }
+.gp-rest.st-flash { animation: st-flash 600ms var(--st-ease); }
+@keyframes st-flash { 0% { scale: .94; } 50% { scale: 1.04; } 100% { scale: 1; } }
+
+/* ---------------------------------------------------------------- the weight chart scene (#progress) */
+.gp-w__dots circle { transform-box: fill-box; transform-origin: center; }
+.gp-w.st-wait .gp-w__dots circle { opacity: 0; scale: 0; }
+.gp-w.st-play .gp-w__dots circle { transition: opacity 300ms var(--st-ease) calc(var(--i) * 22ms), scale 500ms var(--st-ease) calc(var(--i) * 22ms); }
+.gp-w.st-wait .gp-w__avg { clip-path: inset(-20% 100% -20% -20%); }
+.gp-w.st-play .gp-w__avg { clip-path: inset(-20% -20% -20% -20%); transition: clip-path 1400ms cubic-bezier(.45, 0, .2, 1) 350ms; }
+
+/* ---------------------------------------------------------------- the tabs in #progress */
+@keyframes st-tab { from { opacity: 0; translate: 0 10px; } }
+html[data-motion]:not([data-motion="off"]) #progress [role="tabpanel"]:not([hidden]) { animation: st-tab 450ms var(--st-ease) both; }
+html[data-motion]:not([data-motion="off"]) #screen-2:not([hidden]) .gp-bests__list li { animation: st-tab 500ms var(--st-ease) both; }
+#screen-2 .gp-bests__list li:nth-child(2) { animation-delay: 50ms; }
+#screen-2 .gp-bests__list li:nth-child(3) { animation-delay: 100ms; }
+#screen-2 .gp-bests__list li:nth-child(4) { animation-delay: 150ms; }
+#screen-2 .gp-bests__list li:nth-child(5) { animation-delay: 200ms; }
+#screen-2 .gp-bests__list li:nth-child(6) { animation-delay: 250ms; }
+
+/* ---------------------------------------------------------------- the hero's depth */
+/* story.js writes --st-x/--st-y (the pointer) and --st-s (the scroll) on the hero picture */
+.hero__art > .ly-piece--main { translate: calc(var(--st-x, 0) * 6px) calc(var(--st-y, 0) * 5px); }
+.hero__art > .ly-piece--note { translate: calc(var(--st-x, 0) * 14px) calc(var(--st-y, 0) * 10px - var(--st-s, 0) * 1px); }
+
+/* ---------------------------------------------------------------- the method's pair */
+.gp-pair__now { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- the numbers under the hero text */
+.gp-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--line); }
+.gp-stats dt { color: var(--muted); font-size: var(--t-small); line-height: 1.3; }
+.gp-stats .t-stat { font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) { .gp-stats { gap: var(--s-4) var(--s-3); margin-top: var(--s-6); } }
+
+/* ---------------------------------------------------------------- the food photos (#foods) */
+.gp-foods { display: flex; flex-direction: column; justify-content: safe center; min-width: 0; }
+.gp-foods > * { min-width: 0; }   /* the marquee's long track must not widen the section */
+.gp-foods [data-moment] .mo-mq__track { align-items: flex-start; font: 400 var(--t-small)/1.35 var(--font-text); color: var(--ink); letter-spacing: 0; }
+/* when the row stands still (a phone, reduced motion, or before the marquee starts) it is one row to swipe
+   or scroll, running to the screen's edges, never a tall grid */
+.gp-foods [data-moment]:not(.is-live) { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin;
+  margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
+.gp-foods [data-moment]:not(.is-live) .mo-mq__track { display: flex; flex-wrap: nowrap; gap: var(--s-6); width: max-content; margin: 0; padding: 0; list-style: none; }
+.gp-foods [data-moment]:not(.is-live) .gp-food { scroll-snap-align: start; }
+.gp-food { display: grid; gap: var(--s-3); width: 168px; }
+.gp-foods [data-moment] .mo-mq__track img { display: block; width: 168px; height: 168px; object-fit: cover; border-radius: 16px; opacity: 1; outline: 1px solid oklch(0 0 0 / .1); outline-offset: -1px; }
+.gp-food span { display: grid; gap: 2px; white-space: normal; }
+.gp-food b { font-weight: 500; }
+.gp-food small { color: var(--muted); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) {
+  .gp-food { width: 132px; }
+  .gp-foods [data-moment] .mo-mq__track img { width: 132px; height: 132px; border-radius: 14px; }
+}
+.gp-credits { font-size: var(--t-small); color: var(--muted); }
+.gp-credits summary { cursor: pointer; width: fit-content; }
+.gp-credits p { margin: var(--s-2) 0 0; }
+.gp-credits ul { margin: var(--s-2) 0 0; padding: 0; list-style: none; columns: 2 280px; column-gap: var(--gutter); }
+.gp-credits li { break-inside: avoid; padding: 2px 0; }
+.gp-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+
+/* ---------------------------------------------------------------- the exercise library line (#programs) */
+.gp-lib { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-3) var(--s-6); padding-top: var(--s-6); border-top: 1px solid var(--line); }
+.gp-lib p { margin: 0; max-width: 62ch; }
+
+/* ---------------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html.st-on .st, html.st-on .st-split .st-w__in { opacity: 1 !important; translate: none !important; scale: none !important; transition: none !important; }
+  .gp-w .gp-w__dots circle { opacity: 1 !important; scale: none !important; }
+  .gp-w .gp-w__avg { clip-path: none !important; }
+  .hero__art > .ly-piece { translate: none !important; }
+  #progress [role="tabpanel"], #screen-2 .gp-bests__list li { animation: none !important; }
+}

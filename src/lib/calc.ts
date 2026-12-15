@@ -3,6 +3,7 @@
   - resting energy: Mifflin-St Jeor;
   - daily energy: resting energy times an activity factor;
   - goal: lose 20% under, maintain, or gain 10% over, never under 1,200 kcal (women) or 1,500 kcal (men);
+    under 18 a cut is 10% under, only at a BMI of 30 or more, never under 1,600 kcal (girls) or 2,000 kcal (boys);
   - protein 2.0 g per kg to lose or gain, 1.6 g per kg to maintain; fat 25% of calories; carbs the rest;
   - water 35 ml per kg;
   - estimated one-rep max: Epley, weight x (1 + reps / 30).
@@ -43,12 +44,25 @@ export const bmr = (p: Profile) => 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.a
 export const tdee = (p: Profile) => bmr(p) * p.activity;
 
 export const GOAL_ADJUST: Record<Goal, number> = { lose: 0.8, maintain: 1, gain: 1.1 };
-export const calorieFloor = (sex: Sex) => (sex === 'male' ? 1500 : 1200);
+/** The lowest daily target Gym Pal sets; higher under 18, when the body is still growing. */
+export const calorieFloor = (sex: Sex, age?: number) =>
+  age != null && isUnder18(age) ? (sex === 'male' ? 2000 : 1600) : sex === 'male' ? 1500 : 1200;
 
-/** Gym Pal is for ages 16 and up. Under 18 there is no calorie cut: the formula is made for adults, and teenagers are still growing. */
+/**
+  Gym Pal is for ages 16 and up. Under 18 the formula is less sure (it is made for adults) and the body is still
+  growing, so a calorie cut is planned only at a BMI of 30 or more, and a gentle one: 10% under what you burn,
+  never under the higher floor above. For teenagers with obesity, guidelines advise losing weight slowly (no more
+  than about 1 kg a week), ideally with a doctor. Under a BMI of 30 a teenager eats what they burn: growing taller
+  at the same weight brings BMI down.
+*/
 export const MIN_AGE = 16;
 export const MAX_AGE = 100;
 export const isUnder18 = (age: number) => age < 18;
+export const TEEN_CUT_BMI = 30;
+/** The share of the calories you burn that a cut leaves: 80%, or 90% under 18. */
+export const cutShare = (age: number) => (isUnder18(age) ? 0.9 : 0.8);
+/** The share of the calories you burn that a goal sets, by age. */
+export const goalShare = (age: number, g: Goal) => (g === 'lose' ? cutShare(age) : GOAL_ADJUST[g]);
 /* ---------- BMI ---------- */
 
 export const bmiOf = (p: Pick<Profile, 'heightCm' | 'weightKg'>) => p.weightKg / (p.heightCm / 100) ** 2;
@@ -74,12 +88,15 @@ export const BMI_BAND_LABEL: Record<BmiBand, string> = {
 /** Weight at the top of the healthy range for a height: protein is set from this for people above it. */
 export const healthyTopKg = (p: Pick<Profile, 'heightCm' | 'lowerBmi'>) => (p.lowerBmi ? 23 : 25) * (p.heightCm / 100) ** 2;
 
-/** No calorie cut under 18 (still growing) or at a BMI under 18.5 (already underweight). */
-export const noCut = (p: Profile) => isUnder18(p.age) || bmiOf(p) < 18.5;
+/** No calorie cut at a BMI under 18.5 (already underweight), or under 18 below a BMI of 30 (still growing). */
+export const noCut = (p: Pick<Profile, 'age' | 'heightCm' | 'weightKg'>) =>
+  bmiOf(p) < 18.5 || (isUnder18(p.age) && bmiOf(p) < TEEN_CUT_BMI);
+/** The weight at a BMI of 30 for a height: under 18, Gym Pal plans weight loss down to here. */
+export const teenCutKg = (heightCm: number) => TEEN_CUT_BMI * (heightCm / 100) ** 2;
 export const effectiveGoal = (p: Profile): Goal => (noCut(p) && p.goal === 'lose' ? 'maintain' : p.goal);
 
 /** true when the goal's calories would fall under the floor, so the floor is used instead */
-export const atFloor = (p: Profile) => tdee(p) * GOAL_ADJUST[effectiveGoal(p)] < calorieFloor(p.sex);
+export const atFloor = (p: Profile) => tdee(p) * goalShare(p.age, effectiveGoal(p)) < calorieFloor(p.sex, p.age);
 
 /** Protein by goal, fat at 25% of calories, carbs the rest. */
 export function macrosFor(kcal: number, weightKg: number, goal: Goal): Targets {
@@ -91,7 +108,7 @@ export function macrosFor(kcal: number, weightKg: number, goal: Goal): Targets {
 
 export function targetsFor(p: Profile): Targets {
   const goal = effectiveGoal(p);
-  const kcal = Math.max(calorieFloor(p.sex), Math.round((tdee(p) * GOAL_ADJUST[goal]) / 10) * 10);
+  const kcal = Math.max(calorieFloor(p.sex, p.age), Math.round((tdee(p) * goalShare(p.age, goal)) / 10) * 10);
   // protein per kg of a healthy weight, so it isn't set sky-high for people carrying a lot of fat
   return macrosFor(kcal, Math.min(p.weightKg, healthyTopKg(p)), goal);
 }
@@ -136,11 +153,15 @@ export const GOAL_CLOSE_KG = 0.3;
 export const goalDir = (nowKg: number, goalKg: number): -1 | 0 | 1 =>
   Math.abs(goalKg - nowKg) < GOAL_CLOSE_KG ? 0 : goalKg < nowKg ? -1 : 1;
 
-/** Calories a day to lose (dir -1) or gain (dir 1) `pace` kg a week at this weight; never under the floor, and no cut under 18. */
+/**
+  Calories a day to lose (dir -1) or gain (dir 1) `pace` kg a week at this weight; never under the floor. Where no cut
+  is planned (see noCut) it is maintenance, and under 18 a cut is never deeper than the 10% one.
+*/
 export function kcalForPace(p: Profile, dir: -1 | 0 | 1, pace: number) {
-  const d = dir < 0 && isUnder18(p.age) ? 0 : dir;
-  const raw = tdee(p) + (d * pace * KCAL_PER_KG) / 7;
-  return Math.max(calorieFloor(p.sex), Math.round(raw / 10) * 10);
+  const d = dir < 0 && noCut(p) ? 0 : dir;
+  let raw = tdee(p) + (d * pace * KCAL_PER_KG) / 7;
+  if (d < 0 && isUnder18(p.age)) raw = Math.max(raw, tdee(p) * cutShare(p.age));
+  return Math.max(calorieFloor(p.sex, p.age), Math.round(raw / 10) * 10);
 }
 
 /** The calories that move weight toward the goal at its pace from today's weight; maintenance once there. */

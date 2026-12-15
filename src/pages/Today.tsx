@@ -9,7 +9,7 @@ import { GLASS_ML, GOAL_CLOSE_KG } from '../lib/calc';
 import { bodyW, fromUnitW, minutes, n0, nd, sleepText, toUnitW } from '../lib/format';
 import { EX } from '../data/exercises';
 import { PART_LABEL, daysOfSession, sessionParts, upNext } from '../lib/body';
-import { ExThumb } from '../components/ExerciseDemo';
+import { ExRows } from '../components/workout/ExRows';
 import { MEALS } from '../data/recipes';
 
 export function estimateMinutes(slots: { ex: string; sets: number }[]) {
@@ -109,16 +109,7 @@ export function Today() {
           <div className="session__days" aria-hidden="true">
             {program.plan.map((d, i) => <span key={d.name} className={i === dayIndex ? 'on' : i < dayIndex ? 'done' : ''} />)}
           </div>
-          <ol className="ex-list">
-            {slots.map((x, i) => (
-              <li key={`${x.ex}-${i}`}>
-                <span className="n">{String(i + 1).padStart(2, '0')}</span>
-                <ExThumb id={x.ex} />
-                <span className="ex-list__name">{EX[x.ex]?.name ?? x.ex}<small>{EX[x.ex]?.muscles}</small></span>
-                <span className="sr">{x.sets} × {repText(x.ex, x.reps)}</span>
-              </li>
-            ))}
-          </ol>
+          <ExRows rows={slots.map((x) => ({ ex: x.ex, end: `${x.sets} × ${repText(x.ex, x.reps)}` }))} />
           <div className="tags">{groupsOf(slots.map((x) => x.ex)).map((g) => <span key={g} className="tag">{g}</span>)}</div>
           <div className="spread push session__foot">
             <span className="small muted">

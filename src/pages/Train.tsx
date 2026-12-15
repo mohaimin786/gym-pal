@@ -7,25 +7,24 @@ import { Link, useNavigate } from 'react-router';
 import { Empty, Icon, useTick } from '../components/ui';
 import type { IconName } from '../components/icons';
 import { SessionSheet } from '../components/workout/SessionSheet';
-import { ExThumb } from '../components/ExerciseDemo';
+import { ExRows } from '../components/workout/ExRows';
 import { bestsBySession, bigDuration, exName, weekStart } from '../components/workout/util';
 import { programById, useStore, type Session } from '../lib/store';
 import { doneSets, sessionDay, volume } from '../lib/history';
 import { addDays, dayKey, fromKey, longDay } from '../lib/dates';
 import { minutes, n0, toUnitW } from '../lib/format';
-import { EX, EXERCISES } from '../data/exercises';
+import { EXERCISES } from '../data/exercises';
 import { daysOfSession, upNext } from '../lib/body';
 import { estimateMinutes, groupsOf, lastDayText, repText } from './Today';
 import '../styles/workout.css';
 
 const LINKS: { to: string; icon: IconName; tone: string; title: string; note: string }[] = [
+  { to: '/train/exercises', icon: 'book', tone: 'ico--plain', title: 'Exercise library', note: `How to do all ${EXERCISES.length} exercises, with drawings` },
   { to: '/train/plans', icon: 'list', tone: '', title: 'Browse plans', note: 'Ready-made plans for the gym and for home' },
   { to: '/train/find', icon: 'goal', tone: 'ico--good', title: 'Find my plan', note: 'A few questions about your goal, days and kit' },
   { to: '/train/build', icon: 'edit', tone: 'ico--ochre', title: 'Build your own', note: 'Pick the days and the exercises' },
-  { to: '/train/exercises', icon: 'train', tone: 'ico--plain', title: 'Exercise library', note: `${EXERCISES.length} exercises with how-to cues` },
 ];
 
-const pad2 = (i: number) => String(i + 1).padStart(2, '0');
 
 export function Train() {
   const navigate = useNavigate();
@@ -100,19 +99,10 @@ export function Train() {
         <div className="wk-nightbar" role="progressbar" aria-label="Sets ticked" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
           <i style={{ ['--k' as string]: total ? done / total : 0 }} />
         </div>
-        <ol className="ex-list">
-          {active.ex.map((e, i) => {
-            const d = e.sets.filter((x) => x.done).length;
-            return (
-              <li key={`${e.ex}-${i}`}>
-                <span className="n">{pad2(i)}</span>
-                <ExThumb id={e.ex} />
-                <span className="ex-list__name">{exName(e.ex)}<small>{EX[e.ex]?.muscles}</small></span>
-                <span className={`sr${d === e.sets.length ? ' is-done' : ''}`}>{d} of {e.sets.length} sets</span>
-              </li>
-            );
-          })}
-        </ol>
+        <ExRows rows={active.ex.map((e) => {
+          const d = e.sets.filter((x) => x.done).length;
+          return { ex: e.ex, end: `${d} of ${e.sets.length} sets`, endClass: d === e.sets.length ? 'is-done' : undefined };
+        })} />
         <div className="spread push wk-hero__foot" style={{ marginTop: 22 }}>
           <span className="small muted">Sets are saved as you tick them.</span>
           <Link className="btn btn--cream btn--lg" to="/train/session">Resume session<Icon name="right" size="sm" /></Link>
@@ -139,16 +129,7 @@ export function Train() {
         </div>
         <h2 id="wk-hero-title" className="session__title">{plan.name}</h2>
         <div className="session__meta">About {estimateMinutes(plan.slots)} min · {plan.slots.length} exercises · {sets} sets</div>
-        <ol className="ex-list">
-          {plan.slots.map((x, i) => (
-            <li key={`${x.ex}-${i}`}>
-              <span className="n">{pad2(i)}</span>
-              <ExThumb id={x.ex} />
-              <span className="ex-list__name">{exName(x.ex)}<small>{EX[x.ex]?.muscles}</small></span>
-              <span className="sr">{x.sets} × {repText(x.ex, x.reps)}</span>
-            </li>
-          ))}
-        </ol>
+        <ExRows rows={plan.slots.map((x) => ({ ex: x.ex, end: `${x.sets} × ${repText(x.ex, x.reps)}` }))} />
         <div className="tags">{groupsOf(plan.slots.map((x) => x.ex)).map((g) => <span key={g} className="tag">{g}</span>)}</div>
         <div className="spread push wk-hero__foot">
           <span className="small muted">
@@ -204,6 +185,7 @@ export function Train() {
           <div className="eyebrow">{program.name} · {program.days} days a week</div>
           <h1 style={{ marginTop: 6 }}>Train</h1>
         </div>
+        <Link className="btn btn--line" to="/train/exercises"><Icon name="book" size="sm" />Exercise library</Link>
       </header>
 
       <div className="wk-top">

@@ -262,7 +262,7 @@
 .pl-fit__more { margin: 14px 0 0 -10px; }
 .pl-day__parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px 34px; }
 .pl-day__parts .pill .icon { width: 13px; height: 13px; }
-.pl-day__parts .tag { height: 22px; padding: 0 8px; font-size: 12px; }
+.pl-day__parts .tag { font-size: 12.5px; }
 @media (max-width: 559px) { .pl-day__parts { margin-left: 0; } }
 
 /* ---------- for you ---------- */

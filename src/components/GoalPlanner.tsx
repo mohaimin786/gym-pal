@@ -6,8 +6,8 @@ import { useState } from 'react';
 import { Icon, NumField, Segmented, toast, useWidth } from './ui';
 import { useStore } from '../lib/store';
 import {
-  PACES, calorieFloor, forecast, goalDir, healthyTopKg, isUnder18, kcalForPace, macroKcal, macrosFor, paceKg, tdee,
-  type PaceId, type Profile, type Targets,
+  KCAL_PER_KG, PACES, TEEN_CUT_BMI, bmiOf, calorieFloor, cutShare, forecast, goalDir, healthyTopKg, isUnder18, kcalForPace,
+  macroKcal, macrosFor, noCut, paceKg, tdee, teenCutKg, type PaceId, type Profile, type Targets,
 } from '../lib/calc';
 import { bodyW, fromUnitW, n0, nd, toUnitW, type WeightUnit } from '../lib/format';
 import { addDays, dayKey, fromKey } from '../lib/dates';
@@ -100,7 +100,7 @@ function WeightMode({ profile, unit, inUse, saved, onUse, onStop }: {
 }) {
   const nowKg = profile.weightKg;
   const today = dayKey();
-  const suggest = profile.goal === 'gain' || isUnder18(profile.age) ? nowKg * 1.05 : nowKg * 0.93;
+  const suggest = profile.goal === 'gain' || noCut(profile) ? nowKg * 1.05 : nowKg * 0.93;
   const [goalIn, setGoalIn] = useState<number | null>(() => Math.round(toUnitW(saved?.kg ?? suggest, unit) * 2) / 2);
   const [pace, setPace] = useState<PaceId>(() => {
     if (!saved) return 'steady';
@@ -111,21 +111,24 @@ function WeightMode({ profile, unit, inUse, saved, onUse, onStop }: {
   const goalKg = goalIn == null ? null : fromUnitW(goalIn, unit);
   const valid = goalKg != null && goalKg >= 30 && goalKg <= 300;
   const dir = valid ? goalDir(nowKg, goalKg) : 0;
-  const teenCut = dir < 0 && isUnder18(profile.age);
-  const lowest = lowestGoalKg(profile.heightCm);
-  const tooLow = dir < 0 && goalKg != null && goalKg < lowest - KG_STEP;
-  const floor = calorieFloor(profile.sex);
+  const teen = isUnder18(profile.age);
+  // no cut planned (underweight, or under 18 below a BMI of 30); under 18 a cut goes down to a BMI of 30, at one gentle pace
+  const cutBlocked = dir < 0 && noCut(profile);
+  const lowest = teen ? teenCutKg(profile.heightCm) : lowestGoalKg(profile.heightCm);
+  const tooLow = dir < 0 && !cutBlocked && goalKg != null && goalKg < lowest - KG_STEP;
+  const floor = calorieFloor(profile.sex, profile.age);
+  const teenMaxKg = Math.floor(((tdee(profile) * (1 - cutShare(profile.age)) * 7) / KCAL_PER_KG) * 20) / 20;
 
-  const options = valid && dir !== 0 && !teenCut && !tooLow
-    ? PACES[dir < 0 ? 'lose' : 'gain'].map((o) => {
-      const kg = paceKg(nowKg, o.pct);
+  const options = valid && dir !== 0 && !cutBlocked && !tooLow
+    ? PACES[dir < 0 ? 'lose' : 'gain'].filter((o) => !(teen && dir < 0) || o.id === 'gentle').map((o) => {
+      const kg = teen && dir < 0 ? Math.max(0.05, Math.min(paceKg(nowKg, o.pct), teenMaxKg)) : paceKg(nowKg, o.pct);
       const kcal = kcalForPace(profile, dir, kg);
       const f = forecast(profile, (w) => kcalForPace({ ...profile, weightKg: w }, dir, kg), HORIZON, goalKg!);
       const floored = dir < 0 && tdee(profile) - (kg * 7700) / 7 < floor;
       return { ...o, kg, kcal, f, floored };
     })
     : [];
-  const sel = options.find((o) => o.id === pace) ?? options[1];
+  const sel = options.find((o) => o.id === pace) ?? options[1] ?? options[0];
   const isSaved = !!saved && sel != null && goalKg != null && Math.abs(saved.kg - goalKg) < KG_STEP && Math.abs(saved.pace - sel.kg) < 0.001;
   const diff = goalKg != null ? Math.abs(goalKg - nowKg) : 0;
 
@@ -146,11 +149,22 @@ function WeightMode({ profile, unit, inUse, saved, onUse, onStop }: {
               : `${nd(toUnitW(diff, unit), 1)} ${unit} to ${dir < 0 ? 'lose' : 'gain'}`}
         </p>
 
-        {teenCut && (
-          <p className="note">Under 18, Gym Pal does not plan weight loss: you are still growing. Talk to a doctor before cutting. You can still set a goal to gain.</p>
+        {cutBlocked && (
+          <p className="note">
+            {teen
+              ? `Under 18, Gym Pal plans weight loss only at a BMI of ${TEEN_CUT_BMI} or more, and yours is ${nd(bmiOf(profile), 1)}. You are still growing, so eating what you burn while you train brings it down. Talk to a doctor before cutting. You can still set a goal to gain.`
+              : 'At a BMI under 18.5 Gym Pal does not plan weight loss. You can still set a goal to gain.'}
+          </p>
         )}
         {tooLow && (
-          <p className="note">That is under a healthy weight for your height. The lowest goal Gym Pal plans is {bodyW(lowest, unit)} {unit} (a BMI of 18.5).</p>
+          <p className="note">
+            {teen
+              ? `Under 18, Gym Pal plans weight loss down to a BMI of ${TEEN_CUT_BMI}: ${bodyW(lowest, unit)} ${unit} for your height. Aim for that first, and ask a doctor about going further.`
+              : `That is under a healthy weight for your height. The lowest goal Gym Pal plans is ${bodyW(lowest, unit)} ${unit} (a BMI of 18.5).`}
+          </p>
+        )}
+        {teen && dir < 0 && options.length > 0 && (
+          <p className="note">Under 18 there is one pace: gentle, about 10% under what you burn. A doctor can check your health and help you plan.</p>
         )}
 
         {options.length > 0 && (
@@ -229,9 +243,10 @@ function KcalMode({ profile, unit, current, inUse, saved, onUse, onStop }: {
   const [own, setOwn] = useState<{ p: number | null; c: number | null; f: number | null } | null>(saved ? { p: saved.p, c: saved.c, f: saved.f } : null);
   const today = dayKey();
   const burn = tdee(profile);
-  const floor = calorieFloor(profile.sex);
   const teen = isUnder18(profile.age);
-  const lowest = teen ? Math.round(burn / 10) * 10 : floor;
+  const floor = calorieFloor(profile.sex, profile.age);
+  // under 18: maintenance below a BMI of 30, and at most 10% under it above
+  const lowest = !teen ? floor : noCut(profile) ? Math.round(burn / 10) * 10 : Math.max(floor, Math.round((burn * cutShare(profile.age)) / 10) * 10);
   const ok = kcal != null && kcal >= lowest && kcal <= 6000;
   const goal: Goal = kcal == null ? 'maintain' : kcal < burn - 100 ? 'lose' : kcal > burn + 100 ? 'gain' : 'maintain';
   const auto = macrosFor(Math.round(kcal ?? 0), Math.min(profile.weightKg, healthyTopKg(profile)), goal);
@@ -252,9 +267,11 @@ function KcalMode({ profile, unit, current, inUse, saved, onUse, onStop }: {
           hint={`You burn about ${n0(burn)} kcal a day.`} />
         {kcal != null && kcal < lowest && (
           <p className="note">
-            {teen
-              ? `Under 18, Gym Pal keeps you at maintenance or above: at least ${n0(lowest)} kcal a day.`
-              : `The lowest daily target Gym Pal sets is ${n0(floor)} kcal. Eating less is best done with a doctor.`}
+            {!teen
+              ? `The lowest daily target Gym Pal sets is ${n0(floor)} kcal. Eating less is best done with a doctor.`
+              : noCut(profile)
+                ? `Under 18 and under a BMI of ${TEEN_CUT_BMI}, Gym Pal keeps you at maintenance or above: at least ${n0(lowest)} kcal a day.`
+                : `Under 18, the lowest Gym Pal plans for you is ${n0(lowest)} kcal a day, about 10% under what you burn.`}
           </p>
         )}
         {kcal != null && kcal > 6000 && <p className="note">That is more than Gym Pal plans for. Check the number.</p>}
@@ -305,7 +322,7 @@ function KcalMode({ profile, unit, current, inUse, saved, onUse, onStop }: {
         {isSaved ? (
           <span className="planner__saved"><Icon name="check" size="sm" />Using these numbers</span>
         ) : (
-          <button type="button" className="btn btn--primary" disabled={!t} onClick={() => t && onUse(t, teen && goal === 'lose' ? 'maintain' : goal)}>
+          <button type="button" className="btn btn--primary" disabled={!t} onClick={() => t && onUse(t, noCut(profile) && goal === 'lose' ? 'maintain' : goal)}>
             {inUse ? 'Update my numbers' : 'Use these numbers'}
           </button>
         )}

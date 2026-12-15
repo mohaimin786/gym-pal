@@ -3,7 +3,7 @@ import { Card, Icon, PageHead, toast } from '../components/ui';
 import { GoalPlanner } from '../components/GoalPlanner';
 import { useStore, useTargets } from '../lib/store';
 import {
-  ACTIVITY, GOALS, atFloor, bmr, calorieFloor, guidelines, isUnder18, targetsFor, tdee, waterFor, weeklyChangeKg,
+  ACTIVITY, GOALS, TEEN_CUT_BMI, atFloor, bmr, calorieFloor, guidelines, isUnder18, noCut, targetsFor, tdee, waterFor, weeklyChangeKg,
   type Profile, type Targets,
 } from '../lib/calc';
 import { n0, nd, toUnitW, type WeightUnit } from '../lib/format';
@@ -29,17 +29,21 @@ export function GoalCompare({ profile, value, onPick, unit }: { profile: Profile
   return (
     <div className="goal-cols" role={onPick ? 'radiogroup' : undefined} aria-label="Daily targets for each goal">
       {GOALS.map((g) => {
-        const blocked = teen && g.id === 'lose';
+        const blocked = g.id === 'lose' && noCut(profile);
         const t = targetsFor({ ...profile, goal: g.id });
         const inner = (
           <>
             <div className="goal-col__head">
               <span className={`ico ${GOAL_ICON[g.id].tone}`}><Icon name={GOAL_ICON[g.id].icon} /></span>
-              <span className="grow"><b>{SHORT[g.id]}</b><small>{SUB[g.id]}</small></span>
+              <span className="grow"><b>{SHORT[g.id]}</b><small>{teen && g.id === 'lose' && !blocked ? 'Lose fat, gently' : SUB[g.id]}</small></span>
             </div>
             {value === g.id && <span className="goal-col__check"><Icon name="check" /><span className="sr-only">Your goal</span></span>}
             {blocked ? (
-              <p className="small muted" style={{ marginTop: 10 }}>Not offered under 18. Teenagers are still growing, so the plan keeps calories at maintenance. Talk to a doctor before cutting.</p>
+              <p className="small muted" style={{ marginTop: 10 }}>
+                {teen
+                  ? `Not offered under 18 below a BMI of ${TEEN_CUT_BMI}. You are still growing, so eating what you burn while you train brings your BMI down. Talk to a doctor before cutting.`
+                  : 'Not offered at a BMI under 18.5, which is already under a healthy weight.'}
+              </p>
             ) : (
               <>
                 <div className="big num">{n0(t.kcal)}<span className="small muted" style={{ fontWeight: 500, letterSpacing: 0 }}> kcal a day</span></div>
@@ -134,7 +138,7 @@ export function TargetsPage() {
           }}
         />
         {atFloor(profile) && (
-          <p className="note" style={{ marginTop: 12 }}>Your cut would go under {n0(calorieFloor(profile.sex))} kcal, so Gym Pal holds it at {n0(calorieFloor(profile.sex))}. Eating less than that is best done with a doctor.</p>
+          <p className="note" style={{ marginTop: 12 }}>Your cut would go under {n0(calorieFloor(profile.sex, profile.age))} kcal, so Gym Pal holds it at {n0(calorieFloor(profile.sex, profile.age))}. Eating less than that is best done with a doctor.</p>
         )}
       </Card>
 
@@ -157,7 +161,11 @@ export function TargetsPage() {
           <ol className="small" style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8, color: 'var(--ink-2)' }}>
             <li>Resting calories (Mifflin-St Jeor formula): <b className="num">{n0(bmr(profile))} kcal</b> a day.</li>
             <li>Times your activity, {act?.label.toLowerCase() ?? 'active'} (×{profile.activity}): <b className="num">{n0(tdee(profile))} kcal</b>. That is what you burn.</li>
-            <li>Cut: 20% under. Maintain: the same. Bulk: 10% over. Never under {n0(calorieFloor(profile.sex))} kcal.</li>
+            <li>
+              {isUnder18(profile.age)
+                ? `Cut: 10% under, as you are under 18, and only at a BMI of ${TEEN_CUT_BMI} or more. Maintain: the same. Bulk: 10% over. Never under ${n0(calorieFloor(profile.sex, profile.age))} kcal.`
+                : `Cut: 20% under. Maintain: the same. Bulk: 10% over. Never under ${n0(calorieFloor(profile.sex))} kcal.`}
+            </li>
             <li>Protein: 2 g per kg of body weight to cut or bulk, 1.6 g to maintain. Fat: 25% of calories. Carbs: the rest.</li>
             <li>Water: 35 ml per kg of body weight. More on hot days and training days.</li>
             <li>Your own goal: about 7,700 kcal makes a kilo of body weight, so losing 0.5 kg a week takes about 550 kcal a day under what you burn. With a goal weight, calories are worked out again each time you log your weight.</li>

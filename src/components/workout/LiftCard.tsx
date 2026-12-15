@@ -113,7 +113,7 @@ export function LiftCard({ ei, log, sessions, unit, onInfo, onSwap }: {
           </div>
         </div>
         <div className="wk-lift__tools">
-          <button type="button" className="btn btn--ghost btn--icon" onClick={onInfo} aria-label={`How to do ${name}`}><Icon name="info" /></button>
+          <button type="button" className="btn btn--line btn--sm wk-lift__how" onClick={onInfo} aria-label={`How to do ${name}`}><Icon name="book" size="sm" />How to</button>
           <button type="button" className="btn btn--ghost btn--icon" onClick={onSwap} aria-label={`Swap ${name}`}><Icon name="swap" /></button>
         </div>
       </header>

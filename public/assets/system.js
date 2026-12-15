@@ -110,6 +110,22 @@ function nav() {
   nav.addEventListener('click', e => {
     if (nav.classList.contains('is-open') && e.target.closest?.('a[href]')) setOpen(false);
   });
+  // wide screens: a click on a link in an open panel (or on its word) closes the panel at once, though the
+  // pointer is still over it and the link holds focus. It opens again once the pointer has left the word
+  // and come back, a tap on the word, or the keyboard moving into it
+  nav.querySelectorAll('.nav__item').forEach(item => {
+    if (!item.querySelector('.nav__menu')) return;
+    item.addEventListener('click', e => {
+      const a = e.target.closest?.('a[href]');
+      if (!a || nav.classList.contains('is-open')) return;
+      item.classList.add('is-closed');
+      nav.classList.remove('m-menu-open');
+      a.blur();
+    });
+    item.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') item.classList.remove('is-closed'); });
+    item.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !e.target.closest('.nav__menu')) item.classList.remove('is-closed'); });
+    item.addEventListener('keyup', e => { if (e.key === 'Tab') item.classList.remove('is-closed'); });
+  });
   window.matchMedia('(min-width: 1024px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
 }
 

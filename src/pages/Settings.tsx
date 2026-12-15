@@ -7,7 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Icon, NumField, PageHead, Segmented, Sheet, toast } from '../components/ui';
 import type { IconName } from '../components/icons';
 import { snapshot, useStore, type Data, type Habit } from '../lib/store';
-import { ACTIVITY, BMI_BAND_LABEL, GOALS, MAX_AGE, MIN_AGE, bmiBand, bmiOf, effectiveGoal, isUnder18, type Profile, type Sex } from '../lib/calc';
+import { ACTIVITY, BMI_BAND_LABEL, GOALS, MAX_AGE, MIN_AGE, TEEN_CUT_BMI, bmiBand, bmiOf, effectiveGoal, isUnder18, type Profile, type Sex } from '../lib/calc';
 import type { Goal } from '../data/recipes';
 import { CM_PER_IN, fromUnitW, nd, plural, toUnitW } from '../lib/format';
 import { dayKey, dayMonth } from '../lib/dates';
@@ -104,10 +104,12 @@ function ProfileCard() {
   const heightOk = heightCm != null && heightCm >= 120 && heightCm <= 230;
   const weightOk = weightKg != null && weightKg >= 30 && weightKg <= 300;
   const teen = ageOk && isUnder18(age!);
-  const next: Profile | null = ageOk && heightOk && weightOk
-    ? { sex, age: age!, heightCm: heightCm!, weightKg: weightKg!, activity, goal: teen && goal === 'lose' ? 'maintain' : goal, ...(lowerBmi ? { lowerBmi: true } : {}) }
-    : null;
   const bmi = heightOk && weightOk ? bmiOf({ heightCm: heightCm!, weightKg: weightKg! }) : null;
+  // under 18 a cut is planned only at a BMI of 30 or more (calc.ts)
+  const teenNoCut = teen && (bmi == null || bmi < TEEN_CUT_BMI);
+  const next: Profile | null = ageOk && heightOk && weightOk
+    ? { sex, age: age!, heightCm: heightCm!, weightKg: weightKg!, activity, goal: teenNoCut && goal === 'lose' ? 'maintain' : goal, ...(lowerBmi ? { lowerBmi: true } : {}) }
+    : null;
   const band = bmi != null ? bmiBand({ heightCm: heightCm!, weightKg: weightKg!, lowerBmi }) : null;
   const changed = !!next && (!profile || JSON.stringify(next) !== JSON.stringify({ ...profile, heightCm: profile.heightCm }));
 
@@ -164,8 +166,14 @@ function ProfileCard() {
         </div>
         <div className="field">
           <span className="small set-label">Goal</span>
-          <Segmented label="Goal" block value={teen && goal === 'lose' ? 'maintain' : goal} options={GOALS.filter((g) => !(teen && g.id === 'lose')).map((g) => ({ id: g.id, label: g.label }))} onChange={setGoal} />
-          {teen && <span className="tiny muted">Under 18 there is no calorie cut: you are still growing, so the goal stays at maintenance or building muscle.</span>}
+          <Segmented label="Goal" block value={teenNoCut && goal === 'lose' ? 'maintain' : goal} options={GOALS.filter((g) => !(teenNoCut && g.id === 'lose')).map((g) => ({ id: g.id, label: g.label }))} onChange={setGoal} />
+          {teen && (
+            <span className="tiny muted">
+              {teenNoCut
+                ? `Under 18, Gym Pal plans a calorie cut only at a BMI of ${TEEN_CUT_BMI} or more. Below that you stay at maintenance or build muscle, as you are still growing.`
+                : 'Under 18 a cut is gentler: 10% under what you burn. A doctor can help you plan safe weight loss.'}
+            </span>
+          )}
           {!teen && goal === 'lose' && bmi != null && bmi < 18.5 && <span className="tiny muted">At a BMI under 18.5 Gym Pal won’t plan a calorie cut, so your calories stay at maintenance.</span>}
           {(custom || goalWeight) && <span className="tiny muted">{custom ? 'You typed in your own daily numbers, so those stay in use.' : 'You have a goal weight, so its plan sets your calories.'} <Link to="/targets">See targets</Link></span>}
         </div>

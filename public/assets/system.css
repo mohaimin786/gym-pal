@@ -703,6 +703,14 @@ html:not([data-tone="dark"]) :is(.frame--cta, .frame--lit, .footer--statement) {
   }
   .nav__item:hover > .nav__link .chev, .nav__item:focus-within > .nav__link .chev { transform: rotate(180deg); }
 }
+@media (min-width: 1024px) {
+  /* a link in the panel was clicked: the panel closes at once and stays shut until the pointer leaves the word (system.js) */
+  html body .nav .nav__item.is-closed > .nav__menu {
+    opacity: 0; visibility: hidden; transform: translateY(-6px);
+    transition: opacity 120ms var(--ease), transform 120ms var(--ease), visibility 0s linear 120ms;
+  }
+  html body .nav .nav__item.is-closed > .nav__link .chev { transform: none; }
+}
 .menu-col { display: grid; gap: var(--s-2); align-content: start; }
 .menu-col > .t-label { color: var(--muted); margin-bottom: var(--s-2); }
 .menu-col a { display: grid; gap: var(--s-1); padding: var(--s-2) 0; font-weight: 500; }

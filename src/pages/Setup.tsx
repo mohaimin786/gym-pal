@@ -4,7 +4,7 @@ import { Choice, Icon, NumField, Segmented } from '../components/ui';
 import { Mark } from '../components/Shell';
 import { GoalCompare, NutrientGrid } from './Targets';
 import { useStore, type Units } from '../lib/store';
-import { ACTIVITY, MAX_AGE, MIN_AGE, effectiveGoal, isUnder18, targetsFor, type Profile, type Sex } from '../lib/calc';
+import { ACTIVITY, MAX_AGE, MIN_AGE, TEEN_CUT_BMI, effectiveGoal, isUnder18, noCut, targetsFor, type Profile, type Sex } from '../lib/calc';
 import { CM_PER_IN, KG_PER_LB, fromUnitW, n0 } from '../lib/format';
 import { PROGRAMS } from '../data/programs';
 import { PLAN_STYLES, type Goal, type PlanStyle } from '../data/recipes';
@@ -48,7 +48,7 @@ export function Setup() {
   const valid = [!!sex && ageOk, heightOk && weightOk, activity != null, goal != null, !!programId, true][step];
   const next = () => {
     if (!valid) return;
-    if (step === 3 && teen && goal === 'lose') setGoal('maintain');
+    if (step === 3 && profile && noCut(profile) && goal === 'lose') setGoal('maintain');
     setStep((s) => Math.min(STEPS.length - 1, s + 1));
     window.scrollTo(0, 0);
   };
@@ -98,7 +98,7 @@ export function Setup() {
                 </div>
                 <NumField label="Age" value={age} onChange={setAge} decimals={false} unit="years" placeholder={`${MIN_AGE} or over`} hint={age != null && !ageOk ? `Gym Pal is for ages ${MIN_AGE} to ${MAX_AGE}.` : undefined} />
                 {teen && (
-                  <p className="note">Under 18, Gym Pal keeps calories at maintenance: you can build muscle or stay where you are, but there is no calorie cut. Teenagers are still growing, so talk to a doctor before dieting.</p>
+                  <p className="note">Under 18, Gym Pal plans a calorie cut only at a BMI of {TEEN_CUT_BMI} or more, and a gentle one: 10% under what you burn. Below that you can build muscle or stay where you are, as you are still growing. Talk to a doctor before dieting.</p>
                 )}
               </div>
               {cloudEnabled && (

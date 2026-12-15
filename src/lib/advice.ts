@@ -1,6 +1,6 @@
 import { EX } from '../data/exercises';
 import type { Program } from '../data/programs';
-import { BMI_BAND_LABEL, type Profile, bmiBand, bmiOf, effectiveGoal } from './calc';
+import { BMI_BAND_LABEL, type Profile, TEEN_CUT_BMI, bmiBand, bmiOf, effectiveGoal, isUnder18, noCut, targetsFor, weeklyChangeKg } from './calc';
 import { type WeightUnit, nd, toUnitW } from './format';
 
 /*
@@ -99,6 +99,10 @@ export function personalNotes(me: Profile, unit: WeightUnit): Note[] {
   } else if (band === 'healthy') {
     notes.push({ id: 'bmi', title: `BMI ${b}: ${BMI_BAND_LABEL[band]}`, src: lowerSrc,
       text: 'BMI can’t tell muscle from fat, so someone muscular can read high. Your waist size and how your clothes fit are worth watching too.' });
+  } else if (isUnder18(me.age) && noCut(me)) {
+    // under 18 and under a BMI of 30: no cut (calc.ts); growing taller at the same weight brings BMI down
+    notes.push({ id: 'bmi', title: `BMI ${b}: ${BMI_BAND_LABEL[band]}`, src: ['who', ...lowerSrc],
+      text: `Under 18, Gym Pal plans a calorie cut only at a BMI of ${TEEN_CUT_BMI} or more. You are still growing, so eating what you burn while you train brings your BMI down as you get taller. About an hour of activity a day is the advice for teenagers: sport, cycling or brisk walking all count.` });
   } else {
     notes.push({ id: 'bmi', title: `BMI ${b}: ${BMI_BAND_LABEL[band]}`, src: ['cut', 'activity', ...lowerSrc],
       text: 'The best-supported way to lose fat is lifting plus a small calorie deficit: the lifting keeps your muscle while the fat goes. Brisk walking or cycling helps too: 150 to 250 minutes a week, and more than 250 helps more.' });
@@ -108,7 +112,10 @@ export function personalNotes(me: Profile, unit: WeightUnit): Note[] {
       text: 'If your knees or back ache, pick cycling, swimming or the cross-trainer over running and jumping. Machines and dumbbells let you start light.' });
   }
 
-  if (goal === 'lose') {
+  if (goal === 'lose' && isUnder18(me.age)) {
+    notes.push({ id: 'goal', title: 'A gentle cut, with a doctor’s help', src: ['protein'],
+      text: `Under 18 the cut is gentle: about 10% under what you burn, which is about ${w(Math.abs(weeklyChangeKg(me, targetsFor(me).kcal)))} a week for you. Keep lifting and hit your protein target. A doctor can check your health and help you plan, so tell them you are losing weight.` });
+  } else if (goal === 'lose') {
     notes.push({ id: 'goal', title: 'Lose slowly and keep lifting heavy', src: ['rate', 'protein'],
       text: `Aim to lose about 0.5 to 1% of your weight a week, which is ${w(me.weightKg * 0.005)} to ${w(me.weightKg * 0.01)} for you. Keep the weights heavy and hit your protein target: about 1.6 g per kg a day is enough for most people.` });
   } else if (goal === 'gain') {

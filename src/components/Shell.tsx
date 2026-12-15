@@ -14,6 +14,14 @@ const NAV: { to: string; label: string; icon: IconName }[] = [
   { to: '/progress', label: 'Progress', icon: 'progress' },
 ];
 
+/** The sidebar: the tab bar's sections, the exercise library under Train, and Settings. */
+const SIDE: { to: string; label: string; icon: IconName }[] = [
+  ...NAV.slice(0, 2),
+  { to: '/train/exercises', label: 'Exercises', icon: 'book' },
+  ...NAV.slice(2),
+  { to: '/settings', label: 'Settings', icon: 'settings' },
+];
+
 export const Mark = () => (
   <span className="mark" aria-hidden="true"><i /><i /><i /><i /></span>
 );
@@ -29,12 +37,18 @@ export function Shell() {
       <aside className="side" aria-label="Main">
         <Link className="brand" to="/today"><Mark />Gym Pal</Link>
         <nav aria-label="Sections">
-          {[...NAV, { to: '/settings', label: 'Settings', icon: 'settings' as IconName }].map((n) => (
-            <NavLink key={n.to} to={n.to} className={({ isActive }) => `navlink${isActive ? ' active' : ''}`}>
-              <Icon name={n.icon} />
-              {n.label}
-            </NavLink>
-          ))}
+          {SIDE.map((n) => {
+            // Train covers its pages but the exercise library, which has its own line under it
+            const on = n.to === '/train/exercises' ? pathname.startsWith(n.to)
+              : n.to === '/train' ? pathname.startsWith('/train') && !pathname.startsWith('/train/exercises')
+                : pathname.startsWith(n.to);
+            return (
+              <Link key={n.to} to={n.to} className={`navlink${on ? ' active' : ''}`} aria-current={on ? 'page' : undefined}>
+                <Icon name={n.icon} />
+                {n.label}
+              </Link>
+            );
+          })}
         </nav>
         <div className="side__foot">
           <StoreTile />

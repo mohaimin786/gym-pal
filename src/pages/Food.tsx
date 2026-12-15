@@ -4,20 +4,18 @@ import { Icon, toast } from '../components/ui';
 import { CalorieBars } from '../components/charts';
 import { MacroBars, Ring } from '../components/viz';
 import { AddFood, mealNow } from '../components/AddFood';
-import { FoodThumb, PhotoCredits } from '../components/FoodThumb';
+import { FoodThumb } from '../components/FoodThumb';
 import { useStore, useTargets } from '../lib/store';
 import { foodOn, kcalByDay, totals } from '../lib/history';
 import { addDays, dayKey, longDay, relDay } from '../lib/dates';
 import { n0 } from '../lib/format';
 import { MEALS, type Meal } from '../data/recipes';
 import { FOOD, FOODS } from '../data/foods';
-import { FOOD_PHOTOS } from '../data/food-photos';
 import { BRANDS } from '../data/restaurants';
 
 const isMeal = (x: string | null): x is Meal => MEALS.some((m) => m.id === x);
 const PK = FOODS.filter((f) => f.cuisine === 'pk').length;
 const MENU = FOODS.filter((f) => f.brand).length;
-const HAS_PHOTOS = Object.keys(FOOD_PHOTOS).length > 0;
 
 export function FoodPage() {
   const [params, setParams] = useSearchParams();
@@ -29,7 +27,6 @@ export function FoodPage() {
   const removeFood = useStore((s) => s.removeFood);
   const restoreFood = useStore((s) => s.restoreFood);
   const myFoods = useStore((s) => s.myFoods);
-  const [credits, setCredits] = useState(false);
   const t = useTargets();
 
   useEffect(() => {
@@ -126,13 +123,6 @@ export function FoodPage() {
       <p className="tiny muted" style={{ marginTop: 16, maxWidth: 640 }}>
         Values are typical amounts from food tables and common recipes. Home cooking, restaurants and brands vary, so treat them as good estimates.
       </p>
-      {HAS_PHOTOS && (
-        <p className="tiny muted photo-note">
-          Food photos are from Wikimedia Commons.{' '}
-          <button type="button" className="link-btn" onClick={() => setCredits(true)}>Photo credits</button>
-        </p>
-      )}
-      <PhotoCredits open={credits} onClose={() => setCredits(false)} />
 
       <AddFood key={sheet.n} open={sheet.open} meal={sheet.meal} date={date} onClose={() => setSheet((x) => ({ ...x, open: false }))} />
     </div>

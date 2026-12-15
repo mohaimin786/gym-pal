@@ -36,7 +36,7 @@ const BLOCKS = [
 ];
 const BIG = ['main .frame', 'main .ui.app'];
 const SIDE = ['main .rows > li'];
-const SKIP = '.hero, .nav, .ui, .frame, .card, .faq__item, .gp-foods, .gp-credits, .gp-lib';   // never reveal inside these
+const SKIP = '.hero, .nav, .ui, .frame, .card, .faq__item, .gp-foods, .gp-lib';   // never reveal inside these
 
 function pick(list, kind, into) {
   document.querySelectorAll(list.join(',')).forEach(el => {

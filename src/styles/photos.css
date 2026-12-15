@@ -1,4 +1,4 @@
-/* Food photos and the icon tiles that stand in for them (components/FoodThumb.tsx). Uses app.css's colours. */
+/* Food icon tiles (components/FoodThumb.tsx). Uses app.css's colours. */
 .fthumb {
   --s: 44px;
   --tone: var(--soft);
@@ -8,37 +8,24 @@
   background: color-mix(in oklab, var(--tone) 13%, var(--surface));
   color: var(--tone);
 }
-.fthumb img { width: 100%; height: 100%; object-fit: cover; }
-/* a hairline edge, so pale plates do not melt into white cards */
-.fthumb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1); pointer-events: none; }
-.fthumb--tile::after { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 12%, transparent); }
+/* a faint edge in the tile's own tint, so pale tiles keep their shape on white cards */
+.fthumb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 12%, transparent); pointer-events: none; }
 .fthumb .icon { width: calc(var(--s) * 0.46); height: calc(var(--s) * 0.46); }
 .fthumb--big .icon * { stroke-width: 1.5; }
 .fthumb--rose { --tone: var(--p); }
-.fthumb--ochre { --tone: var(--c); }
+.fthumb--ochre { --tone: var(--c); background: color-mix(in oklab, var(--tone) 19%, var(--surface)); }   /* pale yellow needs more tint to read as a tile */
 .fthumb--green { --tone: var(--good); }
 .fthumb--blue { --tone: var(--f); }
 .fthumb--plain { --tone: var(--muted); background: var(--bg-2); }
 
-/* one food: the photo beside its name, and the credit */
+/* one food: its icon beside its name */
 .food-detail__head { display: flex; align-items: flex-start; gap: 18px; }
 .food-detail__head > .grow { padding-top: 4px; }
 @media (max-width: 479px) { .food-detail__head { gap: 14px; } }
-.photo-credit { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 12px; line-height: 1.4; color: var(--muted); text-decoration: none; }
-.photo-credit .icon { width: 12px; height: 12px; }
-@media (hover: hover) { .photo-credit:hover { color: var(--accent-text); } }
-@media (hover: hover) { .photo-credit:hover span:first-child { text-decoration: underline; text-underline-offset: 2px; } }
 
-/* the food diary's footnote and the credits sheet */
-.photo-note { margin-top: 6px; }
+/* a text button (Account's delete link) */
 .link-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 2px; }
 @media (hover: hover) { .link-btn:hover { color: var(--accent-text); } }
-.credits__intro { margin-bottom: 6px; max-width: 560px; }
-.credit { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
-.credit__foods { display: block; font-size: 14px; line-height: 1.35; font-weight: 500; }
-.credit__by { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
-.credit__by a { color: inherit; text-underline-offset: 2px; }
-@media (hover: hover) { .credit__by a:hover { color: var(--accent-text); } }
 
 /* restaurants (components/AddFood.tsx): the open chain's heading, and the line that says where the numbers come from */
 .brand-head { display: grid; justify-items: start; gap: 4px; padding-bottom: 4px; }
@@ -47,3 +34,6 @@
 .src-note { display: grid; justify-items: start; gap: 6px; margin-top: 2px; }
 .src-note p { margin: 0; text-wrap: pretty; }
 .src-note a { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; white-space: nowrap; }
+
+/* the cuisine picker under the food shelves, on the World shelf */
+.cuisine-pick { width: auto; min-width: 220px; max-width: 100%; margin-top: 12px; }

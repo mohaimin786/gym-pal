@@ -68,7 +68,7 @@ html[data-motion]:not([data-motion="off"]) #screen-2:not([hidden]) .gp-bests__li
 .gp-stats .t-stat { font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) { .gp-stats { gap: var(--s-4) var(--s-3); margin-top: var(--s-6); } }
 
-/* ---------------------------------------------------------------- the food photos (#foods) */
+/* ---------------------------------------------------------------- the food strip (#foods) */
 .gp-foods { display: flex; flex-direction: column; justify-content: safe center; min-width: 0; }
 .gp-foods > * { min-width: 0; }   /* the marquee's long track must not widen the section */
 .gp-foods [data-moment] .mo-mq__track { align-items: flex-start; font: 400 var(--t-small)/1.35 var(--font-text); color: var(--ink); letter-spacing: 0; }
@@ -78,21 +78,24 @@ html[data-motion]:not([data-motion="off"]) #screen-2:not([hidden]) .gp-bests__li
   margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
 .gp-foods [data-moment]:not(.is-live) .mo-mq__track { display: flex; flex-wrap: nowrap; gap: var(--s-6); width: max-content; margin: 0; padding: 0; list-style: none; }
 .gp-foods [data-moment]:not(.is-live) .gp-food { scroll-snap-align: start; }
-.gp-food { display: grid; gap: var(--s-3); width: 168px; }
-.gp-foods [data-moment] .mo-mq__track img { display: block; width: 168px; height: 168px; object-fit: cover; border-radius: 16px; opacity: 1; outline: 1px solid oklch(0 0 0 / .1); outline-offset: -1px; }
-.gp-food span { display: grid; gap: 2px; white-space: normal; }
+.gp-food { --tone: #9a3c4c; --mix: 10%; display: grid; gap: var(--s-3); width: 168px; }
+.gp-food--ochre { --tone: #a8772f; --mix: 16%; }   /* a pale yellow tint reads as white at 10% */
+.gp-food--green { --tone: #2f6b4a; }
+.gp-food--blue { --tone: #2f6fa3; }
+/* the food's icon on a soft tile in its kind's colour (as in the app: protein rose, carbs ochre, plants green, drinks blue) */
+.gp-food__ic { display: grid; place-items: center; width: 168px; height: 168px; border-radius: 20px;
+  background: color-mix(in oklab, var(--tone) var(--mix), #fff); color: var(--tone);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 14%, transparent); }
+.gp-food__ic svg { width: 64px; height: 64px; }
+.gp-food__ic svg * { stroke-width: 1.5; }
+.gp-food > span:last-child { display: grid; gap: 2px; white-space: normal; }
 .gp-food b { font-weight: 500; }
 .gp-food small { color: var(--muted); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) {
   .gp-food { width: 132px; }
-  .gp-foods [data-moment] .mo-mq__track img { width: 132px; height: 132px; border-radius: 14px; }
+  .gp-food__ic { width: 132px; height: 132px; border-radius: 18px; }
+  .gp-food__ic svg { width: 52px; height: 52px; }
 }
-.gp-credits { font-size: var(--t-small); color: var(--muted); }
-.gp-credits summary { cursor: pointer; width: fit-content; }
-.gp-credits p { margin: var(--s-2) 0 0; }
-.gp-credits ul { margin: var(--s-2) 0 0; padding: 0; list-style: none; columns: 2 280px; column-gap: var(--gutter); }
-.gp-credits li { break-inside: avoid; padding: 2px 0; }
-.gp-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 
 /* ---------------------------------------------------------------- the exercise library line (#programs) */
 .gp-lib { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-3) var(--s-6); padding-top: var(--s-6); border-top: 1px solid var(--line); }

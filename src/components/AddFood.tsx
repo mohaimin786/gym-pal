@@ -7,12 +7,12 @@
 import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Empty, Icon, NumField, Segmented, Sheet } from './ui';
 import type { IconName } from './icons';
-import { FoodThumb, PhotoCredit } from './FoodThumb';
+import { FoodThumb } from './FoodThumb';
 import { BRAND, BRANDS, type Brand } from '../data/restaurants';
 import { uid, useStore } from '../lib/store';
 import {
   CUISINE_LABEL, FOODS, SHELVES, macrosFor, onShelf, searchFoods, servingMacros, unitOf,
-  type Food, type FoodCat, type Macros, type Serving, type Shelf, type Src,
+  type Cuisine, type Food, type FoodCat, type Macros, type Serving, type Shelf, type Src,
 } from '../data/foods';
 import { MEALS, RECIPES, perServing, type Meal, type Recipe } from '../data/recipes';
 import { FOOD } from '../data/foods';
@@ -40,6 +40,10 @@ const SRC_LABEL: Record<Src, string> = { pub: 'Published', kcal: 'Calories publi
 const SRC_PILL: Record<Src, string> = { pub: 'pill pill--good', kcal: 'pill', est: 'pill pill--warn' };
 const BRAND_SRC: Record<Src, string> = { pub: 'published values', kcal: 'published calories', est: 'estimated values' };
 const RESTAURANT_COUNT = Object.fromEntries(BRANDS.map((b) => [b.id, FOODS.filter((f) => f.brand === b.id).length]));
+/** the cuisines on the World shelf, A to Z, with how many foods each has */
+const WORLD_CUISINES = Object.entries(
+  FOODS.reduce<Partial<Record<Cuisine, number>>>((n, f) => (onShelf(f, 'world') && f.cuisine ? { ...n, [f.cuisine]: (n[f.cuisine] ?? 0) + 1 } : n), {}),
+).map(([id, count]) => ({ id: id as Cuisine, count: count ?? 0 })).sort((a, b) => CUISINE_LABEL[a.id].localeCompare(CUISINE_LABEL[b.id]));
 const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 const plural = (n: number, w: string) =>
@@ -124,6 +128,8 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
   const [tab, setTab] = useState<Tab>('search');
   const [q, setQ] = useState('');
   const [shelf, setShelf] = useState<Shelf>('all');
+  // the cuisine picked on the World shelf
+  const [cuisine, setCuisine] = useState<Cuisine | 'all'>('all');
   // the restaurant open on the Restaurants shelf, or null for the list of restaurants
   const [brandId, setBrandId] = useState<string | null>(null);
   const [limit, setLimit] = useState(40);
@@ -143,7 +149,10 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
 
   const all = useMemo(() => [...myFoods.map((f) => ({ ...f, mine: true })), ...FOODS], [myFoods]);
   const brand = shelf === 'rest' && brandId ? BRAND[brandId] : null;
-  const shelfList = useMemo(() => all.filter((f) => onShelf(f, shelf) && (!brand || f.brand === brand.id)), [all, shelf, brand]);
+  const shelfList = useMemo(
+    () => all.filter((f) => onShelf(f, shelf) && (!brand || f.brand === brand.id) && (shelf !== 'world' || cuisine === 'all' || f.cuisine === cuisine)),
+    [all, shelf, brand, cuisine],
+  );
   const results = useMemo(() => (q.trim() ? searchFoods(q, shelfList) : browseSort(shelfList)), [q, shelfList]);
   const recentFoods = recent.map((id) => all.find((f) => f.id === id)).filter((f): f is Food => !!f).slice(0, 6);
   const showRecent = !q.trim() && shelf === 'all' && recentFoods.length > 0;
@@ -317,9 +326,15 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
             </div>
             <div className="chips" role="group" aria-label="Food shelves">
               {SHELVES.filter((x) => x.id !== 'mine' || myFoods.length).map((x) => (
-                <button key={x.id} type="button" className="chip" aria-pressed={shelf === x.id} onClick={() => { setShelf(x.id); setBrandId(null); setLimit(40); }}>{x.label}</button>
+                <button key={x.id} type="button" className="chip" aria-pressed={shelf === x.id} onClick={() => { setShelf(x.id); setBrandId(null); setCuisine('all'); setLimit(40); }}>{x.label}</button>
               ))}
             </div>
+            {shelf === 'world' && (
+              <select className="input cuisine-pick" aria-label="Cuisine" value={cuisine} onChange={(e) => { setCuisine(e.target.value as Cuisine | 'all'); setLimit(40); }}>
+                <option value="all">Every cuisine</option>
+                {WORLD_CUISINES.map((x) => <option key={x.id} value={x.id}>{CUISINE_LABEL[x.id]} ({x.count})</option>)}
+              </select>
+            )}
 
             {showBrands && (
               <div className="results-group">
@@ -391,7 +406,6 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
                     Per 100 {unit}: {n0(food.kcal)} kcal · {nd(food.p, 1)} g protein · {nd(food.c, 1)} g carbs · {nd(food.f, 1)} g fat
                   </p>
                 )}
-                <PhotoCredit food={food} />
               </div>
             </div>
             {crusts.length > 1 && (

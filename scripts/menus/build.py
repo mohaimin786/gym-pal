@@ -55,7 +55,7 @@ BRAND_AKA = {
     'savour': 'savour foods, savor, savour', 'crumbl': 'crumbl, crumble, crumbl cookies', 'kfc-uk': 'kfc uk, kfc',
 }
 
-LOOK = [  # (pattern on the item's name, generic food whose photo and icon it borrows; '' for none), first match wins
+LOOK = [  # (pattern on the item's name, generic food whose icon it borrows; '' for none), first match wins
     (r'cinna|pop dot|apple pie|coleslaw', ''), (r'lava|choco', 'chocolate-cake'), (r'cookie', 'cookie'),
     (r'sundae|mcflurry', 'ice-cream'), (r'shake', 'milkshake'),
     (r'pepperoni', 'pizza-pepperoni'), (r'(cheese lover|all cheese|super cheese|veg)\w* pizza', 'pizza-cheese'),
@@ -149,6 +149,11 @@ for item, rs in pizza_rows.items():
             continue
         if not tot:
             tot = per * pcs
+        elif per and abs(tot - per * pcs) > 0.15 * tot:
+            # a typo in the table (Ten Topping, hand tossed medium, lists 12266 kcal for 8 slices of 153 kcal):
+            # keep whichever total matches the pizza's protein, carbs and fat
+            m = 4 * num(r['protein']) + 4 * num(r['carbs']) + 9 * num(r['fat'])
+            tot = min((tot, per * pcs), key=lambda t: abs(t - m))
         p, c, f, adj = scaled(tot, num(r['protein']), num(r['carbs']), num(r['fat']))
         adjusted |= adj
         k = tot / pcs
@@ -511,7 +516,7 @@ lines += [
     '',
     '/** [label, grams (approximate), kcal, protein, carbs, fat, pieces in the whole thing, group such as the crust] */',
     'type S = [string, number, number, number, number, number, (number | null)?, (string | null)?];',
-    '/** [id, brand, name, group, src, unit, servings, other names, note, a plain food whose photo it borrows] */',
+    '/** [id, brand, name, group, src, unit, servings, other names, note, a plain food whose icon it borrows] */',
     'type R = [string, string, string, FoodCat, Src, string, S[], string, string, string];',
     '',
     'const R: R[] = [',

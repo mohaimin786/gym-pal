@@ -11,6 +11,10 @@ Sources (see notes.md):
   - KFC Pakistan, Cheezious, Pizza Hut Pakistan, Broadway, Hardee's Pakistan, Johnny & Jugnu, OPTP, Savour Foods:
     menus from their own sites or listings, no published nutrition, so every number is our estimate, built from
     the published values named in each item's note.
+  - Burger King, Subway, Popeyes, Tim Hortons, Dunkin' and Nando's in Pakistan: no published Pakistani nutrition; our
+    estimates are guided by the same chain's published values abroad (USA, UK or Canada), as each note says.
+  - Papa John's, Pizza Max, California Pizza, Burger Lab, Howdy, Student Biryani: menus from their sites and delivery
+    listings; numbers are our estimate (pizzas scaled from Domino's Pakistan like the other pizza chains).
 """
 import csv, json, os, re
 
@@ -37,6 +41,26 @@ BRANDS = [
     ('jj', 'Johnny & Jugnu', 'Johnny & Jugnu', True, 'est', '', "Worked out from what goes into each item."),
     ('optp', 'OPTP', 'OPTP', True, 'est', '', "Worked out from what goes into each item."),
     ('savour', 'Savour Foods', 'Savour', True, 'est', '', "Worked out from what goes into each plate."),
+    ('bk-pk', 'Burger King Pakistan', 'Burger King', True, 'est', '',
+     "Our estimate, guided by Burger King USA's published values for the same items."),
+    ('subway-pk', 'Subway Pakistan', 'Subway', True, 'est', '',
+     "Our estimate for a sub on white bread with salad: Subway UK's published Veggie Delite plus the filling."),
+    ('popeyes-pk', 'Popeyes Pakistan', 'Popeyes', True, 'est', '',
+     "Our estimate, guided by Popeyes USA's published values for the same items."),
+    ('timhortons-pk', 'Tim Hortons Pakistan', 'Tim Hortons', True, 'est', '',
+     "Our estimate, guided by Tim Hortons Canada's published values for the same drinks and donuts."),
+    ('dunkin-pk', "Dunkin' Pakistan", "Dunkin'", True, 'est', '',
+     "Our estimate, guided by Dunkin' USA's published values for the same donuts."),
+    ('nandos-pk', "Nando's Pakistan", "Nando's", True, 'est', '',
+     "Calories follow Nando's UK menu for the same dishes; protein, carbs and fat are our estimate."),
+    ('papajohns-pk', "Papa John's Pakistan", "Papa John's", True, 'est', 'https://www.papajohns.com.pk/',
+     "Scaled from Domino's Pakistan's published values for similar pizzas and sizes."),
+    ('pizzamax', 'Pizza Max', 'Pizza Max', True, 'est', '', "Scaled from Domino's Pakistan's published values for similar pan pizzas."),
+    ('californiapizza', 'California Pizza', 'California Pizza', True, 'est', 'https://californiapizza.com.pk/',
+     "Scaled from Domino's Pakistan's published values for similar pizzas."),
+    ('burgerlab', 'Burger Lab', 'Burger Lab', True, 'est', '', "Worked out from what goes into each item."),
+    ('howdy', 'Howdy', 'Howdy', True, 'est', '', "Worked out from what goes into each item."),
+    ('studentbiryani', 'Student Biryani', 'Student Biryani', True, 'est', '', "Worked out from what goes into each plate."),
     ('crumbl', 'Crumbl', 'Crumbl', False, 'kcal', 'https://crumblcookies.com/',
      "Calories are Crumbl's own, for a whole cookie. Protein, carbs and fat are our estimate."),
     ('kfc-uk', 'KFC UK', 'KFC UK', False, 'pub', 'https://brand-uk.assets.kfc.co.uk/nutrition-allergens.pdf',
@@ -46,16 +70,29 @@ BRAND = {b[0]: b for b in BRANDS}
 # the app icon on each chain's tile (no logos: they are trademarks)
 BRAND_ICON = {'kfc-pk': 'drumstick', 'dominos-pk': 'pizza', 'mcd-pk': 'hamburger', 'cheezious': 'pizza', 'pizzahut-pk': 'pizza',
               'broadway': 'pizza', 'hardees-pk': 'hamburger', 'jj': 'sandwich', 'optp': 'hamburger', 'savour': 'cooking-pot',
-              'crumbl': 'cake-slice', 'kfc-uk': 'drumstick'}
+              'crumbl': 'cake-slice', 'kfc-uk': 'drumstick', 'bk-pk': 'hamburger', 'subway-pk': 'sandwich', 'popeyes-pk': 'drumstick',
+              'timhortons-pk': 'coffee', 'dunkin-pk': 'donut', 'nandos-pk': 'drumstick', 'papajohns-pk': 'pizza', 'pizzamax': 'pizza',
+              'californiapizza': 'pizza', 'burgerlab': 'hamburger', 'howdy': 'hamburger', 'studentbiryani': 'rice-bowl'}
 # extra spellings people type for each chain
 BRAND_AKA = {
     'kfc-pk': 'kfc, kentucky', 'dominos-pk': 'dominos, domino, dominoes', 'mcd-pk': 'mcdonalds, macdonalds, mcd, mcdonald',
     'cheezious': 'cheezious, cheezius, cheezous, cheesious', 'pizzahut-pk': 'pizza hut, pizzahut', 'broadway': 'broadway pizza',
     'hardees-pk': 'hardees, hardee', 'jj': 'johnny jugnu, johnny and jugnu, j&j, jnj', 'optp': 'optp, one potato two potato',
     'savour': 'savour foods, savor, savour', 'crumbl': 'crumbl, crumble, crumbl cookies', 'kfc-uk': 'kfc uk, kfc',
+    'bk-pk': 'burger king, burgerking, bk', 'subway-pk': 'subway, subways', 'popeyes-pk': 'popeyes, popeye, popeyes louisiana kitchen',
+    'timhortons-pk': 'tim hortons, tim horton, tims, timmies', 'dunkin-pk': 'dunkin, dunkin donuts, dunkins, dunkin doughnuts',
+    'nandos-pk': 'nandos, nando, nando\'s', 'papajohns-pk': 'papa johns, papa john, papajohns', 'pizzamax': 'pizza max, pizzamax',
+    'californiapizza': 'california pizza, cali pizza', 'burgerlab': 'burger lab, burgerlab', 'howdy': 'howdy, howdy burgers',
+    'studentbiryani': 'student biryani, karachi student biryani',
 }
 
 LOOK = [  # (pattern on the item's name, generic food whose icon it borrows; '' for none), first match wins
+    (r'iced capp', 'iced-coffee'), (r'double double', 'black-coffee'), (r'\blatte\b', 'latte'), (r'timbit|munchkin|donut', 'donut'),
+    (r'biryani', 'chicken-biryani'), (r'^(1/4|1/2|whole) chicken', 'peri-peri-chicken'), (r'spicy rice', 'mexican-rice'),
+    (r'peri-peri chips', 'fries'), (r'\bsub$', 'sub-sandwich'), (r'whopper jr', 'hamburger'), (r'chicken whopper', 'grilled-chicken-burger'),
+    (r'whopper', 'large-burger'), (r'chicken sandwich', 'zinger-burger'), (r'signature chicken', 'broast'),
+    (r"lab's original|big bang", 'large-burger'), (r'fire house|wrangler|fandango', 'grilled-chicken-burger'),
+    (r'son of a bun', 'double-cheeseburger'), (r'^cheese pizza|cheese lava', 'pizza-cheese'),
     (r'cinna|pop dot|apple pie|coleslaw', ''), (r'lava|choco', 'chocolate-cake'), (r'cookie', 'cookie'),
     (r'sundae|mcflurry', 'ice-cream'), (r'shake', 'milkshake'),
     (r'pepperoni', 'pizza-pepperoni'), (r'(cheese lover|all cheese|super cheese|veg)\w* pizza', 'pizza-cheese'),
@@ -489,6 +526,143 @@ add('kfcuk-fries', U, 'Signature Fries', [('Regular', 105, 261, 3.1, 38, 9.8), (
 add('kfcuk-coleslaw', U, 'Coleslaw', [('Regular', 100, 150, 1.1, 6.1, 13), ('Large', 200, 299, 2.2, 12, 26)], unit='tub')
 add('kfcuk-corn', U, 'Corn Cobette', [('1 cobette', 80, 57, 2.2, 8.1, 1.3)], unit='cobette', aka='corn')
 add('kfcuk-rice-bowl', U, 'Zinger Ranch Rice Bowl', [('1 bowl', 330, 543, 23, 61.6, 21.3)], unit='bowl', aka='rice box')
+
+# ---------------------------------------------------------------- Burger King Pakistan (estimated, guided by Burger King USA)
+BK = 'bk-pk'
+add('bk-whopper', BK, 'Whopper', [('1 burger', 270, 670, 31, 54, 37), ('With cheese', 290, 760, 36, 55, 44)], unit='burger',
+    note="Burger King USA lists about 670 kcal for a Whopper; cheese adds about 90.")
+add('bk-double-whopper', BK, 'Double Whopper', [('1 burger', 355, 940, 52, 51, 58)], unit='burger',
+    note="Burger King USA lists about 940 kcal for a Double Whopper without cheese.")
+add('bk-whopper-jr', BK, 'Whopper Jr.', [('1 burger', 150, 330, 15, 28, 18)], unit='burger', aka='whopper junior')
+add('bk-chicken-whopper', BK, 'Chicken Whopper', [('1 burger', 270, 590, 32, 51, 28.5)], unit='burger',
+    note="A chicken fillet with mayo and salad in a Whopper bun.")
+add('bk-nuggets', BK, 'Chicken Nuggets', [('6 pieces', 96, 260, 13, 16, 16), ('10 pieces', 160, 430, 22, 26.5, 26.5)], unit='portion', aka='nuggets')
+add('bk-strips', BK, 'Chicken Strips', [('3 strips', 135, 375, 30, 24, 18)], unit='portion', aka='tenders')
+add('bk-fries', BK, 'Fries', [('Regular', 115, 320, 4, 43, 15), ('Large', 155, 430, 5.5, 58, 20)], unit='portion', aka='chips, king fries')
+
+# ---------------------------------------------------------------- Subway Pakistan (estimated)
+# a 6-inch sub is Subway UK's published 6-inch Veggie Delite (white bread and salad: 163 g, 227 kcal) plus the filling;
+# "with cheese and sauce" adds two cheese slices and a mayo-based sauce
+SUB_BASE = (163, 227, 8.3, 42, 2.4)
+SUB_EXTRA = (35, 140, 3.2, 2, 13.5)
+
+
+def subway(id, name, fill, note, aka=''):
+    six = [b + f for b, f in zip(SUB_BASE, fill)]
+    full = [s + x for s, x in zip(six, SUB_EXTRA)]
+    ss = [('6-inch', *six), ('6-inch with cheese and sauce', *full), ('Footlong', *[v * 2 for v in six]),
+          ('Footlong with cheese and sauce', *[v * 2 for v in full])]
+    add(id, 'subway-pk', name, ss, unit='sub', aka=', '.join(filter(None, ['sandwich', aka])), note=note)
+
+
+subway('sw-veggie-delite', 'Veggie Delite sub', (0, 0, 0, 0, 0), "Subway UK lists 227 kcal for a 6-inch Veggie Delite on white bread with salad.", aka='veg')
+subway('sw-chicken-tikka', 'Chicken Tikka sub', (70, 95, 17, 1.5, 2.4), "A 6-inch Veggie Delite (227 kcal in the UK) plus about 70 g of chicken tikka.")
+subway('sw-chicken-teriyaki', 'Chicken Teriyaki sub', (91, 130, 17, 11, 1.8),
+       "A 6-inch Veggie Delite plus chicken and sweet onion sauce. Subway USA's Sweet Onion Chicken Teriyaki is about 340 kcal.")
+subway('sw-chicken-fajita', 'Chicken Fajita sub', (70, 100, 16, 3, 3), "A 6-inch Veggie Delite plus about 70 g of fajita chicken.")
+subway('sw-tuna', 'Tuna sub', (75, 230, 11, 0.5, 20.5), "A 6-inch Veggie Delite plus about 75 g of tuna mixed with mayo.")
+
+# ---------------------------------------------------------------- Popeyes Pakistan (estimated, guided by Popeyes USA)
+PO = 'popeyes-pk'
+add('pop-chicken-sandwich', PO, 'Chicken Sandwich', [('1 sandwich', 230, 699, 28, 50, 42)], unit='sandwich', aka='chicken burger, classic, spicy',
+    note="Popeyes USA lists 699 kcal for its Classic Chicken Sandwich; the spicy one is about the same.")
+add('pop-signature-chicken', PO, 'Signature Chicken', [('Breast', 160, 380, 35, 16, 20), ('Thigh', 110, 280, 14, 7, 21),
+    ('Leg', 65, 160, 14, 5, 9), ('Wing', 70, 210, 13, 8, 14)], unit='piece', aka='fried chicken, broast, bone-in chicken',
+    note="Popeyes USA's values for a standard breast (380 kcal), thigh (280), leg (160) and wing (210). Pieces vary in size.")
+add('pop-tenders', PO, 'Cajun Tenders', [('3 tenders', 150, 390, 35, 25, 19), ('5 tenders', 250, 650, 58.3, 41.7, 31.7)], unit='portion',
+    aka='strips, tenders', note="Popeyes USA lists about 390 kcal for 3 tenders.")
+add('pop-popcorn', PO, 'Chicken Popcorn', [('Regular', 105, 307, 18, 18, 18)], unit='portion', aka='popcorn chicken',
+    note="Estimated from KFC UK's published popcorn chicken, per gram.")
+add('pop-cajun-fries', PO, 'Cajun Fries', [('Regular', 100, 270, 4, 33, 14), ('Large', 180, 485, 7, 59, 25)], unit='portion', aka='fries, chips')
+
+# ---------------------------------------------------------------- Tim Hortons Pakistan (estimated, guided by Tim Hortons Canada)
+TH = 'timhortons-pk'
+add('th-iced-capp', TH, 'Iced Capp', [('Small', 300, 240, 2, 33, 11.5), ('Medium', 410, 330, 3, 45, 16), ('Large', 560, 450, 4, 61, 22)],
+    cat='drink', unit='cup', aka='iced cappuccino, ice capp, frozen coffee',
+    note="Medium from Tim Hortons Canada's Original Iced Capp (about 330 kcal); small and large scaled from it.")
+add('th-double-double', TH, 'Double Double coffee', [('Medium', 420, 230, 4, 28, 12)], cat='drink', unit='cup', aka='coffee',
+    note="Coffee with two creams and two sugars. Tim Hortons Canada lists about 230 kcal for a medium.")
+add('th-latte', TH, 'Latte', [('Medium', 420, 170, 11, 16, 6.5)], cat='drink', unit='cup', aka='coffee, cafe latte',
+    note="Espresso with steamed 2% milk.")
+add('th-timbits', TH, 'Timbits', [('1 Timbit', 15, 56, 0.8, 7, 2.6), ('10 Timbits', 150, 560, 8, 70, 26)], cat='sweet', unit='piece',
+    aka='donut holes, timbit', note="A mixed box of 10 is about 560 kcal.")
+add('th-boston-cream', TH, 'Boston Cream donut', [('1 donut', 90, 250, 4, 38, 9.5)], cat='sweet', unit='donut', aka='doughnut')
+add('th-chocolate-dip', TH, 'Chocolate Dip donut', [('1 donut', 70, 210, 3, 30, 9)], cat='sweet', unit='donut', aka='doughnut')
+add('th-honey-dip', TH, 'Honey Dip donut', [('1 donut', 70, 210, 3, 32, 8)], cat='sweet', unit='donut', aka='doughnut, glazed')
+
+# ---------------------------------------------------------------- Dunkin' Pakistan (estimated, guided by Dunkin' USA)
+DD = 'dunkin-pk'
+add('dd-glazed', DD, 'Glazed Donut', [('1 donut', 70, 240, 4, 33, 11)], cat='sweet', unit='donut', aka='doughnut',
+    note="Dunkin' USA lists 240 kcal for a Glazed Donut.")
+add('dd-boston-kreme', DD, 'Boston Kreme Donut', [('1 donut', 95, 300, 3, 38, 15)], cat='sweet', unit='donut', aka='doughnut, boston cream')
+add('dd-chocolate-frosted', DD, 'Chocolate Frosted Donut', [('1 donut', 72, 270, 4, 33, 14)], cat='sweet', unit='donut', aka='doughnut')
+add('dd-munchkins', DD, 'Munchkins', [('1 Munchkin', 16, 65, 1, 8, 3.3), ('10 Munchkins', 160, 650, 10, 80, 33)], cat='sweet', unit='piece',
+    aka='donut holes')
+
+# ---------------------------------------------------------------- Nando's Pakistan (calories from Nando's UK, macros estimated)
+ND = 'nandos-pk'
+add('nd-quarter-chicken', ND, '1/4 Chicken', [('Breast', 180, 290, 38, 1, 15), ('Leg', 160, 290, 30, 1, 18.5)], unit='portion',
+    aka='quarter chicken, peri peri chicken', note="Nando's UK lists 289 kcal for a 1/4 chicken, breast or leg. Sides are extra.")
+add('nd-half-chicken', ND, '1/2 Chicken', [('1 half', 340, 580, 68, 2, 33.5)], unit='portion', aka='half chicken, peri peri chicken',
+    note="A breast and a leg. Nando's UK lists 579 kcal. Sides are extra.")
+add('nd-whole-chicken', ND, 'Whole Chicken', [('1 whole chicken', 680, 1160, 136, 4, 67)], unit='portion', aka='full chicken, peri peri chicken',
+    note="Two halves. Sides are extra.")
+add('nd-chips', ND, 'PERi-PERi Chips', [('Regular', 170, 450, 6, 57, 22)], unit='portion', aka='fries, chips, peri salted chips',
+    note="Nando's UK lists 450 kcal for regular PERi-Salted Chips.")
+add('nd-spicy-rice', ND, 'Spicy Rice', [('Regular', 190, 246, 5, 46, 4.5)], unit='portion', aka='rice',
+    note="Nando's UK lists 246 kcal for a regular Spicy Rice.")
+
+# ---------------------------------------------------------------- Papa John's, Pizza Max, California Pizza (estimated)
+PJ = [('Small', 8, 4, 780), ('Medium', 12, 8, 1640), ('Large', 14, 8, 2080)]
+pj_note = "Flavours from Papa John's Pakistan; sizes are typical; calories scaled from Domino's Pakistan's published pizzas."
+for id, name, fam, mult in [('cheese', 'Cheese', 'cheese', 1.02), ('pepperoni', 'Pepperoni', 'pepperoni', 1.03),
+                            ('chicken-fajita', 'Chicken Fajita', 'tikka', 1.0), ('peri-peri', 'Peri Peri', 'tikka', 1.03)]:
+    est_pizza('pj-' + id, 'papajohns-pk', f'{name} pizza', fam, mult, PJ, pj_note)
+add('pj-alfredo-pasta', 'papajohns-pk', 'Chicken Alfredo Pasta', [('1 box', 360, 790, 36, 72, 40)], unit='box', aka='pasta, white sauce')
+
+PMX = [('Pan', 7, 4, 800), ('Medium', 10, 6, 1500), ('Large', 13, 8, 2350), ('Extra Large', 16, 12, 3400)]
+pmx_note = "Flavours and sizes from Pizza Max's menu (slices and inches are typical); calories scaled from Domino's Pakistan's published pan pizzas."
+for id, name, fam, mult in [('creamy-super-max', 'Creamy Super Max', 'creamy', 1.22), ('chicken-tikka', 'Chicken Tikka', 'tikka', 1.0),
+                            ('chicken-fajita', 'Chicken Fajita', 'tikka', 1.0)]:
+    est_pizza('pmx-' + id, 'pizzamax', f'{name} pizza', fam, mult, PMX, pmx_note)
+add('pmx-creamy-pasta', 'pizzamax', 'Creamy Chicken Pasta', [('1 box', 380, 850, 36, 78, 43)], unit='box', aka='pasta, white sauce')
+add('pmx-creamy-lasagne', 'pizzamax', 'Creamy Chicken Lasagne', [('1 box', 350, 820, 40, 62, 46)], unit='box', aka='lasagna, pasta')
+
+CAL = [('Small', 6, 4, 600), ('Regular', 10, 6, 1500), ('Large', 12, 8, 2000)]
+cal_note = "Flavours and sizes from California Pizza's menu; calories scaled from Domino's Pakistan's published pizzas."
+for id, name, fam, mult, sizes in [
+    ('chicken-tikka', 'Chicken Tikka', 'tikka', 1.0, CAL), ('chicken-fajita', 'Chicken Fajita', 'tikka', 1.0, CAL),
+    ('chicken-supreme', 'Chicken Supreme', 'supreme', 1.08, CAL), ('hot-kababish', 'Hot Kababish', 'kabab', 1.12, CAL),
+    ('arizona-cream', 'Arizona Cream', 'creamy', 1.2, CAL), ('mexican-treat', 'Mexican Treat', 'tikka', 1.05, CAL),
+    ('miami-beast', 'Miami Beast', 'supreme', 1.12, CAL), ('chicago-bulls', 'Chicago Bulls', 'supreme', 1.1, CAL),
+    ('cheese-lava', 'Cheese Lava', 'cheese', 1.2, CAL[1:]), ('crown-crust', 'Crown Crust', 'stuffed', 1.3, CAL[1:]),
+]:
+    est_pizza('cal-' + id, 'californiapizza', f'{name} pizza', fam, mult, sizes, cal_note)
+
+# ---------------------------------------------------------------- Burger Lab, Howdy, Student Biryani (estimated)
+BL = 'burgerlab'
+add('bl-labs-original', BL, "Lab's Original", [('1 burger', 230, 560, 28, 40, 32)], unit='burger', aka='smash burger, beef burger',
+    note="Smashed beef with jalapeños, lettuce, hot sauce and Lab sauce.")
+add('bl-fire-house', BL, 'Fire House', [('1 burger', 240, 500, 34, 42, 21.5)], unit='burger', aka='firehouse, grilled chicken burger',
+    note="A grilled chicken fillet burger.")
+add('bl-big-bang', BL, 'Big Bang', [('1 burger', 300, 780, 36, 55, 46)], unit='burger', aka='beef burger',
+    note="Smashed beef with beef pepperoni, onion rings and jalapeños.")
+add('bl-fries', BL, 'Fries', [('1 portion', 130, 365, 4.5, 48, 17.5)], unit='portion', aka='chips')
+HW = 'howdy'
+add('hw-son-of-a-bun', HW, 'Son of a Bun', [('1 burger', 360, 950, 58, 45, 60)], unit='burger', aka='beef burger, double',
+    note="Two steak patties with melted cheese and a turkey strip.")
+add('hw-wrangler', HW, 'Wrangler', [('1 burger', 290, 620, 40, 48, 29)], unit='burger', aka='grilled chicken burger',
+    note="A grilled chicken burger.")
+add('hw-fandango', HW, 'Fandango', [('1 burger', 380, 850, 62, 52, 44)], unit='burger', aka='chicken burger, double',
+    note="Two chicken breast fillets in one burger.")
+add('hw-monsta-wrap', HW, 'Monsta Wrap', [('1 wrap', 330, 720, 45, 62, 32)], unit='wrap', aka='chicken wrap',
+    note="Roast chicken and hummus in a wrap.")
+add('hw-fries', HW, 'Fries', [('1 portion', 150, 420, 5, 55, 20)], unit='portion', aka='chips')
+SB = 'studentbiryani'
+add('sb-chicken-biryani', SB, 'Chicken Biryani', [('Single', 450, 680, 30, 95, 20), ('Double', 650, 980, 46, 130, 30)], unit='plate',
+    aka='biryani, karachi biryani', note="Single is a plate with one chicken piece; double has more rice and two pieces. Raita is extra.")
+add('sb-sada-biryani', SB, 'Sada Biryani', [('1 plate', 350, 480, 9, 80, 13)], unit='plate', aka='plain biryani, biryani rice',
+    note="The biryani rice without chicken.")
 
 # ---------------------------------------------------------------- write
 def js(x):

@@ -48,7 +48,11 @@ const standalone = () =>
 export function setUpInstall() {
   const androidApp = inAndroidApp();
   useInstall.setState({ androidApp, installed: androidApp || standalone() });
-  addEventListener('beforeinstallprompt', (e) => useInstall.setState({ offer: e as InstallOffer }));
+  addEventListener('beforeinstallprompt', (e) => {
+    // keep the offer for the Install button in Settings (this also stops Chrome's own install bar)
+    e.preventDefault();
+    useInstall.setState({ offer: e as InstallOffer });
+  });
   addEventListener('appinstalled', () => useInstall.setState({ offer: null, installed: true }));
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}));

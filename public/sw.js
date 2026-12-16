@@ -64,6 +64,12 @@ self.addEventListener('fetch', (event) => {
 const ANY = { ignoreVary: true };
 const usable = (res) => res && res.ok && res.type === 'basic' && !res.redirected;
 
+/** the saved copy: from the given cache first (caches.match alone would find the oldest copy first, which can be
+    an earlier version's), then from any other, such as the copy kept for a page still open on the last version */
+async function saved(key, cacheName) {
+  return (await (await caches.open(cacheName)).match(key, ANY)) || caches.match(key, ANY);
+}
+
 async function networkFirst(event, key, cacheName) {
   const net = fetch(event.request).then(async (res) => {
     if (usable(res)) await (await caches.open(cacheName)).put(key, res.clone());
@@ -73,14 +79,14 @@ async function networkFirst(event, key, cacheName) {
   try {
     const first = await Promise.race([net, new Promise((r) => setTimeout(r, WAIT))]);
     if (first) return first;
-    return (await caches.match(key, ANY)) || (await net);
+    return (await saved(key, cacheName)) || (await net);
   } catch {
-    return (await caches.match(key, ANY)) || Response.error();
+    return (await saved(key, cacheName)) || Response.error();
   }
 }
 
 async function cacheFirst(req) {
-  const hit = await caches.match(req, ANY);
+  const hit = await saved(req, CACHE);
   if (hit) return hit;
   const res = await fetch(req);
   if (usable(res)) await (await caches.open(CACHE)).put(req, res.clone());

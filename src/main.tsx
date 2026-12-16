@@ -5,11 +5,13 @@ import { BrowserRouter } from 'react-router';
 import './styles/app.css';
 import { App } from './App';
 import { bootCloud } from './lib/cloud';
+import { setUpInstall } from './lib/install';
 
 // a host without rewrite rules sends unknown /app/ paths to 404.html, which comes back here as /app/?to=<path>
 const to = new URLSearchParams(location.search).get('to');
 if (to && to.startsWith('/app/') && !to.startsWith('//')) history.replaceState(null, '', to);
 
+setUpInstall();
 bootCloud();
 
 createRoot(document.getElementById('root')!).render(

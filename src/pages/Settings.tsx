@@ -13,6 +13,7 @@ import { CM_PER_IN, fromUnitW, nd, plural, toUnitW } from '../lib/format';
 import { dayKey, dayMonth } from '../lib/dates';
 import { AccountPanel, SyncLine } from '../components/Account';
 import { cloudEnabled, forgetThisDevice, useCloud } from '../lib/cloud';
+import { APK, installApp, platform, useInstall } from '../lib/install';
 import '../styles/settings.css';
 
 const LAST_BACKUP = 'gympal:last-backup';
@@ -20,6 +21,7 @@ const MAX_HABITS = 10;
 
 const SECTIONS: { id: string; label: string; icon: IconName }[] = [
   ...(cloudEnabled ? [{ id: 'account', label: 'Account', icon: 'cloud' as IconName }] : []),
+  { id: 'app', label: 'Phone app', icon: 'smartphone' },
   { id: 'profile', label: 'Profile', icon: 'user' },
   { id: 'units', label: 'Units', icon: 'scale' },
   { id: 'habits', label: 'Habits', icon: 'check' },
@@ -27,7 +29,7 @@ const SECTIONS: { id: string; label: string; icon: IconName }[] = [
   { id: 'reset', label: 'Start over', icon: 'trash' },
 ];
 
-const ICO_TONE: Record<string, string> = { account: ' ico--f', units: ' ico--ochre', habits: ' ico--good', backup: ' ico--plain', reset: ' ico--danger' };
+const ICO_TONE: Record<string, string> = { account: ' ico--f', app: ' ico--ochre', units: ' ico--ochre', habits: ' ico--good', backup: ' ico--plain', reset: ' ico--danger' };
 
 function Section({ id, icon, title, sub, children, tone }: { id: string; icon: IconName; title: string; sub?: ReactNode; children: ReactNode; tone?: 'danger' }) {
   return (
@@ -64,6 +66,7 @@ export function Settings() {
             <AccountPanel />
           </Section>
         )}
+        <AppCard />
         <ProfileCard />
         <UnitsCard />
         <HabitsCard />
@@ -76,6 +79,100 @@ export function Settings() {
         <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
       </p>
     </div>
+  );
+}
+
+/* ---------- phone app ---------- */
+function AppCard() {
+  const { offer, installed, androidApp } = useInstall();
+
+  const install = async () => {
+    const done = await installApp();
+    if (done) toast('Gym Pal is on your home screen.');
+  };
+
+  const share = async () => {
+    const url = `${location.origin}/#app`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Gym Pal', text: 'Gym Pal, a free workout log and food diary. Get the app here:', url });
+      } catch { /* closed without sharing */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Link copied. Send it to anyone who wants the app.');
+    } catch {
+      toast(url);
+    }
+  };
+
+  const shareBtn = <button type="button" className="btn btn--line" onClick={share}><Icon name="share" size="sm" />Send the app to a friend</button>;
+  const apkBtn = (primary: boolean) => (
+    <a className={`btn ${primary ? 'btn--primary' : 'btn--line'}`} href={APK.href} download="gym-pal.apk">
+      <Icon name="download" size="sm" />Download the Android app
+    </a>
+  );
+
+  if (installed) {
+    return (
+      <Section id="app" icon="smartphone" title="Phone app" sub={androidApp ? 'You are using the Android app' : 'Installed on this device'}>
+        <p className="small muted">The app opens this website in its own window, so it is always the latest version. There is nothing to update.</p>
+        <div className="set-actions">{shareBtn}</div>
+      </Section>
+    );
+  }
+
+  if (platform === 'ios') {
+    return (
+      <Section id="app" icon="smartphone" title="Phone app" sub="Add Gym Pal to your home screen">
+        <ol className="set-steps small">
+          <li>Open this page in Safari.</li>
+          <li>Tap Share. On newer iPhones it is under the ••• button.</li>
+          <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        </ol>
+        <p className="small muted" style={{ marginTop: 12 }}>
+          On iPhone the home screen app keeps its own log, apart from Safari’s. Sign in under Account and sync, or
+          restore a backup, to bring your log across.
+        </p>
+      </Section>
+    );
+  }
+
+  if (platform === 'android') {
+    return (
+      <Section id="app" icon="smartphone" title="Phone app" sub="Put Gym Pal on your home screen">
+        <p className="small muted">
+          Install it from Chrome, or download the Android app ({APK.size}) to keep or send to friends. Both open this
+          website in their own window, so they are always the latest version.
+        </p>
+        <div className="set-actions">
+          {offer && <button type="button" className="btn btn--primary" onClick={install}><Icon name="smartphone" size="sm" />Install Gym Pal</button>}
+          {apkBtn(!offer)}
+        </div>
+        <p className="tiny muted" style={{ marginTop: 12 }}>
+          When you open the downloaded file, Android asks to allow installs from your browser or Files app: allow it,
+          then tap Install. Android may warn that the app is not from the Play Store; choose Install anyway.
+        </p>
+      </Section>
+    );
+  }
+
+  return (
+    <Section id="app" icon="smartphone" title="Phone app" sub="Install Gym Pal here, or get it on your phone">
+      <p className="small muted">
+        {offer
+          ? 'Install it on this computer to open it in its own window.'
+          : 'In Chrome or Edge, click the install button at the right end of the address bar to open Gym Pal in its own window.'}{' '}
+        On an Android phone, open this site in Chrome and choose Install app, or download the Android app ({APK.size}).
+        On an iPhone, open it in Safari, tap Share, then Add to Home Screen.
+      </p>
+      <div className="set-actions">
+        {offer && <button type="button" className="btn btn--primary" onClick={install}><Icon name="download" size="sm" />Install Gym Pal</button>}
+        {apkBtn(false)}
+        {shareBtn}
+      </div>
+    </Section>
   );
 }
 

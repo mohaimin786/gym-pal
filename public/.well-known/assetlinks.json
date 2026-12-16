@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.gympal.android",
+      "sha256_cert_fingerprints": ["B2:24:A0:E0:39:F0:17:0F:39:B0:89:25:92:5D:5D:CD:53:1E:96:12:46:FA:08:9E:A1:2E:4F:19:DF:67:EB:95"]
+    }
+  }
+]

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- long-press the app's icon for these -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_food"
+        android:shortcutId="log-food"
+        android:shortcutLongLabel="@string/shortcutFood"
+        android:shortcutShortLabel="@string/shortcutFood">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:data="https://good-snow-hummingbird-43.hostingersite.com/app/food?add=now&amp;app=android"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetPackage="app.gympal.android" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_train"
+        android:shortcutId="train"
+        android:shortcutLongLabel="@string/shortcutTrain"
+        android:shortcutShortLabel="@string/shortcutTrainShort">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:data="https://good-snow-hummingbird-43.hostingersite.com/app/train?app=android"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetPackage="app.gympal.android" />
+    </shortcut>
+</shortcuts>

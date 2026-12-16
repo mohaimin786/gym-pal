@@ -14,7 +14,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg',
   '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
-  '.webmanifest': 'application/manifest+json',
+  '.webmanifest': 'application/manifest+json', '.apk': 'application/vnd.android.package-archive',
 };
 const COMPRESS = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt']);
 const SAFETY = {
@@ -46,7 +46,8 @@ http.createServer((req, res) => {
   const headers = {
     ...SAFETY,
     'Content-Type': TYPES[ext] ?? 'application/octet-stream',
-    'Cache-Control': ext === '.html' ? 'no-cache' : url.pathname.startsWith('/_app/') ? 'public, max-age=31536000, immutable' : 'public, max-age=604800',
+    // pages, the service worker and the Android app are checked for a newer copy every time
+    'Cache-Control': ext === '.html' || url.pathname === '/sw.js' || ext === '.apk' ? 'no-cache' : url.pathname.startsWith('/_app/') ? 'public, max-age=31536000, immutable' : 'public, max-age=604800',
   };
   const gzip = COMPRESS.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
   if (gzip) { headers['Content-Encoding'] = 'gzip'; headers.Vary = 'Accept-Encoding'; }

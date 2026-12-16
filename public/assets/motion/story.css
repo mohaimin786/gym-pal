@@ -109,3 +109,22 @@ html[data-motion]:not([data-motion="off"]) #screen-2:not([hidden]) .gp-bests__li
   .hero__art > .ly-piece { translate: none !important; }
   #progress [role="tabpanel"], #screen-2 .gp-bests__list li { animation: none !important; }
 }
+
+/* ---------------------------------------------------------------- the phone app (#app) */
+/* a slice of a phone's home screen with Gym Pal's icon on it, under the section's words */
+.gp-home {
+  position: relative; display: grid; place-items: center; width: min(100%, 420px); aspect-ratio: 16 / 10;
+  margin-top: var(--s-6, 32px); border-radius: 28px; overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 18% 12%, color-mix(in oklab, #9a3c4c 55%, #2c2325) 0%, transparent 62%),
+    radial-gradient(90% 80% at 92% 100%, color-mix(in oklab, #a8772f 35%, #2c2325) 0%, transparent 60%),
+    #2c2325;
+  box-shadow: 0 1px 2px rgb(44 35 37 / 0.08), 0 18px 40px -18px rgb(44 35 37 / 0.45);
+}
+.gp-home__app { display: grid; justify-items: center; gap: 10px; color: #fff; font: 500 14px/1.2 var(--font-text, inherit); letter-spacing: 0.01em; }
+.gp-home__icon {
+  display: grid; place-items: center; width: 92px; height: 92px; border-radius: 24px; background: #f6f0eb; color: #9a3c4c;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 10px 24px -10px rgb(0 0 0 / 0.5);
+}
+.gp-home__icon svg { width: 48px; height: 48px; }
+@media (max-width: 639px) { .gp-home { display: none; } }

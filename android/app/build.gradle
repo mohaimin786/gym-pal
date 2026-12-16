@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+/*
+  Gym Pal for Android is a Trusted Web Activity: a small app that opens the Gym Pal website full screen in
+  Chrome, so it always shows the live site and needs no update when the site changes.
+  If the site moves to another address, change HOST here and in src/main/res/xml/shortcuts.xml, raise
+  versionCode, build again, and put public/.well-known/assetlinks.json on the new address.
+*/
+def HOST = 'good-snow-hummingbird-43.hostingersite.com'
+
+android {
+    namespace 'app.gympal.android'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.gympal.android'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+
+        resValue 'string', 'hostName', HOST
+        resValue 'string', 'launchUrl', "https://${HOST}/app/?app=android"
+        resValue 'string', 'providerAuthority', 'app.gympal.android.fileprovider'
+        // lets Android check public/.well-known/assetlinks.json, which proves the app and the site belong together
+        resValue 'string', 'assetStatements',
+            '[{\\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"], \\"target\\": {\\"namespace\\": \\"web\\", \\"site\\": \\"https://' + HOST + '\\"}}]'
+    }
+
+    // the signing key stays out of the repo: point GYMPAL_KEYSTORE at it and give its password to sign a release
+    signingConfigs {
+        release {
+            if (System.getenv('GYMPAL_KEYSTORE')) {
+                storeFile file(System.getenv('GYMPAL_KEYSTORE'))
+                storePassword System.getenv('GYMPAL_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('GYMPAL_KEY_ALIAS') ?: 'gympal'
+                keyPassword System.getenv('GYMPAL_KEY_PASSWORD') ?: System.getenv('GYMPAL_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (System.getenv('GYMPAL_KEYSTORE')) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

@@ -87,6 +87,14 @@ The site is plain files, so any static host works. The build also copies the app
 route folder and ships `.htaccess`, `vercel.json` and `_redirects`, so deep links open on Hostinger,
 Vercel or Netlify.
 
+Phone app:
+
+- The site is an installable web app (`public/app.webmanifest`, standalone) with a service worker
+  (`public/sw.js`, filled in by the build) that keeps the app working offline.
+- `android/` builds `public/gym-pal.apk`, a Trusted Web Activity that opens the live site full screen, so it
+  never needs updating for site changes. `public/.well-known/assetlinks.json` ties it to the site. The signing
+  key is kept by the owner, outside the repo. Settings (Phone app) and the home page (#app) link to it.
+
 ## 8. Stack
 
 - Vite + React + TypeScript; react-router; zustand with local storage.

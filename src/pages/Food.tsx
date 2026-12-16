@@ -22,7 +22,8 @@ export function FoodPage() {
   const asked = params.get('add');
   const today = dayKey();
   const [date, setDate] = useState(today);
-  const [sheet, setSheet] = useState<{ open: boolean; meal: Meal; n: number }>({ open: isMeal(asked), meal: isMeal(asked) ? asked : mealNow(), n: 0 });
+  // ?add=now (the installed app's Log food shortcut) opens the meal for this time of day
+  const [sheet, setSheet] = useState<{ open: boolean; meal: Meal; n: number }>({ open: isMeal(asked) || asked === 'now', meal: isMeal(asked) ? asked : mealNow(), n: 0 });
   const food = useStore((s) => s.food);
   const removeFood = useStore((s) => s.removeFood);
   const restoreFood = useStore((s) => s.restoreFood);

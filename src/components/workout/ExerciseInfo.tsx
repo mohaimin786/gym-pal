@@ -40,6 +40,7 @@ export function ExerciseInfo({ id }: { id: string }) {
       <div>
         <div className="eyebrow">{group} · {e.equipment.map((q) => EQUIP_LABEL[q]).join(' or ')}</div>
         <p className="wk-detail__muscles">{e.muscles}</p>
+        {e.aka && <p className="small muted">Also called {e.aka.replace(/, ([^,]*)$/, ' or $1')}.</p>}
       </div>
 
       <section aria-labelledby={`how-${id}`}>

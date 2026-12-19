@@ -17,6 +17,8 @@ export interface Exercise {
   steps?: string[];
   /** the form drawing's file name in public/img/ex, without -a.svg or -b.svg */
   demo?: string;
+  /** other names for it, comma separated, which search also looks through */
+  aka?: string;
 }
 
 type Row = [string, string, Group, string, Equip[], Kind, number, [string, string, string]];
@@ -79,6 +81,42 @@ const rows: Row[] = [
     'Lie on a bench holding one dumbbell over your chest with both hands.',
     'Lower it behind your head in an arc, arms nearly straight.',
     'Stop when your upper arms reach your ears, then pull it back over your chest.']],
+  ['pec-deck', 'Pec deck (butterfly)', 'chest', 'Chest, front shoulders', ['machine'], 'weight', 60, [
+    'Set the seat so the handles sit at chest height, and keep your back against the pad.',
+    'With a slight bend in your elbows, sweep the handles together in a wide arc.',
+    'Squeeze for a moment, then let them open slowly until you feel a stretch in your chest.']],
+  ['incline-push-up', 'Incline push-up', 'chest', 'Chest, front shoulders, triceps', ['bodyweight'], 'bodyweight', 60, [
+    'Put your hands on a bench, box or bar, a little wider than your shoulders.',
+    'Keep a straight line from head to heels and lower your chest to the edge.',
+    'Push back up. The higher your hands, the easier it is, so go lower as you get stronger.']],
+  ['decline-db-press', 'Decline dumbbell press', 'chest', 'Lower chest, triceps, front shoulders', ['dumbbell'], 'weight', 120, [
+    'Hook your legs under the pads of a decline bench and hold the dumbbells over your chest.',
+    'Lower them to the sides of your lower chest with elbows about 45° from your body.',
+    'Press back up until your arms are straight, without banging the weights together.']],
+  ['decline-db-fly', 'Decline dumbbell fly', 'chest', 'Lower chest', ['dumbbell'], 'weight', 90, [
+    'Lie on a decline bench with the dumbbells above your chest, palms facing each other.',
+    'With a slight bend in your elbows, open your arms in a wide arc until you feel a stretch.',
+    'Bring them back up the same way, as if hugging a big tree.']],
+  ['incline-cable-fly', 'Incline cable fly', 'chest', 'Upper chest, front shoulders', ['cable'], 'weight', 60, [
+    'Set an incline bench between two low pulleys and lie back with a handle in each hand.',
+    'Keep a slight bend in your elbows and bring the handles together above your upper chest.',
+    'Lower them slowly out to the sides until you feel a stretch, then repeat.']],
+  ['lying-cable-fly', 'Flat cable fly', 'chest', 'Chest', ['cable'], 'weight', 60, [
+    'Set a flat bench between two low pulleys and lie back with a handle in each hand.',
+    'With a slight bend in your elbows, bring the handles together over your chest.',
+    'Let them open slowly out to the sides, keeping the same bend in your elbows.']],
+  ['low-cable-fly', 'Low-to-high cable fly', 'chest', 'Upper chest, front shoulders', ['cable'], 'weight', 60, [
+    'Set both pulleys low, take a handle in each hand and step forward into a split stance.',
+    'With a slight bend in your elbows, sweep the handles up and together to chin height.',
+    'Lower them slowly back down and out to the sides.']],
+  ['smith-incline-press', 'Smith machine incline press', 'chest', 'Upper chest, front shoulders, triceps', ['machine'], 'weight', 120, [
+    'Set an incline bench under the bar so it comes down to your upper chest.',
+    'Unhook the bar and lower it to your upper chest with elbows about 45° from your sides.',
+    'Press it back up until your arms are straight, and hook it again when you are done.']],
+  ['barbell-pullover', 'Barbell pullover', 'chest', 'Chest, lats, triceps', ['barbell'], 'weight', 90, [
+    'Lie on a bench and hold a light barbell over your chest with a narrow grip.',
+    'Keeping your elbows slightly bent, lower the bar back over your head until your arms line up with your body.',
+    'Pull it back over your chest the same way, with a weight you can control.']],
   // back
   ['deadlift', 'Deadlift', 'back', 'Hamstrings, glutes, lower and upper back', ['barbell'], 'weight', 180, [
     'Stand with the bar over your mid-foot, shins a few centimetres away.',
@@ -144,6 +182,42 @@ const rows: Row[] = [
     'Lie face down with your arms stretched out in front of you.',
     'Lift your arms, chest and legs a few centimetres off the floor.',
     'Hold for two seconds, then lower slowly.']],
+  ['assisted-pull-up', 'Assisted pull-up', 'back', 'Lats, biceps, upper back', ['machine'], 'bodyweight', 90, [
+    'Kneel or stand on the pad of the assisted pull-up machine and take the handles, palms facing away.',
+    'Pull your chin over the bar, then lower yourself slowly until your arms are straight.',
+    'The weight on the stack helps you up, so use less of it as you get stronger.']],
+  ['negative-pull-up', 'Negative pull-up', 'back', 'Lats, biceps, upper back', ['bodyweight'], 'bodyweight', 90, [
+    'Step up on a box, or jump, so your chin starts above the bar.',
+    'Lower yourself as slowly as you can, aiming for 3 to 5 seconds, until your arms are straight.',
+    'Step back up and repeat. This builds the strength for full pull-ups.']],
+  ['scapular-pull-up', 'Scapular pull-up', 'back', 'Lower traps, lats, upper back', ['bodyweight'], 'bodyweight', 60, [
+    'Hang from a pull-up bar with straight arms.',
+    'Without bending your elbows, pull your shoulders down away from your ears so your body rises a little.',
+    'Hold for a second, then let your shoulders rise slowly back up.']],
+  ['neutral-grip-pull-up', 'Neutral-grip pull-up', 'back', 'Lats, biceps, upper back', ['bodyweight'], 'bodyweight', 120, [
+    'Hold the parallel handles with your palms facing each other and hang with straight arms.',
+    'Pull your chest up towards the handles, leading with your elbows.',
+    'Lower yourself under control until your arms are straight again.']],
+  ['wide-grip-pull-up', 'Wide-grip pull-up', 'back', 'Lats, upper back', ['bodyweight'], 'bodyweight', 120, [
+    'Hold the bar well wider than your shoulders, palms facing away.',
+    'Pull your chest towards the bar, driving your elbows down and back.',
+    'Lower yourself under control until your arms are straight.']],
+  ['wide-grip-cable-row', 'Wide-grip seated cable row', 'back', 'Upper back, rear shoulders, lats', ['cable'], 'weight', 90, [
+    'Attach a long bar, sit tall with your feet on the plate and take a wide overhand grip.',
+    'Pull the bar to your lower chest, elbows out to the sides, squeezing your shoulder blades together.',
+    'Let your arms straighten slowly without rounding your back.']],
+  ['machine-row', 'Machine row', 'back', 'Upper back, lats, biceps', ['machine'], 'weight', 90, [
+    'Set the seat so the handles are at chest height, with your chest against the pad.',
+    'Pull the handles back until your elbows pass your body, squeezing your shoulder blades together.',
+    'Let them go forward slowly until your arms are straight.']],
+  ['rack-pull', 'Rack pull', 'back', 'Upper back, traps, glutes, hamstrings', ['barbell'], 'weight', 180, [
+    'Set the bar on rack pins or blocks just below your knees and stand close to it.',
+    'Grip just outside your legs, brace, and stand up tall by driving your hips forward.',
+    'Lower it back to the pins under control with a flat back.']],
+  ['cable-shrug', 'Cable shrug', 'back', 'Upper traps', ['cable'], 'weight', 60, [
+    'Hold a bar attached to a low pulley with straight arms, standing tall.',
+    'Lift your shoulders straight up towards your ears.',
+    'Hold for a second at the top, then lower slowly. Do not roll your shoulders.']],
   // legs
   ['back-squat', 'Back squat', 'legs', 'Quads, glutes, adductors', ['barbell'], 'weight', 180, [
     'Bar on your upper back, feet shoulder-width, toes slightly out.',
@@ -265,6 +339,54 @@ const rows: Row[] = [
     'Sit in the leg press with the balls of your feet on the bottom edge of the plate.',
     'Keep your knees straight and push the plate away with your toes.',
     'Let it come back until your calves stretch; keep the safeties on.']],
+  ['standing-leg-curl', 'Standing leg curl', 'legs', 'Hamstrings', ['machine'], 'weight', 60, [
+    'Stand at the machine with the pad just above the back of your ankle and hold the handles.',
+    'Curl your heel up towards your glutes without moving your thigh.',
+    'Lower it slowly, finish your reps, then switch legs.']],
+  ['narrow-leg-press', 'Close-stance leg press', 'legs', 'Quads, glutes', ['machine'], 'weight', 120, [
+    'Sit in the leg press with your feet close together in the middle of the platform.',
+    'Release the locks and lower the platform until your knees are well bent, lower back on the pad.',
+    'Press back up without locking your knees hard.']],
+  ['sissy-squat', 'Sissy squat', 'legs', 'Quads', ['bodyweight'], 'bodyweight', 90, [
+    'Hold a rack or post with one hand and rise onto the balls of your feet.',
+    'Push your knees forward and lean back, in a straight line from knees to shoulders, as you lower down.',
+    'Go only as low as feels fine for your knees, then come back up. Hold a plate to make it harder.']],
+  ['db-calf-raise', 'Dumbbell calf raise', 'legs', 'Calves', ['dumbbell'], 'weight', 60, [
+    'Hold a dumbbell in each hand and stand with the balls of your feet on a step or plate.',
+    'Rise up onto your toes as high as you can.',
+    'Lower your heels slowly below the step for a full stretch, then repeat.']],
+  ['wall-sit', 'Wall sit', 'legs', 'Quads, glutes', ['bodyweight'], 'time', 60, [
+    'Lean your back against a wall and slide down until your thighs are about level with the floor.',
+    'Keep your knees over your ankles and your whole back on the wall.',
+    'Hold for the time, then slide back up.']],
+  ['sumo-deadlift', 'Sumo deadlift', 'legs', 'Glutes, inner thighs, hamstrings, back', ['barbell'], 'weight', 180, [
+    'Stand with your feet wide, toes turned out, and the bar over the middle of your feet.',
+    'Grip inside your knees, push your knees out and keep your chest up and back flat.',
+    'Push the floor away and stand tall, then lower the bar the same way.']],
+  ['single-leg-rdl', 'Single-leg Romanian deadlift', 'legs', 'Hamstrings, glutes, balance', ['dumbbell'], 'weight', 90, [
+    'Hold a dumbbell in the hand opposite your standing leg, with a soft bend in that knee.',
+    'Hinge forward, letting your free leg rise behind you, until you feel a stretch in your hamstring.',
+    'Squeeze your glute to stand back up. Finish your reps, then switch sides.']],
+  ['nordic-curl', 'Nordic curl', 'legs', 'Hamstrings', ['bodyweight'], 'bodyweight', 120, [
+    'Kneel on a pad with your ankles held down by a partner, or hooked under something solid.',
+    'Keeping a straight line from knees to head, lower your body forward as slowly as you can.',
+    'Catch yourself with your hands, then push off lightly to get back up.']],
+  ['jump-squat', 'Jump squat', 'legs', 'Quads, glutes, calves', ['bodyweight'], 'bodyweight', 60, [
+    'Stand with your feet shoulder-width apart and squat down to about half depth.',
+    'Jump straight up as high as you can, swinging your arms.',
+    'Land softly on the balls of your feet and go straight into the next squat.']],
+  ['split-squat', 'Split squat', 'legs', 'Quads, glutes', ['bodyweight', 'dumbbell'], 'bodyweight', 90, [
+    'Stand in a long stride with your back heel up. Hold dumbbells for more weight.',
+    'Drop your back knee straight down until it nearly touches the floor.',
+    'Push through your front foot to rise. Finish your reps, then switch legs.']],
+  ['single-leg-glute-bridge', 'Single-leg glute bridge', 'legs', 'Glutes, hamstrings', ['bodyweight'], 'bodyweight', 60, [
+    'Lie on your back with one knee bent and that foot flat, the other leg straight.',
+    'Drive through your heel and lift your hips until your body makes a straight line.',
+    'Squeeze your glute at the top, lower slowly, and switch legs after your reps.']],
+  ['burpee', 'Burpee', 'legs', 'Quads, glutes, chest, shoulders, core', ['bodyweight'], 'bodyweight', 60, [
+    'From standing, squat down and put your hands on the floor.',
+    'Jump your feet back to a push-up position, then jump them back in to your hands.',
+    'Jump up with your arms overhead. Step instead of jumping to make it easier.']],
   // shoulders
   ['overhead-press', 'Overhead press', 'shoulders', 'Shoulders, triceps, upper chest', ['barbell'], 'weight', 150, [
     'Bar at your collarbones, grip just outside your shoulders.',
@@ -306,6 +428,38 @@ const rows: Row[] = [
     'Lie face down on a bench with the dumbbells hanging below you.',
     'Raise them out to the sides, thumbs forward, elbows soft.',
     'Pause level with the bench, then lower slowly.']],
+  ['cable-lateral-raise', 'Cable lateral raise', 'shoulders', 'Side shoulders', ['cable'], 'weight', 60, [
+    'Stand side-on to a low pulley and hold the handle in your far hand, in front of your body.',
+    'With a slight bend in your elbow, raise your arm out to the side until it is level with your shoulder.',
+    'Lower it slowly. Finish your reps, then turn around and do the other arm.']],
+  ['arnold-press', 'Arnold press', 'shoulders', 'Front and side shoulders, triceps', ['dumbbell'], 'weight', 90, [
+    'Sit tall holding the dumbbells in front of your shoulders, palms facing you.',
+    'As you press up, turn your palms so they face forward at the top.',
+    'Reverse the turn on the way down to the start.']],
+  ['machine-shoulder-press', 'Machine shoulder press', 'shoulders', 'Shoulders, triceps', ['machine'], 'weight', 90, [
+    'Set the seat so the handles start at about shoulder height, back flat on the pad.',
+    'Press the handles up until your arms are nearly straight.',
+    'Lower them slowly back to shoulder height.']],
+  ['reverse-pec-deck', 'Reverse pec deck', 'shoulders', 'Rear shoulders, upper back', ['machine'], 'weight', 60, [
+    'Sit facing the pad of the pec deck and take the handles with straight arms.',
+    'Sweep your arms out and back in a wide arc until they line up with your body.',
+    'Bring them back slowly. Keep your shoulders down and do not shrug.']],
+  ['cable-front-raise', 'Cable front raise', 'shoulders', 'Front shoulders', ['cable'], 'weight', 60, [
+    'Stand with your back to a low pulley, the handle in one hand down by your side.',
+    'With a straight arm, raise the handle in front of you to shoulder height.',
+    'Lower it slowly. Finish your reps, then switch arms.']],
+  ['db-upright-row', 'Dumbbell upright row', 'shoulders', 'Side shoulders, upper traps', ['dumbbell'], 'weight', 90, [
+    'Stand tall with a dumbbell in each hand in front of your thighs, palms facing you.',
+    'Pull the dumbbells up close to your body, leading with your elbows, to about chest height.',
+    'Lower them slowly. Stop lower if your shoulders feel pinched.']],
+  ['cable-upright-row', 'Cable upright row', 'shoulders', 'Side shoulders, upper traps', ['cable'], 'weight', 90, [
+    'Attach a straight bar to a low pulley and hold it in front of your thighs.',
+    'Pull the bar up close to your body, elbows leading and higher than your hands, to chest height.',
+    'Lower it slowly. Stop lower if your shoulders feel pinched.']],
+  ['cable-rear-delt-raise', 'Bent-over cable rear delt raise', 'shoulders', 'Rear shoulders, upper back', ['cable'], 'weight', 60, [
+    'Hold a low pulley handle in the hand furthest from the machine and bend forward until your back is nearly flat.',
+    'With a slight bend in your elbow, raise your arm out to the side until it is level with your shoulder.',
+    'Lower it slowly. Finish your reps, then switch arms.']],
   // arms
   ['barbell-curl', 'Barbell curl', 'arms', 'Biceps', ['barbell'], 'weight', 60, [
     'Hold the bar at shoulder width, elbows at your sides.',
@@ -379,6 +533,42 @@ const rows: Row[] = [
     'Sit with your back against the pad and grip the handles.',
     'Push down until your arms are straight.',
     'Let the handles rise until your elbows reach about 90°.']],
+  ['machine-curl', 'Machine biceps curl', 'arms', 'Biceps', ['machine'], 'weight', 60, [
+    'Set the seat so your elbows line up with the machine’s pivot and your upper arms rest on the pad.',
+    'Curl the handles up until your arms are fully bent.',
+    'Lower them slowly until your arms are nearly straight.']],
+  ['incline-db-curl', 'Incline dumbbell curl', 'arms', 'Biceps', ['dumbbell'], 'weight', 60, [
+    'Sit back on a bench set at about 45° and let the dumbbells hang straight down, palms forward.',
+    'Curl them up without letting your elbows move forward.',
+    'Lower slowly all the way down for a full stretch.']],
+  ['rope-hammer-curl', 'Rope hammer curl', 'arms', 'Biceps, forearms', ['cable'], 'weight', 60, [
+    'Attach a rope to a low pulley and hold an end in each hand, palms facing each other.',
+    'Keeping your elbows by your sides, curl the rope up to your chest.',
+    'Lower it slowly until your arms are straight.']],
+  ['cross-body-hammer-curl', 'Cross-body hammer curl', 'arms', 'Biceps, forearms', ['dumbbell'], 'weight', 60, [
+    'Stand with a dumbbell in each hand, palms facing your thighs.',
+    'Curl one dumbbell up and across your body towards the opposite shoulder.',
+    'Lower it slowly, then do the other arm.']],
+  ['spider-curl', 'Spider curl', 'arms', 'Biceps', ['barbell', 'dumbbell'], 'weight', 60, [
+    'Lean your chest on the steep side of a preacher bench, or face-down on an incline bench, arms hanging straight.',
+    'Curl the weight up without moving your upper arms.',
+    'Squeeze at the top, then lower slowly.']],
+  ['zottman-curl', 'Zottman curl', 'arms', 'Biceps, forearms', ['dumbbell'], 'weight', 60, [
+    'Curl the dumbbells up with your palms facing up.',
+    'At the top, turn your palms to face down.',
+    'Lower slowly with palms down, then turn them back up at the bottom.']],
+  ['reverse-grip-pushdown', 'Reverse-grip pushdown', 'arms', 'Triceps', ['cable'], 'weight', 60, [
+    'Hold a bar on a high pulley with your palms facing up and your elbows by your sides.',
+    'Push the bar down until your arms are straight, without moving your elbows.',
+    'Let it come back up slowly to about chest height.']],
+  ['v-bar-pushdown', 'V-bar pushdown', 'arms', 'Triceps', ['cable'], 'weight', 60, [
+    'Attach a V-bar to a high pulley and hold it with your elbows tucked in by your sides.',
+    'Push it down until your arms are straight and squeeze your triceps.',
+    'Let it come up slowly without your elbows drifting forward.']],
+  ['machine-triceps-extension', 'Triceps extension machine', 'arms', 'Triceps', ['machine'], 'weight', 60, [
+    'Set the seat so your elbows line up with the machine’s pivot and rest on the pad.',
+    'Push the handles down until your arms are straight.',
+    'Let them come back up slowly.']],
   // core
   ['plank', 'Plank', 'core', 'Abs, deep core', ['bodyweight'], 'time', 60, [
     'Forearms under your shoulders, body straight from head to heels.',
@@ -428,6 +618,54 @@ const rows: Row[] = [
     'Stand side-on to a cable set at chest height, the handle held at your chest.',
     'Brace and press the handle straight out without letting it turn you.',
     'Hold for a breath, bring it back in, then do the other side.']],
+  ['captains-chair-raise', 'Captain’s chair leg raise', 'core', 'Abs, hip flexors', ['machine'], 'bodyweight', 60, [
+    'Rest your forearms on the pads with your back against the backrest and your legs hanging down.',
+    'Lift your knees towards your chest, or keep your legs straight to make it harder.',
+    'Lower them slowly without swinging.']],
+  ['hollow-hold', 'Hollow body hold', 'core', 'Abs, deep core', ['bodyweight'], 'time', 45, [
+    'Lie on your back and press your lower back into the floor.',
+    'Lift your shoulders, arms and legs a little off the floor so your body makes a shallow banana shape.',
+    'Hold, keeping your lower back down. Bend your knees to make it easier.']],
+  ['hanging-knee-raise', 'Hanging knee raise', 'core', 'Abs, hip flexors', ['bodyweight'], 'bodyweight', 60, [
+    'Hang from a pull-up bar with straight arms and your legs together.',
+    'Bring your knees up towards your chest, curling your hips up at the top.',
+    'Lower them slowly without swinging.']],
+  ['cross-body-crunch', 'Cross-body crunch', 'core', 'Abs, obliques', ['bodyweight'], 'bodyweight', 45, [
+    'Lie on your back, knees bent, fingertips lightly at the sides of your head.',
+    'Curl up and twist, bringing one elbow towards the opposite knee.',
+    'Lower slowly and twist to the other side on the next rep.']],
+  ['decline-crunch', 'Decline crunch', 'core', 'Abs', ['bodyweight'], 'bodyweight', 45, [
+    'Lie back on a decline bench with your feet hooked under the pads.',
+    'Curl your shoulders up towards your knees.',
+    'Lower slowly back down. Hold a plate on your chest to make it harder.']],
+  ['sit-up', 'Sit-up', 'core', 'Abs, hip flexors', ['bodyweight'], 'bodyweight', 45, [
+    'Lie on your back with your knees bent and feet flat, hooked under something if you need to.',
+    'Curl up until your chest is near your thighs.',
+    'Lower back down slowly, one part of your back at a time.']],
+  ['russian-twist', 'Russian twist', 'core', 'Obliques, abs', ['bodyweight', 'dumbbell'], 'bodyweight', 45, [
+    'Sit with your knees bent, lean back a little and hold your hands or a weight in front of your chest.',
+    'Turn your shoulders to one side, then the other, moving the weight with them.',
+    'Keep your chest up. Lift your feet off the floor to make it harder.']],
+  ['mountain-climber', 'Mountain climber', 'core', 'Abs, shoulders, hip flexors', ['bodyweight'], 'time', 45, [
+    'Start in a push-up position with your hands under your shoulders.',
+    'Drive one knee towards your chest, then switch legs in a quick running motion.',
+    'Keep your hips level and your back flat the whole time.']],
+  ['flutter-kick', 'Flutter kicks', 'core', 'Lower abs, hip flexors', ['bodyweight'], 'time', 45, [
+    'Lie on your back, hands under your hips, and lift your legs a little off the floor.',
+    'Kick your legs up and down in small, quick movements.',
+    'Keep your lower back pressed down. Raise your legs higher if it lifts.']],
+  ['bird-dog', 'Bird dog', 'core', 'Deep core, lower back, glutes', ['bodyweight'], 'bodyweight', 45, [
+    'Kneel on all fours, hands under shoulders and knees under hips.',
+    'Reach one arm forward and the opposite leg back until both line up with your body.',
+    'Hold for a breath without your hips tipping, then switch sides.']],
+  ['v-up', 'V-up', 'core', 'Abs, hip flexors', ['bodyweight'], 'bodyweight', 60, [
+    'Lie flat on your back with your arms stretched out overhead.',
+    'Lift your arms and straight legs together and reach for your toes, making a V shape.',
+    'Lower back down slowly. Bend your knees to make it easier.']],
+  ['cable-woodchop', 'Cable woodchop', 'core', 'Obliques, abs', ['cable'], 'weight', 60, [
+    'Set a pulley high, stand side-on to it and hold the handle with both hands.',
+    'Pull it down and across your body to the opposite hip, turning from your chest and hips.',
+    'Return slowly. Finish your reps, then switch sides.']],
   // forearms and grip
   ['wrist-curl', 'Wrist curl', 'arms', 'Forearms', ['dumbbell', 'barbell'], 'weight', 60, [
     'Sit with your forearms on your thighs, palms up, wrists just past your knees.',
@@ -445,6 +683,10 @@ const rows: Row[] = [
     'Hold a pull-up bar with both hands, a little wider than your shoulders.',
     'Hang with straight arms and your shoulders gently pulled away from your ears.',
     'Breathe and hold, and step down before your grip gives out.']],
+  ['wrist-rotation', 'Wrist rotation', 'arms', 'Forearms', ['dumbbell'], 'weight', 45, [
+    'Sit with your forearm on your thigh and hold a light dumbbell by one end, like a hammer.',
+    'Slowly turn your palm to face up, then turn it over to face down.',
+    'Move only your forearm and wrist. Finish your reps, then switch hands.']],
 ];
 
 /**
@@ -474,10 +716,74 @@ const DEMO: Record<string, string> = {
   'skull-crusher': '0183', 'rope-pushdown': '0206', 'db-kickback': '0204', 'lying-db-extension': '0184',
   'machine-dip': '0171', 'crunch': '0291', 'reverse-crunch': '0287', 'bicycle-crunch': '0284',
   'lying-leg-raise': '0021', 'ab-rollout': '0286', 'db-side-bend': '0294',
+  'decline-db-press': '0052', 'decline-db-fly': '0053', 'incline-cable-fly': '0060', 'lying-cable-fly': '0057',
+  'smith-incline-press': '0081', 'barbell-pullover': '0045', 'neutral-grip-pull-up': '0090', 'wide-grip-pull-up': '0091',
+  'cable-shrug': '0009', 'standing-leg-curl': '0120', 'narrow-leg-press': '0143', 'sissy-squat': '0158',
+  'cable-front-raise': '0008', 'db-upright-row': '0016', 'cable-upright-row': '0015', 'cable-rear-delt-raise': '0017',
+  'machine-curl': '0253', 'incline-db-curl': '0214', 'rope-hammer-curl': '0216', 'cross-body-hammer-curl': '0221',
+  'spider-curl': '0245', 'zottman-curl': '0251', 'reverse-grip-pushdown': '0189', 'v-bar-pushdown': '0207',
+  'machine-triceps-extension': '0210', 'cross-body-crunch': '0289', 'decline-crunch': '0292',
+};
+
+/** Other names people use for an exercise, in gym talk and other apps, so a search for any of them finds it. */
+const AKA: Record<string, string> = {
+  'pec-deck': 'butterfly, pec fly, machine fly, chest fly machine',
+  'machine-chest-press': 'chest press machine, seated chest press',
+  'cable-fly': 'cable crossover',
+  'db-fly': 'dumbbell flyes, chest fly',
+  'incline-push-up': 'elevated push-up',
+  'decline-push-up': 'decline push-up',
+  'barbell-row': 'bent-over row',
+  'one-arm-db-row': 'dumbbell row, single-arm row',
+  't-bar-row': 'landmine row',
+  'lat-pulldown': 'pull down, lat pull down, wide-grip pulldown',
+  'seated-cable-row': 'seated row, cable row, low row',
+  'wide-grip-cable-row': 'wide bar cable row, wide-grip row',
+  'machine-row': 'seated row machine, chest-supported row',
+  'assisted-pull-up': 'assisted chin-up, gravitron',
+  'negative-pull-up': 'eccentric pull-up',
+  'scapular-pull-up': 'scap pull-up',
+  'dead-hang': 'bar hang',
+  'back-squat': 'barbell squat',
+  'bodyweight-squat': 'air squat',
+  'romanian-deadlift': 'rdl, stiff-leg deadlift',
+  'db-romanian-deadlift': 'dumbbell rdl',
+  'single-leg-rdl': 'one-leg deadlift',
+  'leg-curl': 'hamstring curl, lying leg curl',
+  'seated-leg-curl': 'hamstring curl',
+  'standing-leg-curl': 'hamstring curl',
+  'nordic-curl': 'nordic hamstring curl',
+  'leg-extension': 'quad extension',
+  'calf-raise': 'standing calf raise',
+  'hip-abduction': 'abductor machine, outer thigh',
+  'hip-adduction': 'adductor machine, inner thigh',
+  'wall-sit': 'wall squat',
+  'overhead-press': 'military press, standing barbell press, ohp',
+  'db-shoulder-press': 'seated dumbbell shoulder press, dumbbell overhead press',
+  'machine-shoulder-press': 'shoulder press machine',
+  'lateral-raise': 'side raise, side lateral raise, dumbbell lateral raise',
+  'rear-delt-fly': 'reverse fly, rear delt raise',
+  'reverse-pec-deck': 'rear delt machine, reverse fly machine',
+  'triceps-pushdown': 'cable pushdown, tricep pushdown, bar pushdown',
+  'rope-pushdown': 'rope extension',
+  'overhead-triceps-extension': 'seated dumbbell overhead tricep extension, french press',
+  'skull-crusher': 'lying triceps extension',
+  'db-kickback': 'tricep kickback',
+  'machine-triceps-extension': 'tricep machine, triceps press machine',
+  'machine-curl': 'bicep curl machine, biceps machine',
+  'hammer-curl': 'dumbbell hammer curl',
+  'farmers-carry': 'farmer’s walk',
+  'wrist-rotation': 'forearm rotation, pronation, supination',
+  'crunch': 'ab crunch',
+  'captains-chair-raise': 'captain’s chair, vertical knee raise, knee raise station',
+  'hanging-leg-raise': 'leg raise',
+  'lying-leg-raise': 'leg raise, floor leg raise',
+  'plank': 'front plank, forearm plank',
+  'ab-rollout': 'ab wheel',
 };
 
 export const EXERCISES: Exercise[] = rows.map(([id, name, group, muscles, equipment, kind, rest, cues]) => ({
-  id, name, group, muscles, equipment, kind, rest, cues, demo: DEMO[id],
+  id, name, group, muscles, equipment, kind, rest, cues, demo: DEMO[id], aka: AKA[id],
 }));
 
 export const EX: Record<string, Exercise> = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
@@ -498,6 +804,18 @@ export const EQUIP_LABEL: Record<Equip, string> = {
   cable: 'Cable',
   bodyweight: 'Bodyweight',
 };
+
+/** Lower case with hyphens and apostrophes dropped and other marks as spaces, so push-up, pushup and push ups all meet. */
+const fold = (t: string) => t.toLowerCase().replace(/[’'`-]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** Drops one plural ending, so squats finds squat and crunches finds crunch. */
+const stem = (w: string) => (w.length > 4 && /(ch|sh|ss|x)es$/.test(w) ? w.slice(0, -2) : w.length > 2 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+
+/** The words of a search box, ready for searchText(e).includes(word). */
+export const searchWords = (q: string): string[] => fold(q).split(' ').filter(Boolean).map(stem);
+
+/** Everything a search looks through for one exercise: its names, muscles, group and equipment. */
+export const searchText = (e: Exercise): string =>
+  fold(`${e.name} ${e.aka ?? ''} ${e.muscles} ${e.group} ${e.equipment.map((q) => EQUIP_LABEL[q]).join(' ')}`);
 
 /** Exercises that work the same group, for the logger's swap sheet. */
 export function alternatives(id: string): Exercise[] {

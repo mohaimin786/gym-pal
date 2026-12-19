@@ -9,17 +9,14 @@ import { ExerciseSheet } from '../components/workout/ExerciseInfo';
 import { ExerciseDemo, hasDemo } from '../components/ExerciseDemo';
 import { setText, topSets } from '../components/workout/util';
 import { useStore } from '../lib/store';
-import { EQUIP_LABEL, EXERCISES, GROUPS, type Equip, type Exercise, type Group } from '../data/exercises';
+import { EQUIP_LABEL, EXERCISES, GROUPS, searchText, searchWords, type Equip, type Exercise, type Group } from '../data/exercises';
 import '../styles/workout.css';
 
 /** Form drawings arrive exercise by exercise; list rows get a picture box once any exercise has one. */
 const ANY_DEMO = EXERCISES.some((e) => hasDemo(e.id));
 
-const groupLabel = (g: Group) => GROUPS.find((x) => x.id === g)?.label ?? g;
 const kitText = (e: Exercise) => e.equipment.map((q) => EQUIP_LABEL[q]).join(' or ');
-const HAY: Record<string, string> = Object.fromEntries(
-  EXERCISES.map((e) => [e.id, `${e.name} ${e.muscles} ${groupLabel(e.group)} ${kitText(e)}`.toLowerCase()]),
-);
+const HAY: Record<string, string> = Object.fromEntries(EXERCISES.map((e) => [e.id, searchText(e)]));
 
 export function Exercises() {
   const sessions = useStore((s) => s.sessions);
@@ -30,7 +27,7 @@ export function Exercises() {
   const [view, setView] = useState({ id: '', open: false });
   const tops = useMemo(() => topSets(sessions), [sessions]);
 
-  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchWords(q);
   const matching = EXERCISES.filter((e) => (equip === 'all' || e.equipment.includes(equip)) && words.every((w) => HAY[e.id].includes(w)));
   const list = matching.filter((e) => group === 'all' || e.group === group);
   const groups = GROUPS.map((g) => ({ ...g, items: list.filter((e) => e.group === g.id) })).filter((g) => g.items.length);

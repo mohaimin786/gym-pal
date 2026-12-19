@@ -70,10 +70,13 @@ export function rankPlans(a: Answers, list: Program[] = PROGRAMS, me?: Profile):
     if (aims[0] === a.aim) { score += 45; reasons.push(AIM_REASON[a.aim]); }
     else if (aims.includes(a.aim)) { score += 35; reasons.push(AIM_REASON[a.aim]); }
 
-    // days: more days than they have is the worst miss
-    if (p.days === a.days) { score += 30; reasons.unshift(`${p.days} days a week, as you asked`); }
-    else if (p.days < a.days) { score += 30 - (a.days - p.days) * 8; reasons.push(`${p.days} days a week, so you keep ${a.days - p.days > 1 ? "spare days" : "a spare day"}`); }
-    else { score -= 40 * (p.days - a.days); cautions.push(`Needs ${p.days} days a week; you said ${a.days}`); }
+    /*
+      days come first: the number they picked outweighs goal and level together, one day fewer is the fallback,
+      two fewer is a poor pick, and more days than they have is the worst miss
+    */
+    if (p.days === a.days) { score += 100; reasons.unshift(`${p.days} days a week, as you asked`); }
+    else if (p.days < a.days) { score += 100 - (a.days - p.days) * 60; reasons.push(`${p.days} days a week, so you keep ${a.days - p.days > 1 ? "spare days" : "a spare day"}`); }
+    else { score -= 80 * (p.days - a.days); cautions.push(`Needs ${p.days} days a week; you said ${a.days}`); }
 
     // experience
     const levels = p.levels ?? ORDER;
@@ -98,7 +101,7 @@ export function rankPlans(a: Answers, list: Program[] = PROGRAMS, me?: Profile):
 
     // kit: use what they have, and someone with a gym rarely wants a home plan
     const needs = p.needs ?? [];
-    if (atGym && p.where === 'Home') score -= 40;
+    if (atGym && p.where === 'Home') score -= 70;
     if (!atGym && a.kit.length && !needs.length) score -= 6;
     if (!atGym) reasons.push(needs.length ? `Needs only ${kitText(p).toLowerCase()}` : 'No equipment needed');
 

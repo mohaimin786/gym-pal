@@ -153,7 +153,9 @@ function AppCard() {
         </div>
         <p className="tiny muted" style={{ marginTop: 12 }}>
           When you open the downloaded file, Android asks to allow installs from your browser or Files app: allow it,
-          then tap Install. Android may warn that the app is not from the Play Store; choose Install anyway.
+          then tap Install. Android may warn that the app is not from the Play Store; choose Install anyway. On a
+          Samsung phone, turn off Auto Blocker first, in Settings, Security and privacy. If the app won’t open, use
+          Install Forkbell in Chrome instead: it is the same app.
         </p>
       </Section>
     );

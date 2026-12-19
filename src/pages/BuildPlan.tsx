@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Icon, Sheet, toast } from '../components/ui';
 import { ExThumb } from '../components/ExerciseDemo';
-import { EX, EXERCISES, GROUPS, type Exercise, type Group } from '../data/exercises';
+import { EX, EXERCISES, GROUPS, searchText, searchWords, type Exercise, type Group } from '../data/exercises';
 import { PROGRAM, type Kit, type Program, type Slot } from '../data/programs';
 import { uid, useStore } from '../lib/store';
 import { plural } from '../lib/format';
@@ -256,9 +256,9 @@ function RepIn({ label, value, max, onChange }: { label: string; value: number; 
 function ExercisePicker({ open, dayName, chosen, full, onClose, onToggle }: { open: boolean; dayName: string; chosen: string[]; full: boolean; onClose: () => void; onToggle: (e: Exercise) => void }) {
   const [q, setQ] = useState('');
   const [group, setGroup] = useState<Group | 'all'>('all');
-  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchWords(q);
   const list = useMemo(
-    () => EXERCISES.filter((e) => (group === 'all' || e.group === group) && words.every((w) => `${e.name} ${e.muscles} ${e.equipment.join(' ')}`.toLowerCase().includes(w))),
+    () => EXERCISES.filter((e) => (group === 'all' || e.group === group) && words.every((w) => searchText(e).includes(w))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [q, group],
   );

@@ -124,7 +124,7 @@ export function PlansPage() {
           <input
             ref={fileRef}
             type="file"
-            accept="application/json,.json"
+            accept=".json,application/json,text/plain,application/octet-stream"
             hidden
             onChange={(e) => {
               const f = e.target.files?.[0];

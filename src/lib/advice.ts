@@ -95,14 +95,14 @@ export function personalNotes(me: Profile, unit: WeightUnit): Note[] {
   const b = nd(bmiOf(me), 1);
   if (band === 'under') {
     notes.push({ id: 'bmi', title: `BMI ${b}: eat enough to grow`, src: [],
-      text: 'That’s in the underweight range, so Gym Pal won’t plan a calorie cut. Lifting, with enough food and protein, helps you put on healthy weight.' });
+      text: 'That’s in the underweight range, so Forkbell won’t plan a calorie cut. Lifting, with enough food and protein, helps you put on healthy weight.' });
   } else if (band === 'healthy') {
     notes.push({ id: 'bmi', title: `BMI ${b}: ${BMI_BAND_LABEL[band]}`, src: lowerSrc,
       text: 'BMI can’t tell muscle from fat, so someone muscular can read high. Your waist size and how your clothes fit are worth watching too.' });
   } else if (isUnder18(me.age) && noCut(me)) {
     // under 18 and under a BMI of 30: no cut (calc.ts); growing taller at the same weight brings BMI down
     notes.push({ id: 'bmi', title: `BMI ${b}: ${BMI_BAND_LABEL[band]}`, src: ['who', ...lowerSrc],
-      text: `Under 18, Gym Pal plans a calorie cut only at a BMI of ${TEEN_CUT_BMI} or more. You are still growing, so eating what you burn while you train brings your BMI down as you get taller. About an hour of activity a day is the advice for teenagers: sport, cycling or brisk walking all count.` });
+      text: `Under 18, Forkbell plans a calorie cut only at a BMI of ${TEEN_CUT_BMI} or more. You are still growing, so eating what you burn while you train brings your BMI down as you get taller. About an hour of activity a day is the advice for teenagers: sport, cycling or brisk walking all count.` });
   } else {
     notes.push({ id: 'bmi', title: `BMI ${b}: ${BMI_BAND_LABEL[band]}`, src: ['cut', 'activity', ...lowerSrc],
       text: 'The best-supported way to lose fat is lifting plus a small calorie deficit: the lifting keeps your muscle while the fat goes. Brisk walking or cycling helps too: 150 to 250 minutes a week, and more than 250 helps more.' });

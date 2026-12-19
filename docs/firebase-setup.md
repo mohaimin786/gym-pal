@@ -1,22 +1,22 @@
 # Turning on "Sign in with Google"
 
-Gym Pal works without this. Once it is on, people can sign in with Google and their log syncs between their
+Forkbell works without this. Once it is on, people can sign in with Google and their log syncs between their
 phone and computer. It takes about 15 minutes, needs no credit card, and stays on Firebase's free plan.
 
 Firebase renames its menus now and then. If a name below doesn't match, the older name is in brackets.
 
 ## 1. Create the Firebase project
 
-1. Go to <https://console.firebase.google.com> and sign in with the Google account that should own Gym Pal.
-2. Click **Create a project** (or **Add project**). Name it `Gym Pal` and click **Continue**.
-3. If it offers Gemini or AI help, you can skip it. Turn **Google Analytics off** (Gym Pal doesn't use it).
+1. Go to <https://console.firebase.google.com> and sign in with the Google account that should own Forkbell.
+2. Click **Create a project** (or **Add project**). Name it `Forkbell` and click **Continue**.
+3. If it offers Gemini or AI help, you can skip it. Turn **Google Analytics off** (Forkbell doesn't use it).
 4. Click **Create project**, wait, then click **Continue**.
 
 ## 2. Register the website
 
 5. On the project's home page, click the **web icon `</>`** (under "Get started by adding Firebase to your app",
    or **Add app**, then **Web**).
-6. App nickname: `Gym Pal web`. Leave **Firebase Hosting unticked**. Click **Register app**.
+6. App nickname: `Forkbell web`. Leave **Firebase Hosting unticked**. Click **Register app**.
 7. Firebase shows some code with `const firebaseConfig = { ... }`. **Copy that block and send it to Claude**,
    or paste it into `src/firebase-config.ts` in place of `null`. It is not a password: every Firebase website
    sends these values to the browser. Then click **Continue to console**.
@@ -27,7 +27,7 @@ Firebase renames its menus now and then. If a name below doesn't match, the olde
 9. Open the **Sign-in method** tab, click **Google**, switch **Enable** on, choose your email as the
    **Project support email**, and click **Save**.
 10. Open the **Settings** tab, then **Authorized domains**, and click **Add domain** for each web address
-    Gym Pal will use, without `https://`. For example `gympal.pk` and `www.gympal.pk`, plus
+    Forkbell will use, without `https://`. For example `gympal.pk` and `www.gympal.pk`, plus
     `your-project.vercel.app` if you use Vercel. `localhost` is already there.
 
 ## 4. Create the database

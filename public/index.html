@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gym Pal: workout log and food diary for gym-goers</title>
+<title>Forkbell: workout log and food diary for gym-goers</title>
 <meta name="description" content="Pick a program, log each set beside last session’s numbers and track meals against a calorie target from your height, weight and goal. Free, no sign-up.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Gym Pal: workout log and food diary for gym-goers">
+<meta property="og:title" content="Forkbell: workout log and food diary for gym-goers">
 <meta property="og:description" content="16 programs, a set-by-set logger and a food diary with a calorie target. Free, in your browser.">
 <meta property="og:url" content="https://good-snow-hummingbird-43.hostingersite.com/">
 <meta property="og:image" content="https://good-snow-hummingbird-43.hostingersite.com/share.jpg">
@@ -99,7 +99,7 @@
   }
   @media (max-width: 639px) { .app.ui { grid-template-rows: minmax(0, 1fr); } .app > .app__pane--list { display: none; } .app > .app__pane + .app__pane { border-top: 0; } }
 
-  /* the open session in the app frame: Gym Pal's own logger */
+  /* the open session in the app frame: Forkbell's own logger */
   .gp-log { padding: 20px 24px; font: 400 14px/1.4 var(--font-text); color: var(--u-ink); }
   .gp-log__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--u-line); }
   .gp-log__title { font: 600 18px/1.2 var(--font-text); letter-spacing: -0.01em; }
@@ -128,7 +128,7 @@
   #food .panel { --p-h: 336px; }
   @media (max-width: 639px) { #food .panel { --p-h: 220px; } }
 
-  /* the progress tabs: the weight chart and the bests list are Gym Pal's own screens */
+  /* the progress tabs: the weight chart and the bests list are Forkbell's own screens */
   .gp-w { width: 100%; padding: 20px 22px 18px; font: 400 14px/1.4 var(--font-text); color: var(--u-ink); }
   .gp-w__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .gp-w__label { font-size: 13px; color: var(--u-muted); }
@@ -164,6 +164,20 @@
   /* the halo section is a one-column grid: hold the column to the page so the moving exercise row cannot widen it */
   .section.bg-halo { grid-template-columns: minmax(0, 1fr); }
   #programs .wrap > * { min-width: 0; }
+
+  /* questions fold open one at a time, so a phone shows the list of questions first */
+  .faq.faq--fold details:not([open])::details-content { content-visibility: hidden; }
+  .faq.faq--fold summary { pointer-events: auto; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); -webkit-tap-highlight-color: transparent; }
+  .faq.faq--fold summary::after {
+    content: ""; flex: none; width: 14px; height: 14px; color: var(--muted);
+    background: linear-gradient(currentColor 0 0) center / 14px 1.5px no-repeat, linear-gradient(currentColor 0 0) center / 1.5px 14px no-repeat;
+    transition: background-size 0.2s ease;
+  }
+  .faq.faq--fold details[open] summary::after { background-size: 14px 1.5px, 1.5px 0; }
+  .faq.faq--fold summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+  .faq.faq--fold details[open] > p { animation: gp-faq-in 0.25s ease both; }
+  @keyframes gp-faq-in { from { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .faq.faq--fold details[open] > p { animation: none; } .faq.faq--fold summary::after { transition: none; } }
 </style>
 </head>
 <body>
@@ -177,7 +191,7 @@
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>Gym Pal</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="forkbell" aria-hidden="true"></span>Forkbell</a>
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item">
         <a class="nav__link" href="#workouts">Training <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -222,7 +236,7 @@
           <div class="wrap grid">
             <div class="menu-col span-3">
               <p class="t-label">Track</p>
-              <a href="#food">Food diary<span>840 foods, or a quick entry</span></a>
+              <a href="#food">Food diary<span>965 foods, or a quick entry</span></a>
               <a href="#food">Calorie target<span>From height, weight and goal</span></a>
             </div>
             <div class="menu-col span-3">
@@ -252,22 +266,22 @@
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
         <h1 id="hero-h">Workout log and food diary for gym-goers</h1>
-        <p class="hero__lead">Pick one of 16 programs, log each set beside last session’s numbers and track meals against a calorie target worked out from your height, weight and goal.</p>
+        <p class="hero__lead">Pick a program, log each set beside last session’s numbers, and track your food against a calorie target made for you.</p>
         <div class="btn-row"><a class="btn btn--primary" href="app/">Get your plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#programs">See the programs</a></div>
         <p class="hero__proof">Free, with no sign-up. Sign in with Google to sync your devices.</p>
         <dl class="stats gp-stats">
           <div><dt>programs</dt><dd class="t-stat" data-m-count>16</dd></div>
           <div><dt>exercises</dt><dd class="t-stat" data-m-count>104</dd></div>
-          <div><dt>foods</dt><dd class="t-stat" data-m-count>840</dd></div>
-          <div><dt>recipes</dt><dd class="t-stat" data-m-count>24</dd></div>
+          <div><dt>foods</dt><dd class="t-stat" data-m-count>965</dd></div>
+          <div><dt>recipes</dt><dd class="t-stat" data-m-count>46</dd></div>
         </dl>
       </div>
-      <div class="hero__art span-6 start-7" role="img" aria-label="Gym Pal's Upper A session with the bench press done, and a card saying the session was saved with a new best" data-fx="fluted-glass" data-fx-seed="4127" data-fx-params='{"speed":0,"calmX":0.3,"calmY":0.8}'>
+      <div class="hero__art span-6 start-7" role="img" aria-label="Forkbell's Upper A session with the bench press done, and a card saying the session was saved with a new best" data-fx="fluted-glass" data-fx-seed="4127" data-fx-params='{"speed":0,"calmX":0.3,"calmY":0.8}'>
         <div class="ly-piece ly-piece--main" aria-hidden="true">
           <div class="ui ui-panel ui-win" data-ui="window" data-open="Queued" data-work="Lifting" data-done="Done">
             <div class="ui-win__bar">
               <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="ui-win__crumb"><span class="mark" data-mark="dots" aria-hidden="true" style="width:14px;height:14px"></span>Train <i>/</i> <b>Upper A</b></span>
+              <span class="ui-win__crumb"><span class="mark" data-mark="forkbell" aria-hidden="true" style="width:14px;height:14px"></span>Train <i>/</i> <b>Upper A</b></span>
               <span class="ui-spacer"></span>
               <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8.5" r="5"/><path d="M8 6v2.5l1.5 1M6.5 2h3"/></svg><span class="ui-win__ph">38:12</span></span>
             </div>
@@ -313,12 +327,12 @@
           <a class="link" href="app/train">Open the logger</a>
         </div>
       </div>
-      <div class="ui app fill" role="img" aria-label="Gym Pal's training history beside today's Lower B session: three deadlift sets done at 122.5 kg, last time's 120 kg beside each, and a rest timer running" data-ui-pause-host>
+      <div class="ui app fill" role="img" aria-label="Forkbell's training history beside today's Lower B session: three deadlift sets done at 122.5 kg, last time's 120 kg beside each, and a rest timer running" data-ui-pause-host>
         <div class="app__pane app__pane--list">
           <div class="ui ui-panel ui-win" data-ui="window" data-open="Queued" data-work="Lifting" data-done="Done">
             <div class="ui-win__bar">
               <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="ui-win__crumb"><span class="mark" data-mark="dots" aria-hidden="true" style="width:14px;height:14px"></span>Train <i>/</i> <b>History</b></span>
+              <span class="ui-win__crumb"><span class="mark" data-mark="forkbell" aria-hidden="true" style="width:14px;height:14px"></span>Train <i>/</i> <b>History</b></span>
             </div>
             <div class="ui-win__body">
               <nav class="ui-win__side" aria-hidden="true">
@@ -386,8 +400,8 @@
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6">
-            <h3>Searches 840 foods</h3>
-            <p>Type “chicken” and pick grams or a serving. Calories, protein, carbs and fat are counted per 100 g.</p>
+            <h3>Searches 965 foods</h3>
+            <p>Search a food and pick a serving. Calories, protein, carbs and fat add up as you go.</p>
             <div class="panel" data-fx="silk-folds" data-fx-seed="4127" data-fx-params='{"drift":0}'>
               <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:56px;--ay-sm:24px" data-ui-loop>
                 <div class="ui ui-panel ui-search" data-ui="search">
@@ -409,7 +423,7 @@
           </article>
           <article class="card card--row card--open span-6">
             <h3>Works out your calorie target</h3>
-            <p>Height, weight, age and activity go into the Mifflin-St Jeor formula, then your goal moves it 20% down or 10% up.</p>
+            <p>Your daily target comes from your height, weight, age and activity, then your goal.</p>
             <div class="panel" data-fx="silk-folds" data-fx-seed="5310" data-fx-params='{"drift":0}'>
               <div class="dg" data-dg-still data-diagram='{"layout":"lanes","alt":"Height, weight and age give a 2,240 kcal target, split into 164 g of protein, 62 g of fat and 256 g of carbs.","input":{"label":"182 cm, 82 kg, 31","icon":"ui:ruler","sub":"Active 3 days a week"},"core":{"label":"2,240 kcal","icon":"ui:flame"},"lanes":[{"label":"Protein 164 g","icon":"ui:egg","done":true,"sub":"2 g per kg"},{"label":"Fat 62 g","icon":"ui:droplet","done":true,"sub":"25% of calories"},{"label":"Carbs 256 g","icon":"ui:wheat","done":true,"sub":"The rest"}]}'></div>
             </div>
@@ -419,7 +433,7 @@
       <div class="grid">
         <article class="card card--row card--open span-6">
           <h3>Writes your grocery list</h3>
-          <p>Pick a three-day meal plan built from 24 recipes. Portions scale to your target and each ingredient is added up in grams.</p>
+          <p>Three-day meal plans, desi or international, sized to your target, with a shopping list.</p>
           <div class="panel" data-fx="silk-folds" data-fx-seed="6021" data-fx-params='{"drift":0}'>
             <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:56px;--ay-sm:24px" data-ui-cycles="1">
               <div class="ui ui-panel ui-checks" data-ui="checklist">
@@ -438,7 +452,7 @@
         </article>
         <article class="card card--row card--open span-6">
           <h3>Shows each day against target</h3>
-          <p>The food diary keeps a running total by meal, and your last 14 days sit side by side as bars.</p>
+          <p>See each meal’s total, and your last 14 days side by side.</p>
           <div class="panel" data-fx="silk-folds" data-fx-seed="7044" data-fx-params='{"drift":0}'>
             <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:56px;--ay-sm:24px" data-ui-cycles="1">
               <div class="ui ui-panel ui-stat" data-ui="stat" data-ui-opts='{"fill":true}' data-values="2210,2350,1980,2240,2105,2278,2290,2150,2010,2330,2185,1940,2270,2185" data-prev="2350,2420,2290,2380,2260,2410,2330,2300,2250,2390,2310,2280,2340,2300">
@@ -472,14 +486,14 @@
   <section class="section" id="foods" aria-labelledby="foods-h">
     <div class="wrap">
       <div class="grid">
-        <h2 class="span-5" id="foods-h">Desi food and gym staples, all counted</h2>
+        <h2 class="span-5" id="foods-h">From biryani to burrito bowls, all counted</h2>
         <div class="span-6 start-7 stack-4">
-          <p class="t-lead muted">840 foods, from nihari and daal chawal to oats and whey, plus the menus of 23 restaurant chains. Each one has its calories, protein, carbs and fat.</p>
+          <p class="t-lead muted">965 foods, from nihari and daal chawal to sushi, tacos and oats, plus 39 restaurant menus from Pakistan, the US, the UK and Canada. Each one has its calories, protein, carbs and fat.</p>
           <a class="link" href="app/food">Open the food diary</a>
         </div>
       </div>
       <div class="fill gp-foods">
-        <div data-moment="marquee-row" data-moment-opts='{"speed": 28, "gap": 40}' aria-label="Some of the 840 foods, with calories for a usual serving">
+        <div data-moment="marquee-row" data-moment-opts='{"speed": 28, "gap": 40}' aria-label="Some of the 965 foods, with calories for a usual serving">
           <ul class="mo-mq__track"><li class="gp-food gp-food--rose"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 21h10m-5 0a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9"/><path d="M5.5 12a6.5 6 0 0 1 13 0"/><path d="m9.5 9 1-1m3 1 1 1m-3-3.5h.01"/></g></svg></span><span><b>Chicken biryani</b><small>616 kcal a plate</small></span></li><li class="gp-food gp-food--ochre"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2 22L16 8M3.47 12.53L5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94m4-4L9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94m4-4L13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4"/><path d="M11.47 17.47L13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0m4-4L17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0m4-4L21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/></g></svg></span><span><b>Rolled oats</b><small>190 kcal a bowl</small></span></li><li class="gp-food gp-food--green"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M4 13c3.5-2 8-2 10 2a5.5 5.5 0 0 1 8 5"/><path d="M5.15 17.89c5.52-1.52 8.65-6.89 7-12C11.55 4 11.5 2 13 2c3.22 0 5 5.5 5 8c0 6.5-4.2 12-10.49 12C5.11 22 2 22 2 20c0-1.5 1.14-1.55 3.15-2.11"/></g></svg></span><span><b>Banana</b><small>105 kcal each</small></span></li><li class="gp-food gp-food--rose"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9m-5 0h10m2.5-9L22 6m-5.75-3c.27.1.8.53.75 1.36c-.06.83-.93 1.2-1 2.02c-.05.78.34 1.24.73 1.62m-5.48-5c.27.1.8.53.74 1.36c-.05.83-.93 1.2-.98 2.02c-.06.78.33 1.24.72 1.62M6.25 3c.27.1.8.53.75 1.36c-.06.83-.93 1.2-1 2.02c-.05.78.34 1.24.74 1.62"/></svg></span><span><b>Nihari</b><small>501 kcal a bowl</small></span></li><li class="gp-food gp-food--blue"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 2h8M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/><path d="M7 15a6.47 6.47 0 0 1 5 0a6.47 6.47 0 0 0 5 0"/></g></svg></span><span><b>Greek yogurt, 0%</b><small>100 kcal a pot</small></span></li><li class="gp-food gp-food--ochre"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10.27 4a2 2 0 0 1 3.46 0l8 14A2 2 0 0 1 20 21H4a2 2 0 0 1-1.73-3Z"/><path d="M12 3.5 15.5 21"/></g></svg></span><span><b>Samosa</b><small>211 kcal each</small></span></li><li class="gp-food gp-food--rose"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m3 21 2.5-2.5m13-13L21 3"/><rect width="6" height="6" x="6" y="12" rx="1.5" transform="rotate(45 9 15)"/><rect width="6" height="6" x="12" y="6" rx="1.5" transform="rotate(45 15 9)"/></g></svg></span><span><b>Chicken tikka</b><small>230 kcal a piece</small></span></li><li class="gp-food gp-food--blue"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 2v2m4-2v2m2 4a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2"/></svg></span><span><b>Chai</b><small>75 kcal a cup</small></span></li><li class="gp-food gp-food--ochre"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m5.5 10 1.6 10.2a1 1 0 0 0 1 .8h7.8a1 1 0 0 0 1-.8L18.5 10"/><path d="M5.5 10c2 1.3 4.2 2 6.5 2s4.5-.7 6.5-2"/><path d="M8.5 10.8V5m3 6.2V3m3 0v8.6M17 10V6"/></g></svg></span><span><b>French fries</b><small>359 kcal a medium</small></span></li><li class="gp-food gp-food--rose"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86m-9 4.6C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5c-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4m0 11.86l-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/></g></svg></span><span><b>Salmon</b><small>227 kcal a fillet</small></span></li><li class="gp-food gp-food--green"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z"/><path d="M19.65 15.66A8 8 0 0 1 8.35 4.34M14 10l-5.5 5.5"/><path d="M14 17.85V10H6.15"/></g></svg></span><span><b>Kinnow</b><small>69 kcal each</small></span></li><li class="gp-food gp-food--rose"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12"/></svg></span><span><b>Egg</b><small>72 kcal each</small></span></li><li class="gp-food gp-food--ochre"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2 22L16 8M3.47 12.53L5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94m4-4L9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94m4-4L13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4"/><path d="M11.47 17.47L13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0m4-4L17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0m4-4L21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/></g></svg></span><span><b>Aloo paratha</b><small>378 kcal each</small></span></li><li class="gp-food gp-food--blue"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z"/><path d="M6 12a5 5 0 0 1 6 0a5 5 0 0 0 6 0"/></g></svg></span><span><b>Salted lassi</b><small>165 kcal a glass</small></span></li><li class="gp-food gp-food--rose"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 21h10m-5 0a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9"/><path d="M5.5 12a6.5 6 0 0 1 13 0"/><path d="m9.5 9 1-1m3 1 1 1m-3-3.5h.01"/></g></svg></span><span><b>Daal chawal</b><small>540 kcal a plate</small></span></li><li class="gp-food gp-food--rose"><span class="gp-food__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 2h8M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/><path d="M7 15a6.47 6.47 0 0 1 5 0a6.47 6.47 0 0 0 5 0"/></g></svg></span><span><b>Whey protein</b><small>120 kcal a scoop</small></span></li></ul>
         </div>
       </div>
@@ -490,7 +504,7 @@
     <div class="wrap stack-6">
       <h2 class="mo-lt__type" id="method-h" data-moment="liquid-type" data-moment-opts='{"strength": 1}'>Beat last week’s numbers</h2>
       <div class="grid">
-        <p class="t-lead span-6">Add 2.5 kg or one more rep to what you did last time. Gym Pal keeps last time on screen, so the next number is never a guess.</p>
+        <p class="t-lead span-6">Add 2.5 kg or one more rep to what you did last time. Forkbell keeps last time on screen, so the next number is never a guess.</p>
         <dl class="gp-pair span-5 start-8">
           <div class="stack-2"><dt class="t-label muted">Last week</dt><dd class="t-stat">60 × 8</dd></div>
           <div class="stack-2"><dt class="t-label muted">Today</dt><dd class="t-stat gp-pair__now">62.5 × 8</dd></div>
@@ -513,15 +527,15 @@
             <button class="tab" role="tab" aria-selected="false" aria-controls="tab-3 screen-3" id="t-3">Keep a streak</button>
           </div>
           <div role="tabpanel" id="tab-1" aria-labelledby="t-1" class="stack-4">
-            <p>Weigh in each morning and Gym Pal draws a 7-day average through the daily dots. One salty dinner stops looking like a kilo gained.</p>
+            <p>Weigh in each morning. A 7-day average smooths out the daily ups and downs.</p>
             <a class="link" href="app/progress">See the weight chart</a>
           </div>
           <div role="tabpanel" id="tab-2" aria-labelledby="t-2" class="stack-4" hidden>
-            <p>Every finished set is checked against your best for that lift with the Epley estimate of a one-rep max. New bests are listed when you finish.</p>
+            <p>Every set is checked against your best for that lift, and new bests show when you finish.</p>
             <a class="link" href="app/progress">See your bests</a>
           </div>
           <div role="tabpanel" id="tab-3" aria-labelledby="t-3" class="stack-4" hidden>
-            <p>Each day with a session, a meal or a habit logged adds to your streak. The calendar marks the days you trained.</p>
+            <p>Log a session, a meal or a habit to keep your streak. The calendar marks the days you trained.</p>
             <a class="link" href="app/progress">See the calendar</a>
           </div>
         </div>
@@ -589,9 +603,9 @@
       <div class="grid">
         <div class="span-5 stack-6">
           <h2 id="habits-h">Water, sleep and steps on the Today screen</h2>
-          <p class="t-lead">Tap a glass to add 250 ml. Enter last night’s hours and the step count from your phone, then tick off habits of your own, like creatine or ten minutes of stretching.</p>
+          <p class="t-lead">Tap a glass for water, add last night’s sleep and today’s steps, and tick off habits of your own.</p>
           <ul class="stack-2">
-            <li>Water target: 35 ml per kg of body weight</li>
+            <li>Water target: 35 ml per kg of body weight, up to 4 litres</li>
             <li>Sleep and steps: a 7-day average beside today’s</li>
             <li>Your own habits: one tick each a day</li>
           </ul>
@@ -652,7 +666,7 @@
         </ul>
       </div>
       <div class="gp-lib">
-        <p>Every program draws on the same 104 exercises. Each has a drawing of how to do it and three cues to keep in mind.</p>
+        <p>All 104 exercises come with a drawing and three short cues.</p>
         <a class="link" href="app/train/exercises">Browse the exercise library</a>
       </div>
     </div>
@@ -663,20 +677,20 @@
       <div class="grid grid--top">
         <div class="span-5 stack-4">
           <h2 id="app-h">On your phone</h2>
-          <p class="muted">Gym Pal installs like an app: its own icon, full screen and quick to open, and it keeps working when the gym has no signal. It is this same site inside, so it is always up to date.</p>
+          <p class="muted">Install it like an app: its own icon, full screen, and it works when the gym has no signal. It is always the latest version.</p>
           <div class="gp-home" aria-hidden="true">
-            <span class="gp-home__app"><span class="gp-home__icon"><svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6.5" cy="6.5" r="4.5"/><circle cx="17.5" cy="6.5" r="4.5"/><circle cx="6.5" cy="17.5" r="4.5"/><rect x="13" y="13" width="9" height="9" rx="1.5"/></g></svg></span>Gym Pal</span>
+            <span class="gp-home__app"><span class="gp-home__icon"><svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6.5" cy="6.5" r="4.5"/><circle cx="17.5" cy="6.5" r="4.5"/><circle cx="6.5" cy="17.5" r="4.5"/><rect x="13" y="13" width="9" height="9" rx="1.5"/></g></svg></span>Forkbell</span>
           </div>
         </div>
         <div class="faq span-6 start-7">
           <div class="faq__item">
             <h3>Android</h3>
-            <p>Download the app and open the file. Android asks once to allow installs from your browser: allow it, then tap Install. Or open this site in Chrome and choose Install app from the menu.</p>
-            <div class="btn-row"><a class="btn btn--primary" href="gym-pal.apk" download="gym-pal.apk" type="application/vnd.android.package-archive">Download for Android</a><span class="t-small muted">APK, 0.5&nbsp;MB</span></div>
+            <p>Download it, open the file and tap Install. Android may first ask you to allow installs from your browser.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="forkbell.apk" download="forkbell.apk" type="application/vnd.android.package-archive">Download for Android</a><span class="t-small muted">APK, 0.5&nbsp;MB</span></div>
           </div>
           <div class="faq__item">
             <h3>iPhone and iPad</h3>
-            <p>In Safari, open the app with <a href="app/">Get your plan</a>, tap Share (on newer iPhones it is under the ••• button), then Add to Home Screen.</p>
+            <p>In Safari, open <a href="app/">the app</a>, tap Share, then Add to Home Screen.</p>
           </div>
         </div>
       </div>
@@ -691,13 +705,13 @@
           <p class="muted">About cost, your data and the numbers.</p>
           <a class="link" href="privacy.html">Read how your data is kept</a>
         </div>
-        <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Is Gym Pal free?</h3><p>Yes. There is no paid plan, and you can use it without an account.</p></div>
-          <div class="faq__item"><h3>Where is my log kept?</h3><p>In this browser’s storage, on your device. Sign in with Google and a copy is also kept in your account, so it is safe if the browser is cleared. Settings can also export a backup file.</p></div>
-          <div class="faq__item"><h3>Can I use it on my phone and my laptop?</h3><p>Yes. Sign in with Google on both and the same log is on each, synced a few seconds after every change.</p></div>
-          <div class="faq__item"><h3>Is this medical or diet advice?</h3><p>No. The targets come from standard formulas for healthy adults. If you are under 18, pregnant or managing a condition, ask a doctor or dietitian first.</p></div>
-          <div class="faq__item"><h3>What equipment do I need?</h3><p>Eleven of the 16 programs need a gym. Two need only your body weight (a table and a chair help), one needs a doorway pull-up bar, and two need dumbbells and a bench.</p></div>
-          <div class="faq__item"><h3>Does it work in pounds?</h3><p>Yes. Choose kg or lb and cm or inches, and switch in Settings at any time.</p></div>
+        <div class="faq faq--fold span-6 start-7">
+          <details name="faq"><summary>Is Forkbell free?</summary><p>Yes. There is no paid plan, and you can use it without an account.</p></details>
+          <details name="faq"><summary>Where is my log kept?</summary><p>On your device. Sign in with Google to keep a copy in your account too, and Settings can export a backup file.</p></details>
+          <details name="faq"><summary>Can I use it on my phone and my laptop?</summary><p>Yes. Sign in with Google on both and your log stays in sync.</p></details>
+          <details name="faq"><summary>Is this medical or diet advice?</summary><p>No. The targets come from standard formulas for healthy adults. If you are under 18, pregnant or have a health condition, ask a doctor first.</p></details>
+          <details name="faq"><summary>What equipment do I need?</summary><p>Most programs are for a gym. Five work at home: two need nothing, one needs a pull-up bar and two need dumbbells and a bench.</p></details>
+          <details name="faq"><summary>Does it work in pounds?</summary><p>Yes. Choose kg or lb and cm or feet, and switch in Settings at any time.</p></details>
         </div>
       </div>
     </div>
@@ -716,16 +730,16 @@
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>Gym Pal</a>
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="forkbell" aria-hidden="true"></span>Forkbell</a>
           <p class="footer__lede">A workout log, food diary and progress charts that run in your browser.</p>
         </div>
         <div class="span-2 footer__col"><h3>Training</h3><ul><li><a href="#workouts">Logger</a></li><li><a href="#programs">Programs</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Food</h3><ul><li><a href="#food">Food diary</a></li><li><a href="#method">Method</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Progress</h3><ul><li><a href="#progress">Charts</a></li><li><a href="#habits">Habits</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Gym Pal</h3><ul><li><a href="#faq">FAQ</a></li><li><a href="#app">Phone app</a></li><li><a href="app/settings">Settings</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Forkbell</h3><ul><li><a href="#faq">FAQ</a></li><li><a href="#app">Phone app</a></li><li><a href="app/settings">Settings</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 Gym Pal &nbsp; <a href="privacy.html">Privacy</a> &nbsp; <a href="terms.html">Terms</a></span>
+        <span>&copy; 2026 Forkbell &nbsp; <a href="privacy.html">Privacy</a> &nbsp; <a href="terms.html">Terms</a></span>
       </div>
     </div>
   </div>

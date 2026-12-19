@@ -1,5 +1,5 @@
 /*
-  Gym Pal's scroll story for the home page. story.css holds the looks; this file only times them.
+  Forkbell's scroll story for the home page. story.css holds the looks; this file only times them.
   Load it after motion.js:  <script type="module" src="assets/motion/story.js"></script>
 
   - reveals: blocks below the fold fade up as they come into view, a row at a time (70ms apart);

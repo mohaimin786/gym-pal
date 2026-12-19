@@ -113,7 +113,7 @@ export function StartingLifts({
       </ul>
       <p className="tiny muted pl-lifts__note">
         First weights are set a little under what you can do, so each set ends with a rep or two left. After every session
-        Gym Pal says when to add weight.
+        Forkbell says when to add weight.
       </p>
       <div className="pl-lifts__nav">
         <button type="button" className="btn btn--line btn--lg" onClick={onSkip}>Skip this step</button>

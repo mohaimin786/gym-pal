@@ -138,7 +138,7 @@ export function TargetsPage() {
           }}
         />
         {atFloor(profile) && (
-          <p className="note" style={{ marginTop: 12 }}>Your cut would go under {n0(calorieFloor(profile.sex, profile.age))} kcal, so Gym Pal holds it at {n0(calorieFloor(profile.sex, profile.age))}. Eating less than that is best done with a doctor.</p>
+          <p className="note" style={{ marginTop: 12 }}>Your cut would go under {n0(calorieFloor(profile.sex, profile.age))} kcal, so Forkbell holds it at {n0(calorieFloor(profile.sex, profile.age))}. Eating less than that is best done with a doctor.</p>
         )}
       </Card>
 
@@ -167,7 +167,7 @@ export function TargetsPage() {
                 : `Cut: 20% under. Maintain: the same. Bulk: 10% over. Never under ${n0(calorieFloor(profile.sex))} kcal.`}
             </li>
             <li>Protein: 2 g per kg of body weight to cut or bulk, 1.6 g to maintain. Fat: 25% of calories. Carbs: the rest.</li>
-            <li>Water: 35 ml per kg of body weight. More on hot days and training days.</li>
+            <li>Water: 35 ml per kg of body weight, up to 4 litres. More on hot days and training days.</li>
             <li>Your own goal: about 7,700 kcal makes a kilo of body weight, so losing 0.5 kg a week takes about 550 kcal a day under what you burn. With a goal weight, calories are worked out again each time you log your weight.</li>
           </ol>
           <p className="tiny muted" style={{ marginTop: 14 }}>

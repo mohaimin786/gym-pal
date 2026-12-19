@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the logo, 40dp across in the 108dp layer: well inside the 66dp circle every launcher shape keeps -->
+<!-- the Forkbell mark (a kettlebell with a fork cut out of it), 55dp across in the 108dp layer: inside the 66dp circle every launcher shape keeps -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:scaleX="2" android:scaleY="2" android:translateX="30" android:translateY="30">
-        <path android:fillColor="#9A3C4C" android:pathData="M2,6.5a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0z M13,6.5a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0z M2,17.5a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0z M14.5,13h6a1.5,1.5 0 0 1 1.5,1.5v6a1.5,1.5 0 0 1 -1.5,1.5h-6a1.5,1.5 0 0 1 -1.5,-1.5v-6a1.5,1.5 0 0 1 1.5,-1.5z" />
+    <group android:scaleX="2.3" android:scaleY="2.3" android:translateX="26.4" android:translateY="26.4">
+        <path android:fillColor="#9A3C4C" android:fillType="evenOdd" android:pathData="M 5.5 12 V 5.5 a 4 4 0 0 1 4 -4 h 5 a 4 4 0 0 1 4 4 V 12 Z M 8.5 12 V 6.5 a 2 2 0 0 1 2 -2 h 3 a 2 2 0 0 1 2 2 V 12 Z" />
+        <path android:fillColor="#9A3C4C" android:fillType="evenOdd" android:pathData="M 8.73 22.3 A 8 8 0 1 1 15.27 22.3 Z M 9.3 10.6 a .6 .6 0 0 1 1.2 0 V 13.2 h .9 V 10.6 a .6 .6 0 0 1 1.2 0 V 13.2 h .9 V 10.6 a .6 .6 0 0 1 1.2 0 V 13.9 a 2.7 2.7 0 0 1 -1.95 2.59 V 19.6 a .75 .75 0 0 1 -1.5 0 V 16.49 A 2.7 2.7 0 0 1 9.3 13.9 Z" />
     </group>
 </vector>

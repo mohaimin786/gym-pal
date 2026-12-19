@@ -1,6 +1,6 @@
-# Putting Gym Pal online
+# Putting Forkbell online
 
-Gym Pal is a set of ready-made files (`npm run build` makes them in `dist/`), so it runs on almost any host.
+Forkbell is a set of ready-made files (`npm run build` makes them in `dist/`), so it runs on almost any host.
 Pick one option below. Every option updates the site on its own each time new work is pushed to GitHub,
 except option C.
 
@@ -38,7 +38,7 @@ For Hostinger plans that include Node.js web apps (Business and Cloud).
 
 ## Option C: Hostinger web hosting, by uploading files
 
-For plans without Node.js. Ask Claude for a fresh `gym-pal-site.zip` (the contents of `dist/`), then:
+For plans without Node.js. Ask Claude for a fresh `forkbell-site.zip` (the contents of `dist/`), then:
 
 1. In hPanel open **Websites, Dashboard, File Manager**, and open `public_html`.
 2. Delete the placeholder `default.php` if there is one, upload the zip, right-click it, choose
@@ -51,7 +51,7 @@ This option does not update by itself: repeat it with a new zip after changes.
 
 ## After it is live
 
-- Put Gym Pal on your phone: on Android, tap **Download for Android** on the home page (or Chrome's **Install
+- Put Forkbell on your phone: on Android, tap **Download for Android** on the home page (or Chrome's **Install
   app**); on iPhone, Safari's **Share**, then **Add to Home Screen**. Both open the live site full screen.
 - Open `/.well-known/assetlinks.json` on the site: it should show a short text naming `app.gympal.android`.
   Without it the Android app still works, but shows an address bar at the top.

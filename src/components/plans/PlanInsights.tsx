@@ -96,7 +96,7 @@ export function PlanFit({ p }: { p: Program }) {
         {cautions.map((c) => <li key={c} className="is-caution"><Icon name="info" size="sm" />{c}</li>)}
         {me && !fit.reasons.length && !fit.cautions.length && <li><Icon name="check" size="sm" />Nothing here clashes with your age, weight or goal</li>}
       </ul>
-      <Link className="btn btn--ghost btn--sm pl-fit__more" to="/train/guide"><Icon name="book" size="sm" />How Gym Pal decides</Link>
+      <Link className="btn btn--ghost btn--sm pl-fit__more" to="/train/guide"><Icon name="book" size="sm" />How Forkbell decides</Link>
     </section>
   );
 }

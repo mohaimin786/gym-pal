@@ -5,7 +5,7 @@
   - goal: lose 20% under, maintain, or gain 10% over, never under 1,200 kcal (women) or 1,500 kcal (men);
     under 18 a cut is 10% under, only at a BMI of 30 or more, never under 1,600 kcal (girls) or 2,000 kcal (boys);
   - protein 2.0 g per kg to lose or gain, 1.6 g per kg to maintain; fat 25% of calories; carbs the rest;
-  - water 35 ml per kg;
+  - water 35 ml per kg, up to 4 litres;
   - estimated one-rep max: Epley, weight x (1 + reps / 30).
 */
 import type { Goal } from '../data/recipes';
@@ -26,7 +26,7 @@ export interface Profile {
 export interface Targets { kcal: number; p: number; c: number; f: number }
 
 export const ACTIVITY: { v: number; label: string; note: string }[] = [
-  { v: 1.2, label: 'Mostly sitting', note: 'A desk job and little walking' },
+  { v: 1.2, label: 'Mostly sitting', note: 'A desk job or school, and little walking' },
   { v: 1.375, label: 'Lightly active', note: 'Training 1 to 3 days a week' },
   { v: 1.55, label: 'Active', note: 'Training 3 to 5 days a week' },
   { v: 1.725, label: 'Very active', note: 'Training 6 or 7 days a week' },
@@ -44,12 +44,12 @@ export const bmr = (p: Profile) => 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.a
 export const tdee = (p: Profile) => bmr(p) * p.activity;
 
 export const GOAL_ADJUST: Record<Goal, number> = { lose: 0.8, maintain: 1, gain: 1.1 };
-/** The lowest daily target Gym Pal sets; higher under 18, when the body is still growing. */
+/** The lowest daily target Forkbell sets; higher under 18, when the body is still growing. */
 export const calorieFloor = (sex: Sex, age?: number) =>
   age != null && isUnder18(age) ? (sex === 'male' ? 2000 : 1600) : sex === 'male' ? 1500 : 1200;
 
 /**
-  Gym Pal is for ages 16 and up. Under 18 the formula is less sure (it is made for adults) and the body is still
+  Forkbell is for ages 16 and up. Under 18 the formula is less sure (it is made for adults) and the body is still
   growing, so a calorie cut is planned only at a BMI of 30 or more, and a gentle one: 10% under what you burn,
   never under the higher floor above. For teenagers with obesity, guidelines advise losing weight slowly (no more
   than about 1 kg a week), ideally with a doctor. Under a BMI of 30 a teenager eats what they burn: growing taller
@@ -91,7 +91,7 @@ export const healthyTopKg = (p: Pick<Profile, 'heightCm' | 'lowerBmi'>) => (p.lo
 /** No calorie cut at a BMI under 18.5 (already underweight), or under 18 below a BMI of 30 (still growing). */
 export const noCut = (p: Pick<Profile, 'age' | 'heightCm' | 'weightKg'>) =>
   bmiOf(p) < 18.5 || (isUnder18(p.age) && bmiOf(p) < TEEN_CUT_BMI);
-/** The weight at a BMI of 30 for a height: under 18, Gym Pal plans weight loss down to here. */
+/** The weight at a BMI of 30 for a height: under 18, Forkbell plans weight loss down to here. */
 export const teenCutKg = (heightCm: number) => TEEN_CUT_BMI * (heightCm / 100) ** 2;
 export const effectiveGoal = (p: Profile): Goal => (noCut(p) && p.goal === 'lose' ? 'maintain' : p.goal);
 
@@ -215,8 +215,9 @@ export function guidelines(kcal: number) {
   };
 }
 
-/** daily water in ml, to the nearest 10 */
-export const waterFor = (weightKg: number) => Math.round((35 * weightKg) / 10) * 10;
+/** daily water in ml, to the nearest 10: 35 ml per kg, up to 4 litres, as more than that is rarely needed and hard to drink */
+export const WATER_MAX = 4000;
+export const waterFor = (weightKg: number) => Math.min(WATER_MAX, Math.round((35 * weightKg) / 10) * 10);
 export const GLASS_ML = 250;
 
 /** Epley; unreliable past about 12 reps, so those sets count as 12 */

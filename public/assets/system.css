@@ -646,9 +646,11 @@ html:not([data-tone="dark"]) :is(.frame--cta, .frame--lit, .footer--statement) {
 @media (max-width: 639px) { .nav__logo { font-size: 20px; } }
 .nav__logo svg, .nav__logo img { height: 24px; width: auto; }
 /* the brand's mark beside its name, in the accent (the client's logo replaces both). Dealt shapes:
-   <span class="mark" data-mark="dots|arc|ring|petal|leaf|stack" aria-hidden="true"></span> */
+   <span class="mark" data-mark="forkbell|dots|arc|ring|petal|leaf|stack" aria-hidden="true"></span> */
 .mark { display: inline-block; flex: none; width: 22px; height: 22px; background: var(--accent);
         -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat; }
+/* Forkbell: a kettlebell with a fork cut out of it */
+.mark[data-mark="forkbell"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill-rule='evenodd'%3E%3Cpath d='M5.5 12V5.5a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4V12ZM8.5 12V6.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V12Z'/%3E%3Cpath d='M8.73 22.3A8 8 0 1 1 15.27 22.3ZM9.3 10.6a.6.6 0 0 1 1.2 0V13.2h.9V10.6a.6.6 0 0 1 1.2 0V13.2h.9V10.6a.6.6 0 0 1 1.2 0V13.9a2.7 2.7 0 0 1-1.95 2.59V19.6a.75.75 0 0 1-1.5 0V16.49A2.7 2.7 0 0 1 9.3 13.9Z'/%3E%3C/g%3E%3C/svg%3E"); }
 .mark[data-mark="dots"]  { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5'/%3E%3Ccircle cx='17.5' cy='6.5' r='4.5'/%3E%3Ccircle cx='6.5' cy='17.5' r='4.5'/%3E%3Crect x='13' y='13' width='9' height='9' rx='1.5'/%3E%3C/svg%3E"); }
 .mark[data-mark="arc"]   { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z'/%3E%3C/svg%3E"); }
 .mark[data-mark="ring"]  { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'/%3E%3C/svg%3E"); }

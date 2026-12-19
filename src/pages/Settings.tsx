@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Icon, NumField, PageHead, Segmented, Sheet, toast } from '../components/ui';
 import type { IconName } from '../components/icons';
 import { snapshot, useStore, type Data, type Habit } from '../lib/store';
+import { COUNTRIES, inCountry, menuCountry } from '../lib/region';
 import { ACTIVITY, BMI_BAND_LABEL, GOALS, MAX_AGE, MIN_AGE, TEEN_CUT_BMI, bmiBand, bmiOf, effectiveGoal, isUnder18, type Profile, type Sex } from '../lib/calc';
 import type { Goal } from '../data/recipes';
 import { CM_PER_IN, fromUnitW, nd, plural, toUnitW } from '../lib/format';
@@ -23,7 +24,7 @@ const SECTIONS: { id: string; label: string; icon: IconName }[] = [
   ...(cloudEnabled ? [{ id: 'account', label: 'Account', icon: 'cloud' as IconName }] : []),
   { id: 'app', label: 'Phone app', icon: 'smartphone' },
   { id: 'profile', label: 'Profile', icon: 'user' },
-  { id: 'units', label: 'Units', icon: 'scale' },
+  { id: 'units', label: 'Country and units', icon: 'scale' },
   { id: 'habits', label: 'Habits', icon: 'check' },
   { id: 'backup', label: 'Backup', icon: 'download' },
   { id: 'reset', label: 'Start over', icon: 'trash' },
@@ -74,7 +75,7 @@ export function Settings() {
         <ResetCard />
       </div>
       <p className="set-foot tiny muted">
-        Gym Pal gives general fitness and food guidance. It is not medical advice: if you are pregnant, have a health
+        Forkbell gives general fitness and food guidance. It is not medical advice: if you are pregnant, have a health
         condition or take medicine, talk to a doctor before changing how you eat or train.{' '}
         <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
       </p>
@@ -88,14 +89,14 @@ function AppCard() {
 
   const install = async () => {
     const done = await installApp();
-    if (done) toast('Gym Pal is on your home screen.');
+    if (done) toast('Forkbell is on your home screen.');
   };
 
   const share = async () => {
     const url = `${location.origin}/#app`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Gym Pal', text: 'Gym Pal, a free workout log and food diary. Get the app here:', url });
+        await navigator.share({ title: 'Forkbell', text: 'Forkbell, a free workout log and food diary. Get the app here:', url });
       } catch { /* closed without sharing */ }
       return;
     }
@@ -109,7 +110,7 @@ function AppCard() {
 
   const shareBtn = <button type="button" className="btn btn--line" onClick={share}><Icon name="share" size="sm" />Send the app to a friend</button>;
   const apkBtn = (primary: boolean) => (
-    <a className={`btn ${primary ? 'btn--primary' : 'btn--line'}`} href={APK.href} download="gym-pal.apk">
+    <a className={`btn ${primary ? 'btn--primary' : 'btn--line'}`} href={APK.href} download="forkbell.apk">
       <Icon name="download" size="sm" />Download the Android app
     </a>
   );
@@ -125,7 +126,7 @@ function AppCard() {
 
   if (platform === 'ios') {
     return (
-      <Section id="app" icon="smartphone" title="Phone app" sub="Add Gym Pal to your home screen">
+      <Section id="app" icon="smartphone" title="Phone app" sub="Add Forkbell to your home screen">
         <ol className="set-steps small">
           <li>Open this page in Safari.</li>
           <li>Tap Share. On newer iPhones it is under the ••• button.</li>
@@ -141,13 +142,13 @@ function AppCard() {
 
   if (platform === 'android') {
     return (
-      <Section id="app" icon="smartphone" title="Phone app" sub="Put Gym Pal on your home screen">
+      <Section id="app" icon="smartphone" title="Phone app" sub="Put Forkbell on your home screen">
         <p className="small muted">
           Install it from Chrome, or download the Android app ({APK.size}) to keep or send to friends. Both open this
           website in their own window, so they are always the latest version.
         </p>
         <div className="set-actions">
-          {offer && <button type="button" className="btn btn--primary" onClick={install}><Icon name="smartphone" size="sm" />Install Gym Pal</button>}
+          {offer && <button type="button" className="btn btn--primary" onClick={install}><Icon name="smartphone" size="sm" />Install Forkbell</button>}
           {apkBtn(!offer)}
         </div>
         <p className="tiny muted" style={{ marginTop: 12 }}>
@@ -159,16 +160,16 @@ function AppCard() {
   }
 
   return (
-    <Section id="app" icon="smartphone" title="Phone app" sub="Install Gym Pal here, or get it on your phone">
+    <Section id="app" icon="smartphone" title="Phone app" sub="Install Forkbell here, or get it on your phone">
       <p className="small muted">
         {offer
           ? 'Install it on this computer to open it in its own window.'
-          : 'In Chrome or Edge, click the install button at the right end of the address bar to open Gym Pal in its own window.'}{' '}
+          : 'In Chrome or Edge, click the install button at the right end of the address bar to open Forkbell in its own window.'}{' '}
         On an Android phone, open this site in Chrome and choose Install app, or download the Android app ({APK.size}).
         On an iPhone, open it in Safari, tap Share, then Add to Home Screen.
       </p>
       <div className="set-actions">
-        {offer && <button type="button" className="btn btn--primary" onClick={install}><Icon name="download" size="sm" />Install Gym Pal</button>}
+        {offer && <button type="button" className="btn btn--primary" onClick={install}><Icon name="download" size="sm" />Install Forkbell</button>}
         {apkBtn(false)}
         {shareBtn}
       </div>
@@ -213,7 +214,7 @@ function ProfileCard() {
   if (!profile) {
     return (
       <Section id="profile" icon="user" title="Profile" sub="Not set up yet">
-        <p className="small muted">Answer a few questions and Gym Pal works out your calories and protein.</p>
+        <p className="small muted">Answer a few questions and Forkbell works out your calories and protein.</p>
         <Link className="btn btn--primary" to="/start" style={{ marginTop: 14 }}>Set up my profile<Icon name="right" size="sm" /></Link>
       </Section>
     );
@@ -232,7 +233,7 @@ function ProfileCard() {
       >
         <div className="fields fields--2">
           <div className="field"><span className="small set-label">Sex</span><Segmented label="Sex" block value={sex} options={[{ id: 'male', label: 'Male' }, { id: 'female', label: 'Female' }]} onChange={setSex} /></div>
-          <NumField label="Age" value={age} onChange={setAge} decimals={false} unit="years" hint={age != null && !ageOk ? `Gym Pal is for ages ${MIN_AGE} to ${MAX_AGE}.` : undefined} />
+          <NumField label="Age" value={age} onChange={setAge} decimals={false} unit="years" hint={age != null && !ageOk ? `Forkbell is for ages ${MIN_AGE} to ${MAX_AGE}.` : undefined} />
           {units.height === 'cm' ? (
             <NumField label="Height" value={cm} onChange={setCm} unit="cm" hint={cm != null && !heightOk ? 'Enter a height between 120 and 230 cm.' : undefined} />
           ) : (
@@ -267,11 +268,11 @@ function ProfileCard() {
           {teen && (
             <span className="tiny muted">
               {teenNoCut
-                ? `Under 18, Gym Pal plans a calorie cut only at a BMI of ${TEEN_CUT_BMI} or more. Below that you stay at maintenance or build muscle, as you are still growing.`
+                ? `Under 18, Forkbell plans a calorie cut only at a BMI of ${TEEN_CUT_BMI} or more. Below that you stay at maintenance or build muscle, as you are still growing.`
                 : 'Under 18 a cut is gentler: 10% under what you burn. A doctor can help you plan safe weight loss.'}
             </span>
           )}
-          {!teen && goal === 'lose' && bmi != null && bmi < 18.5 && <span className="tiny muted">At a BMI under 18.5 Gym Pal won’t plan a calorie cut, so your calories stay at maintenance.</span>}
+          {!teen && goal === 'lose' && bmi != null && bmi < 18.5 && <span className="tiny muted">At a BMI under 18.5 Forkbell won’t plan a calorie cut, so your calories stay at maintenance.</span>}
           {(custom || goalWeight) && <span className="tiny muted">{custom ? 'You typed in your own daily numbers, so those stay in use.' : 'You have a goal weight, so its plan sets your calories.'} <Link to="/targets">See targets</Link></span>}
         </div>
         <div className="set-actions">
@@ -287,8 +288,18 @@ function ProfileCard() {
 function UnitsCard() {
   const units = useStore((s) => s.units);
   const setUnits = useStore((s) => s.setUnits);
+  const country = useStore((s) => s.country);
+  const setCountry = useStore((s) => s.setCountry);
   return (
-    <Section id="units" icon="scale" title="Units" sub="Everything is kept in kg and cm and shown in these">
+    <Section id="units" icon="scale" title="Country and units" sub="Your country decides which restaurant menus come first">
+      <div className="field" style={{ marginBottom: 18 }}>
+        <label className="small set-label" htmlFor="set-country">Country</label>
+        <select id="set-country" className="input" value={country} onChange={(e) => setCountry(e.target.value)}>
+          {!country && <option value="">Pick your country</option>}
+          {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+        </select>
+        {country && !menuCountry(country) && <span className="tiny muted">We don’t have menus for restaurants in {inCountry(country)} yet, so the food search shows menus from other countries.</span>}
+      </div>
       <div className="fields fields--2 fields--stack">
         <div className="field">
           <span className="small set-label">Weight</span>
@@ -371,11 +382,11 @@ function BackupCard() {
 
   const download = () => {
     const data = snapshot(state);
-    const blob = new Blob([JSON.stringify({ app: 'gym-pal', saved: new Date().toISOString(), ...data }, null, 1)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'forkbell', saved: new Date().toISOString(), ...data }, null, 1)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `gym-pal-backup-${dayKey()}.json`;
+    a.download = `forkbell-backup-${dayKey()}.json`;
     document.body.append(a);
     a.click();
     a.remove();
@@ -388,11 +399,11 @@ function BackupCard() {
 
   const pick = async (file: File) => {
     setError('');
-    if (file.size > 20 * 1024 * 1024) { setError('That file is too big to be a Gym Pal backup.'); return; }
+    if (file.size > 20 * 1024 * 1024) { setError('That file is too big to be a Forkbell backup.'); return; }
     try {
       const raw = JSON.parse(await file.text()) as Partial<Data>;
       if (raw?.v !== 1 || !Array.isArray(raw.sessions) || !Array.isArray(raw.food) || !Array.isArray(raw.weights)) {
-        setError('That file is not a Gym Pal backup. Pick the .json file you downloaded here.');
+        setError('That file is not a Forkbell backup. Pick the .json file you downloaded here.');
         return;
       }
       setPending({ data: raw as Data, sessions: raw.sessions.length, food: raw.food.length, weights: raw.weights.length, file: file.name });

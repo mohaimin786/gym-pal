@@ -1,8 +1,8 @@
 /*
-  Gym Pal as a phone app. The site can be installed from the browser (Chrome's Install app, Safari's Add to
-  Home Screen), and there is an Android app file, public/gym-pal.apk, built from android/: both open this
+  Forkbell as a phone app. The site can be installed from the browser (Chrome's Install app, Safari's Add to
+  Home Screen), and there is an Android app file, public/forkbell.apk, built from android/: both open this
   same site, so they update with it. This file keeps the browser's install offer for the Settings page, notes
-  whether Gym Pal is running as an installed app, and starts the service worker (public/sw.js).
+  whether Forkbell is running as an installed app, and starts the service worker (public/sw.js).
 */
 import { create } from 'zustand';
 
@@ -20,7 +20,7 @@ export const platform: Platform = /Android/i.test(ua)
   : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : 'desktop';
 
 /** the Android app file, and how big it is */
-export const APK = { href: '/gym-pal.apk', size: '0.5\u00a0MB' };
+export const APK = { href: '/forkbell.apk', size: '0.5\u00a0MB' };
 
 export const useInstall = create<{ offer: InstallOffer | null; installed: boolean; androidApp: boolean }>(() => ({
   offer: null,

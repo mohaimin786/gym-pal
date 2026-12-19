@@ -1,4 +1,4 @@
-# Gym Pal on an Apache or LiteSpeed server (such as Hostinger web hosting). Upload everything in dist/ to
+# Forkbell on an Apache or LiteSpeed server (such as Hostinger web hosting). Upload everything in dist/ to
 # public_html, including this file. It sends every /app/ page to the app, caches files sensibly and adds
 # a few safety headers. For https, switch on Force HTTPS in hPanel (Security, SSL) rather than adding it here.
 
@@ -13,6 +13,7 @@ ErrorDocument 404 /404.html
 
   # /app becomes /app/
   RewriteRule ^app$ /app/ [L,R=301]
+  RewriteRule ^gym-pal\.apk$ /forkbell.apk [L,R=301]
 
   # the files in _app/ have the build's fingerprint in their names, so they can be kept for a year
   RewriteRule ^_app/ - [E=GP_HASHED:1]
@@ -37,7 +38,7 @@ ErrorDocument 404 /404.html
     Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_GP_HASHED
   </FilesMatch>
   # the service worker and the Android app are checked for a newer copy every time
-  <FilesMatch "^(sw\.js|gym-pal\.apk)$">
+  <FilesMatch "^(sw\.js|forkbell\.apk)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

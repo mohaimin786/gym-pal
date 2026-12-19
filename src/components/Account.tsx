@@ -180,7 +180,7 @@ export function AccountPanel() {
           </div>
         }
       >
-        <p>This deletes the copy of your log in your account and removes your Google sign-in from Gym Pal. Google asks you to sign in once more to confirm.</p>
+        <p>This deletes the copy of your log in your account and removes your Google sign-in from Forkbell. Google asks you to sign in once more to confirm.</p>
         <p className="small muted">The log in this browser stays. To delete that as well, use Start over below. Other devices keep their own copy until you start over there too.</p>
       </Sheet>
     </div>

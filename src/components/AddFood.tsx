@@ -8,7 +8,8 @@ import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Empty, Icon, NumField, Segmented, Sheet } from './ui';
 import type { IconName } from './icons';
 import { FoodThumb } from './FoodThumb';
-import { BRAND, BRANDS, type Brand } from '../data/restaurants';
+import { BRAND, BRANDS, type Brand, type Country } from '../data/restaurants';
+import { inCountry, isDesi, menuCountry, menuOrder } from '../lib/region';
 import { uid, useStore } from '../lib/store';
 import {
   CUISINE_LABEL, FOODS, SHELVES, macrosFor, onShelf, searchFoods, servingMacros, unitOf,
@@ -32,10 +33,30 @@ const SHORT_CAT: Record<FoodCat, string> = {
   dish: 'Dish', street: 'Street food', fast: 'Fast food', sweet: 'Sweet', drink: 'Drink', other: 'Extras',
 };
 const tagLine = (f: Food) => (f.mine ? 'My food' : f.brand ? BRAND[f.brand].name : f.cuisine ? `${CUISINE_LABEL[f.cuisine]} · ${SHORT_CAT[f.cat].toLowerCase()}` : SHORT_CAT[f.cat]);
-/** browsing order: dishes and fast food before flour and raw ingredients, restaurant menus last */
+/**
+  Browsing order: for desi users, dishes and fast food before flour and raw ingredients; for everyone else, the
+  everyday basics first and Pakistani dishes after the rest of each group. Restaurant menus come last either way.
+*/
 const BROWSE: FoodCat[] = ['dish', 'fast', 'street', 'grains', 'sweet', 'drink', 'protein', 'dairy', 'fruit', 'veg', 'fats', 'other'];
-const browseSort = (list: Food[]) => [...list].sort((a, b) =>
-  Number(!!b.mine) - Number(!!a.mine) || Number(!!a.brand) - Number(!!b.brand) || BROWSE.indexOf(a.cat) - BROWSE.indexOf(b.cat));
+const BROWSE_WORLD: FoodCat[] = ['protein', 'dairy', 'grains', 'fruit', 'veg', 'dish', 'fast', 'sweet', 'drink', 'fats', 'street', 'other'];
+const browseSort = (list: Food[], desi: boolean) => {
+  const order = desi ? BROWSE : BROWSE_WORLD;
+  return [...list].sort((a, b) =>
+    Number(!!b.mine) - Number(!!a.mine) || Number(!!a.brand) - Number(!!b.brand) || order.indexOf(a.cat) - order.indexOf(b.cat) ||
+    (desi ? 0 : Number(a.cuisine === 'pk') - Number(b.cuisine === 'pk')));
+};
+/** search results: a chain's menu from another country goes below the same results from the person's own country, nearest country first */
+const homeFirst = (list: Food[], home: Country | null, order: Country[]) =>
+  list.map((f, i) => {
+    const c = f.brand ? BRAND[f.brand].country : null;
+    return { f, i, away: !c || c === 'intl' || c === home ? 0 : 1 + order.indexOf(c) };
+  }).sort((a, b) => a.away - b.away || a.i - b.i).map((x) => x.f);
+/** outside South Asia the Pakistani shelf moves along, after the basics and the world food */
+const SHELF_ORDER_WORLD: Shelf[] = ['all', 'rest', 'basics', 'world', 'fast', 'pk', 'sweet', 'drink', 'mine'];
+const COUNTRY_TAG: Record<Country, string> = { pk: 'Pakistan', uk: 'UK', us: 'US', ca: 'Canada', intl: '' };
+/** A chain's short name, with its country when that isn't the person's own, so the same chain's menus in two countries can be told apart */
+const chainLabel = (b: Brand, home: Country | null) =>
+  b.country !== home && COUNTRY_TAG[b.country] && !b.short.includes(COUNTRY_TAG[b.country]) ? `${b.short} ${COUNTRY_TAG[b.country]}` : b.short;
 const SRC_LABEL: Record<Src, string> = { pub: 'Published', kcal: 'Calories published', est: 'Estimated' };
 const SRC_PILL: Record<Src, string> = { pub: 'pill pill--good', kcal: 'pill', est: 'pill pill--warn' };
 const BRAND_SRC: Record<Src, string> = { pub: 'published values', kcal: 'published calories', est: 'estimated values' };
@@ -115,10 +136,29 @@ function TextField({ label, value, onChange, placeholder, required, autoFocus }:
   );
 }
 
+function BrandRow({ b, home, onOpen }: { b: Brand; home: Country | null; onOpen: (id: string) => void }) {
+  const tag = b.country !== home && COUNTRY_TAG[b.country] && !b.name.includes(COUNTRY_TAG[b.country]) ? ` · ${COUNTRY_TAG[b.country]}` : '';
+  return (
+    <button type="button" className="food-result" onClick={() => onOpen(b.id)}>
+      <span className={`fthumb fthumb--tile fthumb--${b.icon === 'drumstick' || b.icon === 'cooking-pot' ? 'rose' : 'ochre'}`}><Icon name={b.icon as IconName} /></span>
+      <span className="item__main">
+        <span className="item__title">{b.name}</span>
+        <span className="item__sub">{RESTAURANT_COUNT[b.id]} items · {BRAND_SRC[b.src]}{tag}</span>
+      </span>
+      <Icon name="right" size="sm" className="soft" />
+    </button>
+  );
+}
+
 export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolean; onClose: () => void; date: string; meal: Meal }) {
   const myFoods = useStore((s) => s.myFoods);
   const recent = useStore((s) => s.recent);
   const planStyle = useStore((s) => s.planStyle);
+  const country = useStore((s) => s.country);
+  const desi = isDesi(country);
+  const home = menuCountry(country);
+  const order = useMemo(() => menuOrder(country), [country]);
+  const [otherBrands, setOtherBrands] = useState(false);
   const addFood = useStore((s) => s.addFood);
   const removeFood = useStore((s) => s.removeFood);
   const saveMyFood = useStore((s) => s.saveMyFood);
@@ -153,7 +193,11 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
     () => all.filter((f) => onShelf(f, shelf) && (!brand || f.brand === brand.id) && (shelf !== 'world' || cuisine === 'all' || f.cuisine === cuisine)),
     [all, shelf, brand, cuisine],
   );
-  const results = useMemo(() => (q.trim() ? searchFoods(q, shelfList) : browseSort(shelfList)), [q, shelfList]);
+  const results = useMemo(() => (q.trim() ? homeFirst(searchFoods(q, shelfList), home, order) : browseSort(shelfList, desi)), [q, shelfList, home, order, desi]);
+  // restaurants: the person's own country's chains first, then the rest behind a button
+  const byNear = (list: Brand[]) => list.map((b, i) => ({ b, i, r: b.country === 'intl' ? -1 : order.indexOf(b.country) })).sort((x, y) => x.r - y.r || x.i - y.i).map((x) => x.b);
+  const homeBrands = BRANDS.filter((b) => b.country === home || b.country === 'intl');
+  const awayBrands = byNear(BRANDS.filter((b) => !homeBrands.includes(b)));
   const recentFoods = recent.map((id) => all.find((f) => f.id === id)).filter((f): f is Food => !!f).slice(0, 6);
   const showRecent = !q.trim() && shelf === 'all' && recentFoods.length > 0;
   // the Restaurants shelf opens on its list of restaurants; a search there looks through every menu
@@ -179,7 +223,7 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
   const m = food ? (cur ? servingMacros(food, cur, qty ?? 0) : macrosFor(food, g)) : null;
   const detail = !food ? ''
     : !cur ? `${n0(g)} ${unit}`
-    : food.brand ? `${BRAND[food.brand].short} · ${amountText(food, cur, qty ?? 0)}`
+    : food.brand ? `${chainLabel(BRAND[food.brand], home)} · ${amountText(food, cur, qty ?? 0)}`
     : `${qty === 1 ? '' : `${nd(qty ?? 0, 2)} × `}${cur.label}, ${n0(g)} ${unit}`;
   // pizzas come in crusts, each with its sizes
   const crusts = [...new Set(sv.map((x) => x.group).filter((x): x is string => !!x))];
@@ -272,7 +316,7 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
   const row = (f: Food) => {
     const s0 = servingsOf(f)[0];
     const sub = f.brand
-      ? `${BRAND[f.brand].short} · ${f.unit === 'slice' && s0.pieces ? `1 slice, ${s0.label.toLowerCase()}` : s0.label}${f.src === 'est' ? ' · estimate' : ''}`
+      ? `${chainLabel(BRAND[f.brand], home)} · ${f.unit === 'slice' && s0.pieces ? `1 slice, ${s0.label.toLowerCase()}` : s0.label}${f.src === 'est' ? ' · estimate' : ''}`
       : `${tagLine(f)} · ${s0.label}`;
     return (
       <button key={f.id} type="button" className="food-result" onClick={() => pick(f)}>
@@ -316,7 +360,7 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
               <input
                 className="input"
                 type="search"
-                placeholder={brand ? `Search ${brand.short}` : shelf === 'rest' ? 'Search every menu' : 'Biryani, roti, Zinger, banana…'}
+                placeholder={brand ? `Search ${brand.short}` : shelf === 'rest' ? 'Search every menu' : desi ? 'Biryani, roti, Zinger, banana…' : 'Eggs, oatmeal, chicken, banana…'}
                 aria-label={brand ? `Search the ${brand.name} menu` : 'Search foods'}
                 value={q}
                 autoFocus={canHover()}
@@ -325,7 +369,7 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
               {q && <button type="button" className="btn btn--ghost btn--icon btn--sm input-clear" aria-label="Clear search" onClick={() => setQ('')}><Icon name="x" size="sm" /></button>}
             </div>
             <div className="chips" role="group" aria-label="Food shelves">
-              {SHELVES.filter((x) => x.id !== 'mine' || myFoods.length).map((x) => (
+              {(desi ? SHELVES : SHELF_ORDER_WORLD.map((id) => SHELVES.find((x) => x.id === id)!)).filter((x) => x.id !== 'mine' || myFoods.length).map((x) => (
                 <button key={x.id} type="button" className="chip" aria-pressed={shelf === x.id} onClick={() => { setShelf(x.id); setBrandId(null); setCuisine('all'); setLimit(40); }}>{x.label}</button>
               ))}
             </div>
@@ -338,17 +382,21 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
 
             {showBrands && (
               <div className="results-group">
-                <div className="eyebrow">Restaurants</div>
-                {BRANDS.map((b) => (
-                  <button key={b.id} type="button" className="food-result" onClick={() => openBrand(b.id)}>
-                    <span className={`fthumb fthumb--tile fthumb--${b.icon === 'drumstick' || b.icon === 'cooking-pot' ? 'rose' : 'ochre'}`}><Icon name={b.icon as IconName} /></span>
-                    <span className="item__main">
-                      <span className="item__title">{b.name}</span>
-                      <span className="item__sub">{RESTAURANT_COUNT[b.id]} items · {BRAND_SRC[b.src]}{b.pk ? '' : ` · ${b.id === 'kfc-uk' ? 'UK' : 'US'}`}</span>
-                    </span>
-                    <Icon name="right" size="sm" className="soft" />
-                  </button>
-                ))}
+                <div className="eyebrow">{home ? `Restaurants in ${inCountry(country)}` : 'Restaurants'}</div>
+                {!home && (
+                  <p className="tiny muted" style={{ margin: '2px 0 8px' }}>
+                    {country ? `We don’t have menus for restaurants in ${inCountry(country)} yet. ` : ''}These are menus from other countries; the same chain is often close.
+                  </p>
+                )}
+                {(home ? homeBrands : byNear(BRANDS)).map((b) => <BrandRow key={b.id} b={b} home={home} onOpen={openBrand} />)}
+                {home && awayBrands.length > 0 && (
+                  <>
+                    <button type="button" className="btn btn--ghost btn--sm brands-more" aria-expanded={otherBrands} onClick={() => setOtherBrands((x) => !x)}>
+                      {otherBrands ? 'Hide other countries' : `Restaurants in other countries (${awayBrands.length})`}<Icon name="down" size="sm" />
+                    </button>
+                    {otherBrands && awayBrands.map((b) => <BrandRow key={b.id} b={b} home={home} onOpen={openBrand} />)}
+                  </>
+                )}
               </div>
             )}
 

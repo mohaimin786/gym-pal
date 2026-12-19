@@ -83,6 +83,116 @@ export const RECIPES: Recipe[] = [
   },
   // desi recipes: spices and salt to taste are left off the ingredient list
   {
+    id: 'shakshuka', name: 'Shakshuka with toast', meals: ['breakfast'], minutes: 20, serves: 1,
+    items: [['egg', 150], ['tomatoes-canned', 200], ['red-pepper', 80], ['onion', 60], ['olive-oil', 7], ['bread-wholemeal', 72]],
+    steps: ['Soften the sliced onion and pepper in the oil for 5 minutes.', 'Add the tomatoes and simmer for 5 minutes, then make three dips and crack an egg into each.', 'Cover and cook for 5 to 6 minutes until the whites set. Serve with the toast.'],
+  },
+  {
+    id: 'banana-oat-pancakes', name: 'Banana oat pancakes', meals: ['breakfast'], minutes: 15, serves: 1,
+    items: [['oats', 50], ['egg', 100], ['banana', 100], ['greek-yogurt-0', 100], ['blueberries', 60]],
+    steps: ['Blend the oats, eggs and banana into a batter.', 'Cook small pancakes in a non-stick pan for 2 minutes a side.', 'Serve with the yogurt and blueberries.'],
+  },
+  {
+    id: 'chicken-burrito-bowl', name: 'Chicken burrito bowl', meals: ['lunch', 'dinner'], minutes: 25, serves: 1,
+    items: [['chicken-breast-raw', 150], ['rice-white-dry', 60], ['black-beans-cooked', 100], ['sweetcorn', 60], ['tomato', 80], ['salad-leaves', 30], ['avocado', 50], ['lemon', 15]],
+    steps: ['Cook the rice.', 'Season the chicken with paprika, cumin and salt, then fry it for 6 to 8 minutes and slice it.', 'Fill a bowl with the rice, beans, corn, chopped tomato and leaves, then the chicken and avocado. Squeeze the lemon over.'],
+  },
+  {
+    id: 'teriyaki-salmon-bowl', name: 'Teriyaki salmon rice bowl', meals: ['lunch', 'dinner'], minutes: 25, serves: 1,
+    items: [['salmon-raw', 130], ['rice-white-dry', 70], ['edamame', 60], ['cucumber', 80], ['soy-sauce', 15], ['honey', 8]],
+    steps: ['Cook the rice.', 'Mix the soy sauce and honey, brush it over the salmon and bake at 200°C for 12 to 14 minutes.', 'Serve on the rice with the edamame and sliced cucumber.'],
+  },
+  {
+    id: 'greek-chickpea-salad', name: 'Greek chickpea salad with pita', meals: ['lunch'], minutes: 10, serves: 1,
+    items: [['chickpeas-cooked', 150], ['cucumber', 100], ['tomato', 100], ['feta', 40], ['onion', 30], ['olive-oil', 10], ['lemon', 15], ['pita', 60]],
+    steps: ['Chop the cucumber, tomato and onion.', 'Toss with the chickpeas, oil and lemon juice, then crumble the feta on top.', 'Serve with the warm pita.'],
+  },
+  {
+    id: 'huevos-rancheros', name: 'Huevos rancheros', meals: ['breakfast'], minutes: 20, serves: 1,
+    items: [['egg', 100], ['tortilla', 50], ['black-beans-cooked', 100], ['tomatoes-canned', 100], ['onion', 30], ['avocado', 40], ['feta', 20]],
+    steps: ['Simmer the chopped onion and tomatoes with a pinch of chilli for 8 minutes to make a quick salsa.', 'Warm the beans and the tortilla, and fry the eggs.', 'Top the tortilla with the beans, eggs and salsa, then the sliced avocado and crumbled feta.'],
+  },
+  {
+    id: 'bircher-muesli', name: 'Bircher muesli with apple and almonds', meals: ['breakfast'], minutes: 5, serves: 1,
+    items: [['oats', 50], ['apple', 100], ['milk-2', 150], ['greek-yogurt-0', 100], ['almonds', 10]],
+    steps: ['The night before, stir the oats into the milk and leave them in the fridge.', 'In the morning, grate in the apple and stir in the yogurt.', 'Top with the chopped almonds.'],
+  },
+  {
+    id: 'breakfast-burrito', name: 'Egg and bean breakfast burrito', meals: ['breakfast'], minutes: 15, serves: 1,
+    items: [['egg', 100], ['egg-white', 60], ['tortilla', 60], ['black-beans-cooked', 60], ['cheddar', 20], ['red-pepper', 50], ['onion', 30]],
+    steps: ['Soften the chopped pepper and onion in a non-stick pan for 4 minutes.', 'Add the beaten eggs and whites and stir until just set.', 'Fill the warm tortilla with the eggs, beans and grated cheese, then roll it up.'],
+  },
+  {
+    id: 'mushroom-omelette', name: 'Mushroom and cheese omelette with toast', meals: ['breakfast'], minutes: 12, serves: 1,
+    items: [['egg', 150], ['mushrooms', 80], ['cheddar', 20], ['butter', 5], ['bread-wholemeal', 72], ['salad-leaves', 30]],
+    steps: ['Fry the sliced mushrooms in the butter for 4 minutes, then take them out.', 'Pour in the beaten eggs, and when the top is nearly set, add the mushrooms and cheese and fold it over.', 'Serve with the toast and leaves.'],
+  },
+  {
+    id: 'chicken-spinach-pasta', name: 'Chicken, spinach and tomato pasta', meals: ['lunch', 'dinner'], minutes: 20, serves: 1,
+    items: [['pasta-dry', 80], ['chicken-breast-raw', 150], ['spinach', 60], ['tomato', 100], ['garlic', 6], ['olive-oil', 8], ['parmesan', 15]],
+    steps: ['Cook the pasta.', 'Fry the sliced chicken in the oil for 6 minutes, add the garlic and halved tomatoes for 2 minutes, then wilt in the spinach.', 'Toss in the drained pasta with a splash of its water and top with the parmesan.'],
+  },
+  {
+    id: 'lean-bolognese', name: 'Lean spaghetti bolognese', meals: ['lunch', 'dinner'], minutes: 45, serves: 4,
+    items: [['pasta-dry', 320], ['beef-mince-5-raw', 500], ['tomatoes-canned', 800], ['onion', 150], ['carrot', 120], ['garlic', 12], ['olive-oil', 15], ['parmesan', 40]],
+    steps: ['Soften the chopped onion, carrot and garlic in the oil for 8 minutes.', 'Add the mince and brown it, then the tomatoes, and simmer for 25 minutes.', 'Cook the spaghetti and serve it with the sauce and parmesan.'],
+  },
+  {
+    id: 'chicken-fajitas', name: 'Chicken fajitas', meals: ['lunch', 'dinner'], minutes: 25, serves: 2,
+    items: [['chicken-breast-raw', 300], ['red-pepper', 160], ['onion', 120], ['vegetable-oil', 10], ['tortilla', 200], ['greek-yogurt-0', 100], ['avocado', 80], ['lemon', 15]],
+    steps: ['Slice the chicken, pepper and onion, and toss them with paprika, cumin and salt.', 'Fry them in the oil over a high heat for 8 to 10 minutes.', 'Serve in the warm tortillas with the yogurt, sliced avocado and a squeeze of lemon or lime.'],
+  },
+  {
+    id: 'thai-green-curry', name: 'Thai green chicken curry with rice', meals: ['lunch', 'dinner'], minutes: 30, serves: 2,
+    items: [['chicken-breast-raw', 300], ['coconut-milk', 160], ['green-beans', 150], ['red-pepper', 100], ['rice-white-dry', 150]],
+    steps: ['Cook the rice.', 'Fry 2 tablespoons of green curry paste for a minute, add the sliced chicken and cook for 5 minutes.', 'Add the coconut milk, beans and pepper with a splash of water and simmer for 8 minutes. Serve with the rice.'],
+  },
+  {
+    id: 'chicken-noodle-stir-fry', name: 'Chicken and vegetable noodle stir-fry', meals: ['lunch', 'dinner'], minutes: 20, serves: 2,
+    items: [['chicken-breast-raw', 300], ['egg-noodles-cooked', 400], ['broccoli', 150], ['red-pepper', 100], ['carrot', 80], ['soy-sauce', 30], ['honey', 10], ['garlic', 6], ['vegetable-oil', 10]],
+    steps: ['Mix the soy sauce and honey with a splash of water.', 'Stir-fry the sliced chicken in the oil for 5 minutes, then the vegetables and garlic for 4 minutes.', 'Add the noodles and the sauce and toss for 2 minutes.'],
+  },
+  {
+    id: 'beef-bibimbap', name: 'Korean beef bibimbap', meals: ['lunch', 'dinner'], minutes: 25, serves: 1,
+    items: [['beef-mince-5-raw', 125], ['rice-white-dry', 70], ['spinach', 60], ['carrot', 50], ['cucumber', 50], ['egg', 50], ['kimchi', 40], ['soy-sauce', 10], ['vegetable-oil', 5]],
+    steps: ['Cook the rice.', 'Brown the mince with the soy sauce and a little garlic, wilt the spinach, and fry the egg in the oil.', 'Top the rice with the beef, spinach, grated carrot, sliced cucumber, kimchi and the egg.'],
+  },
+  {
+    id: 'prawn-poke-bowl', name: 'Prawn poke bowl', meals: ['lunch', 'dinner'], minutes: 20, serves: 1,
+    items: [['prawns-cooked', 120], ['rice-white-dry', 70], ['edamame', 60], ['cucumber', 80], ['avocado', 50], ['mango', 60], ['soy-sauce', 15]],
+    steps: ['Cook the rice and let it cool a little.', 'Toss the prawns in the soy sauce.', 'Fill a bowl with the rice, then the prawns, edamame, sliced cucumber, avocado and mango.'],
+  },
+  {
+    id: 'chicken-souvlaki', name: 'Chicken souvlaki with pita and tzatziki', meals: ['lunch', 'dinner'], minutes: 30, serves: 2,
+    items: [['chicken-breast-raw', 300], ['olive-oil', 10], ['lemon', 20], ['pita', 120], ['tzatziki', 100], ['tomato', 150], ['cucumber', 100], ['onion', 40]],
+    steps: ['Toss the chicken pieces with the oil, lemon juice, oregano and garlic, and leave them for 10 minutes.', 'Grill or pan-fry them on skewers for 10 to 12 minutes, turning them.', 'Serve with the warm pitas, tzatziki and a chopped tomato, cucumber and onion salad.'],
+  },
+  {
+    id: 'moroccan-chicken-soup', name: 'Moroccan chicken, lentil and chickpea soup', meals: ['lunch', 'dinner'], minutes: 45, serves: 4,
+    items: [['chicken-breast-raw', 300], ['red-lentils-dry', 100], ['chickpeas-cooked', 240], ['tomatoes-canned', 400], ['onion', 150], ['carrot', 100], ['olive-oil', 15], ['lemon', 30]],
+    steps: ['Soften the chopped onion and carrot in the oil with cumin, cinnamon and ginger for 6 minutes.', 'Add the diced chicken, lentils, tomatoes and a litre of water, and simmer for 25 minutes.', 'Stir in the chickpeas for 5 minutes and finish with the lemon juice and chopped coriander.'],
+  },
+  {
+    id: 'jollof-rice-chicken', name: 'Jollof rice with chicken', meals: ['lunch', 'dinner'], minutes: 60, serves: 4,
+    items: [['chicken-thigh-raw', 500], ['rice-white-dry', 250], ['tomatoes-canned', 400], ['red-pepper', 150], ['onion', 150], ['vegetable-oil', 20]],
+    steps: ['Blend the tomatoes, pepper and half the onion until smooth.', 'Brown the chicken in the oil and take it out, then fry the rest of the onion and cook the blended sauce for 10 minutes with thyme, curry powder and a stock cube.', 'Stir in the washed rice, the chicken and 400 ml of water, cover and cook on a low heat for 25 to 30 minutes.'],
+  },
+  {
+    id: 'beef-kofta-couscous', name: 'Beef kofta with couscous and yogurt', meals: ['lunch', 'dinner'], minutes: 30, serves: 2,
+    items: [['beef-mince-5-raw', 250], ['onion', 50], ['garlic', 6], ['olive-oil', 5], ['couscous-cooked', 300], ['cucumber', 100], ['tomato', 100], ['greek-yogurt-0', 100]],
+    steps: ['Mix the mince with the grated onion, garlic, cumin and parsley, and shape it into 8 fingers.', 'Fry or grill them in the oil for 8 to 10 minutes, turning them.', 'Serve on the couscous with chopped cucumber and tomato and the yogurt.'],
+  },
+  {
+    id: 'edamame-snack', name: 'Edamame with sea salt', meals: ['snack'], minutes: 5, serves: 1,
+    items: [['edamame', 150]],
+    steps: ['Boil or microwave the edamame for 3 to 4 minutes.', 'Sprinkle with sea salt and a pinch of chilli.'],
+  },
+  {
+    id: 'hummus-veg-pita', name: 'Hummus with vegetable sticks and pita', meals: ['snack'], minutes: 5, serves: 1,
+    items: [['hummus', 60], ['carrot', 80], ['cucumber', 80], ['pita', 30]],
+    steps: ['Cut the carrot and cucumber into sticks.', 'Warm the pita and serve it with the hummus and the sticks.'],
+  },
+  {
     id: 'anda-bhurji-roti', name: 'Anda bhurji with 2 roti', meals: ['breakfast'], minutes: 15, serves: 1, desi: true,
     items: [['egg', 100], ['onion', 40], ['tomato', 60], ['vegetable-oil', 7], ['atta', 60]],
     steps: ['Fry the chopped onion in the oil until soft, then add the tomato, salt, chilli and turmeric.', 'Beat in the eggs and stir until just set.', 'Knead the atta with water, roll 2 roti and cook them on a hot tawa.'],
@@ -166,13 +276,14 @@ export const MEALS: { id: Meal; label: string }[] = [
 
 /* Meal plans: three days each, servings of the recipes above, in two styles. Portions scale to the user's target. */
 export type Goal = 'lose' | 'maintain' | 'gain';
+/** 'mixed' is shown as International */
 export type PlanStyle = 'desi' | 'mixed';
 export interface PlanDay { name: string; meals: Record<Meal, [string, number][]> }
 export interface MealPlan { id: string; goal: Goal; style: PlanStyle; name: string; note: string; days: PlanDay[] }
 
 export const PLAN_STYLES: { id: PlanStyle; label: string; note: string }[] = [
   { id: 'desi', label: 'Desi', note: 'Roti, daal, karahi, tikka and chaat' },
-  { id: 'mixed', label: 'Mixed', note: 'Oats, wraps, rice bowls and stir-fries' },
+  { id: 'mixed', label: 'International', note: 'Burrito bowls, Thai curry, souvlaki, bibimbap and more' },
 ];
 
 const day = (name: string, breakfast: [string, number][], lunch: [string, number][], dinner: [string, number][], snack: [string, number][]): PlanDay =>
@@ -204,27 +315,27 @@ export const PLANS: MealPlan[] = [
     ],
   },
   {
-    id: 'lose', goal: 'lose', style: 'mixed', name: 'Lose fat, mixed', note: 'High protein at every meal, so a smaller target is easier to keep to.',
+    id: 'lose', goal: 'lose', style: 'mixed', name: 'Lose fat, international', note: 'High protein at every meal, so a smaller target is easier to keep to.',
     days: [
-      day('Day 1', [['yogurt-granola', 1]], [['turkey-wrap', 1]], [['chicken-rice-broccoli', 1]], [['cottage-pineapple', 1]]),
-      day('Day 2', [['eggs-on-toast', 1]], [['tuna-pasta-salad', 1]], [['tofu-stir-fry', 1]], [['cottage-pineapple', 1]]),
-      day('Day 3', [['overnight-oats', 1]], [['turkey-wrap', 1]], [['beef-bean-chilli', 1]], [['yogurt-granola', 1]]),
+      day('Day 1', [['yogurt-granola', 1]], [['turkey-wrap', 1]], [['chicken-burrito-bowl', 1]], [['cottage-pineapple', 1]]),
+      day('Day 2', [['shakshuka', 1]], [['chicken-souvlaki', 1]], [['teriyaki-salmon-bowl', 1]], [['edamame-snack', 1]]),
+      day('Day 3', [['bircher-muesli', 1]], [['moroccan-chicken-soup', 1]], [['beef-kofta-couscous', 1]], [['yogurt-granola', 1]]),
     ],
   },
   {
-    id: 'maintain', goal: 'maintain', style: 'mixed', name: 'Maintain, mixed', note: 'Three meals and a snack, built around the same recipes.',
+    id: 'maintain', goal: 'maintain', style: 'mixed', name: 'Maintain, international', note: 'Three meals and a snack from around the world: shakshuka, burrito bowls, Thai curry, poke bowls and fajitas.',
     days: [
-      day('Day 1', [['overnight-oats', 1]], [['tuna-pasta-salad', 1]], [['salmon-potatoes', 1]], [['pb-banana-toast', 1]]),
-      day('Day 2', [['eggs-on-toast', 1]], [['turkey-wrap', 1]], [['lentil-dal', 1]], [['yogurt-granola', 1]]),
-      day('Day 3', [['protein-smoothie', 1]], [['chicken-rice-broccoli', 1]], [['beef-bean-chilli', 1]], [['cottage-pineapple', 1]]),
+      day('Day 1', [['overnight-oats', 1]], [['chicken-burrito-bowl', 1]], [['salmon-potatoes', 1]], [['pb-banana-toast', 1]]),
+      day('Day 2', [['shakshuka', 1]], [['turkey-wrap', 1]], [['thai-green-curry', 1]], [['yogurt-granola', 1]]),
+      day('Day 3', [['banana-oat-pancakes', 1]], [['prawn-poke-bowl', 1]], [['chicken-fajitas', 1]], [['hummus-veg-pita', 1]]),
     ],
   },
   {
-    id: 'gain', goal: 'gain', style: 'mixed', name: 'Build muscle, mixed', note: 'A smoothie or toast as a fourth meal adds the calories without huge plates.',
+    id: 'gain', goal: 'gain', style: 'mixed', name: 'Build muscle, international', note: 'A smoothie or toast as a fourth meal adds the calories without huge plates.',
     days: [
-      day('Day 1', [['overnight-oats', 1]], [['chicken-rice-broccoli', 1]], [['beef-bean-chilli', 1.5]], [['protein-smoothie', 1], ['pb-banana-toast', 1]]),
-      day('Day 2', [['eggs-on-toast', 1]], [['tuna-pasta-salad', 1.5]], [['salmon-potatoes', 1]], [['protein-smoothie', 1], ['yogurt-granola', 1]]),
-      day('Day 3', [['pb-banana-toast', 1]], [['turkey-wrap', 2]], [['tofu-stir-fry', 1.5]], [['protein-smoothie', 1], ['cottage-pineapple', 1]]),
+      day('Day 1', [['banana-oat-pancakes', 1]], [['chicken-burrito-bowl', 1.5]], [['beef-bean-chilli', 1.5]], [['protein-smoothie', 1], ['pb-banana-toast', 1]]),
+      day('Day 2', [['breakfast-burrito', 1]], [['chicken-spinach-pasta', 1.5]], [['teriyaki-salmon-bowl', 1.5]], [['protein-smoothie', 1], ['yogurt-granola', 1]]),
+      day('Day 3', [['overnight-oats', 1]], [['jollof-rice-chicken', 1.5]], [['beef-bibimbap', 1.5]], [['protein-smoothie', 1], ['cottage-pineapple', 1]]),
     ],
   },
 ];

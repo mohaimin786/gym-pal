@@ -1,5 +1,5 @@
 /*
-  The training guide (/train/guide): how Gym Pal picks and builds plans, in plain words, with the research
+  The training guide (/train/guide): how Forkbell picks and builds plans, in plain words, with the research
   behind each point. The personal notes at the top come from the profile.
 */
 import { useEffect } from 'react';
@@ -42,7 +42,7 @@ const TOPICS: { id: string; title: string; body: string[]; src: SourceId[] }[] =
     id: 'age',
     title: 'By age',
     body: [
-      'Under 18: lifting is safe and useful with good coaching. The advice is 2 or 3 sessions a week on days that aren’t back to back, building up from there. Gym Pal doesn’t plan a calorie cut under 18.',
+      'Under 18: lifting is safe and useful with good coaching. The advice is 2 or 3 sessions a week on days that aren’t back to back, building up from there. Forkbell doesn’t plan a calorie cut under 18.',
       'From about 50: start with sets of 10 to 15 controlled reps, then work up to heavier sets of 6 to 12. Muscle and strength still grow at any age.',
       'From 65: WHO advises activity that mixes balance and strength on 3 or more days a week, to help prevent falls.',
     ],
@@ -63,7 +63,7 @@ const TOPICS: { id: string; title: string; body: string[]; src: SourceId[] }[] =
     body: [
       'BMI is your weight divided by your height squared. It is a rough guide: it can’t tell muscle from fat, so it reads high for muscular people.',
       'The usual healthy range is 18.5 to 24.9. NICE advises lower cut-offs (23 for overweight, 27.5 for obesity) for people of South Asian, Chinese, other Asian, Middle Eastern, Black African or African-Caribbean family background, who tend to carry more fat around the middle. You can switch these on in Settings.',
-      'Under 18.5, Gym Pal won’t plan a calorie cut. Over the healthy range, it favours machines and dumbbells, which let you start light, and suggests easy-on-the-joints cardio.',
+      'Under 18.5, Forkbell won’t plan a calorie cut. Over the healthy range, it favours machines and dumbbells, which let you start light, and suggests easy-on-the-joints cardio.',
     ],
     src: ['bmi'],
   },
@@ -78,7 +78,7 @@ export function Guide() {
       <header className="page-head">
         <div>
           <Link to="/train/plans" className="wk-crumb"><Icon name="left" size="sm" />Plans</Link>
-          <h1>How Gym Pal picks your plan</h1>
+          <h1>How Forkbell picks your plan</h1>
           <p>Each suggestion follows published guidelines and research reviews. The links go to each one.</p>
         </div>
       </header>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="appName">Gym Pal</string>
+    <string name="appName">Forkbell</string>
     <string name="shortcutFood">Log food</string>
     <string name="shortcutTrain">Start a workout</string>
     <string name="shortcutTrainShort">Workout</string>

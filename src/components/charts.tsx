@@ -1,5 +1,5 @@
 /*
-  Gym Pal's charts, drawn as SVG at their real pixel width (so 11px text stays 11px on a phone).
+  Forkbell's charts, drawn as SVG at their real pixel width (so 11px text stays 11px on a phone).
   Dataviz rules: bars at most 24px wide with a 4px rounded end and a square base; a 2px line; dots 8px with a
   2px surface ring; hairline solid grid; the target as a dashed reference line ending in its name and number;
   a hover and focus readout; every value also in a table.

@@ -1,5 +1,5 @@
 /*
-  Gym Pal's food list. Values are per 100 g (per 100 ml for drinks), rounded typical values from public food
+  Forkbell's food list. Values are per 100 g (per 100 ml for drinks), rounded typical values from public food
   composition tables and common recipes. Cooked dishes, restaurant food and brands vary, so the app calls these
   estimates; anyone can add their own foods. Restaurant menus, with numbers per item as sold, are in
   restaurants.ts and are added to the list at the end.

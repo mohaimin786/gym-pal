@@ -45,7 +45,7 @@ export function Meals() {
 
   return (
     <div className="page">
-      <PageHead title="Meals" sub={`Three days of ${planStyle === 'desi' ? 'desi' : 'mixed'} meals sized for your ${n0(t.kcal)} kcal a day, the recipes, and the shopping.`} />
+      <PageHead title="Meals" sub={`Three days of ${planStyle === 'desi' ? 'desi' : 'international'} meals sized for your ${n0(t.kcal)} kcal a day, the recipes, and the shopping.`} />
       <div className="tabs" role="tablist" aria-label="Meals">
         {([['plan', 'Meal plan'], ['recipes', 'Recipes'], ['shop', 'Shopping list']] as const).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
@@ -64,7 +64,7 @@ export function Meals() {
         />
       )}
       {tab === 'recipes' && <RecipesTab onOpen={(recipe) => setOpen({ recipe, n: 1 })} />}
-      {tab === 'shop' && <ShopTab days={days} planName={`${planStyle} plan for ${GOAL_DOING[goal]}`} />}
+      {tab === 'shop' && <ShopTab days={days} planName={`${planStyle === 'desi' ? 'desi' : 'international'} plan for ${GOAL_DOING[goal]}`} />}
 
       {open && <RecipeSheet recipe={open.recipe} n={open.n} meal={open.meal} onClose={() => setOpen(null)} />}
     </div>
@@ -167,14 +167,14 @@ function PlanTab({ days, note, goal, myGoal, onGoal, onStyle, onOpen }: {
 }
 
 /* ---------- recipes ---------- */
-type Filter = 'all' | Meal | 'desi';
+type Filter = 'all' | Meal | 'desi' | 'intl';
 function RecipesTab({ onOpen }: { onOpen: (r: Recipe) => void }) {
   const [f, setF] = useState<Filter>('all');
-  const list = RECIPES.filter((r) => (f === 'all' ? true : f === 'desi' ? r.desi : r.meals.includes(f)));
+  const list = RECIPES.filter((r) => (f === 'all' ? true : f === 'desi' ? r.desi : f === 'intl' ? !r.desi : r.meals.includes(f)));
   return (
     <div className="ml">
       <div className="chips" role="group" aria-label="Show">
-        {([['all', 'All'], ['desi', 'Desi'], ...MEALS.map((m) => [m.id, m.label])] as [Filter, string][]).map(([id, label]) => (
+        {([['all', 'All'], ['desi', 'Desi'], ['intl', 'International'], ...MEALS.map((m) => [m.id, m.label])] as [Filter, string][]).map(([id, label]) => (
           <button key={id} type="button" className="chip" aria-pressed={f === id} onClick={() => setF(id)}>{label}</button>
         ))}
       </div>
@@ -248,7 +248,7 @@ function RecipeSheet({ recipe: r, n: n0Serv, meal: firstMeal, onClose }: { recip
         <ol className="ml-steps">
           {r.steps.map((s) => <li key={s}>{s}</li>)}
         </ol>
-        <p className="tiny muted">Weights are raw unless the ingredient says cooked. Numbers are from Gym Pal’s food list, so they are estimates.</p>
+        <p className="tiny muted">Weights are raw unless the ingredient says cooked. Numbers are from Forkbell’s food list, so they are estimates.</p>
       </div>
     </Sheet>
   );

@@ -1,5 +1,5 @@
 rules_version = '2';
-// Gym Pal: each signed-in person can read and write only their own log, at users/{their id} and the parts under it.
+// Forkbell: each signed-in person can read and write only their own log, at users/{their id} and the parts under it.
 // Nothing else in the database can be read or written. Paste this into Firebase: Firestore Database, Rules, Publish.
 service cloud.firestore {
   match /databases/{database}/documents {

@@ -1,7 +1,7 @@
 {
   "id": "/app/",
-  "name": "Gym Pal",
-  "short_name": "Gym Pal",
+  "name": "Forkbell",
+  "short_name": "Forkbell",
   "description": "Workout log, food diary, meal plans and progress charts.",
   "start_url": "/app/",
   "scope": "/",
@@ -18,7 +18,7 @@
     { "src": "/img/screens/today.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Today: your next session, streak and food so far" },
     { "src": "/img/screens/food.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Food diary with calories and macros left for the day" },
     { "src": "/img/screens/progress.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Body weight with each weigh-in and the 7-day average" },
-    { "src": "/img/screens/wide.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "Gym Pal on a computer: today's session and food" }
+    { "src": "/img/screens/wide.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "Forkbell on a computer: today's session and food" }
   ],
   "shortcuts": [
     { "name": "Log food", "url": "/app/food?add=now", "icons": [{ "src": "/icons/shortcut-food.png", "sizes": "96x96", "type": "image/png" }] },

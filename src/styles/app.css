@@ -1,4 +1,4 @@
-/* Gym Pal app. The home page's plaster-rose palette and Host Grotesk; white working surfaces on the sand ground. */
+/* Forkbell app. The home page's plaster-rose palette and Host Grotesk; white working surfaces on the sand ground. */
 :root {
   --bg: #f6f0eb;
   --bg-2: #efe6e0;
@@ -95,9 +95,7 @@ img, svg { display: block; }
 .shell { min-height: 100dvh; display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); }
 .side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 4px; padding: 20px 14px; border-right: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 22px; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; text-decoration: none; }
-.mark { width: 22px; height: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; flex: none; }
-.mark i { border-radius: 50%; background: var(--accent); }
-.mark i:last-child { border-radius: 3px; }
+.mark { width: 22px; height: 22px; flex: none; color: var(--accent); }
 .navlink {
   display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 10px;
   color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 14.5px;
@@ -205,10 +203,12 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
   flex: none; height: 32px; padding: 0 13px; border-radius: 999px; border: 0; font-size: 13.5px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
   background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line-2);
   transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 140ms var(--ease);
 }
 .chip:active { transform: scale(0.97); }
+.chip:has(> svg:first-child) { padding-left: 10px; }
 .chip[aria-pressed="true"], .chip.on { background: var(--ink); color: var(--bg); box-shadow: none; }
 /* Labels (.pill, .tag, .trend and the logger's advice) are plain text with a small dot or icon: never a filled or
    outlined pill, which is the shape of a button and of nothing else, so a label is never taken for one. */
@@ -410,6 +410,17 @@ dialog.sheet.is-closing::backdrop { animation: fade-out 200ms var(--ease) forwar
 .setup .lead { color: var(--muted); font-size: 16px; margin-bottom: 28px; }
 .setup__nav { display: flex; gap: 10px; margin-top: 28px; }
 .setup__nav .btn--primary { flex: 1; }
+.setup__need { margin: 24px 0 -14px; }
+.setup-q { gap: 30px; }
+.setup-q .field > span:first-child { font-weight: 600; font-size: 15px; }
+.setup-kit { display: grid; gap: 10px; margin-top: 12px; }
+.setup-best { margin-left: 10px; vertical-align: 1px; }
+.setup-why { display: grid; gap: 4px; margin-top: 8px; color: var(--ink-2); }
+.setup-why > span { display: flex; align-items: flex-start; gap: 6px; }
+.setup-why .icon { flex: none; margin-top: 2px; color: var(--good); }
+.setup-why .is-caution, .setup-why .is-caution .icon { color: var(--warn); }
+.setup-all { margin: 14px 0 12px; }
+.setup-all[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .step-enter { animation: step-in 360ms var(--ease); }
 @keyframes step-in { from { opacity: 0; transform: translateY(8px); } }
 
@@ -845,3 +856,7 @@ input[type="search"]::-webkit-search-cancel-button, input[type="search"]::-webki
 .legend i.sq--on { background: var(--accent); }
 .legend i.sq--log { background: color-mix(in oklab, var(--accent) 34%, white); }
 .legend i.sq--off { background: var(--bg-2); }
+
+/* the food search's restaurant list: other countries' chains open below the person's own */
+.brands-more { margin: 10px 0 4px; }
+.brands-more[aria-expanded="true"] .icon { transform: rotate(180deg); }

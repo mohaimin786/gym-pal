@@ -76,7 +76,7 @@ async function rest(pathname) {
   const B = await device(browser, 'B', null);
   await B.page.goto(`${BASE}/start`);
   await B.page.waitForTimeout(600);
-  ok(await B.page.getByText('Used Gym Pal before?').isVisible(), 'B: setup step 1 offers sign-in');
+  ok(await B.page.getByText('Used Forkbell before?').isVisible(), 'B: setup step 1 offers sign-in');
   await B.page.screenshot({ path: `${SHOTS}/setup-offer.png`, fullPage: true });
   await B.page.waitForFunction(() => !!window.__gympalTest, null, { timeout: 15000 });
   await B.signIn('alice-sub', 'alice@example.com', 'Alice Khan');

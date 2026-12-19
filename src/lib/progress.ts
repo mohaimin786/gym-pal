@@ -1,5 +1,5 @@
 /*
-  When to add weight. Gym Pal uses double progression: each exercise has a rep range, such as 6 to 8. Stay at a
+  When to add weight. Forkbell uses double progression: each exercise has a rep range, such as 6 to 8. Stay at a
   weight until every set at it reaches the top of the range, then add the smallest plate step and build the reps
   back up. Two sessions in a row under the bottom of the range at the same weight means the jump was too big:
   drop about 10% and build back up. Bodyweight moves add reps first; timed holds add seconds.

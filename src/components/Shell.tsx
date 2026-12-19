@@ -22,8 +22,13 @@ const SIDE: { to: string; label: string; icon: IconName }[] = [
   { to: '/settings', label: 'Settings', icon: 'settings' },
 ];
 
+/** The Forkbell mark: a kettlebell with a fork cut out of it, on a 24 grid (the same shape as public/favicon.svg) */
+const MARK_HANDLE = 'M5.5 12V5.5a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4V12ZM8.5 12V6.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V12Z';
+const MARK_BODY = 'M8.73 22.3A8 8 0 1 1 15.27 22.3ZM9.3 10.6a.6.6 0 0 1 1.2 0V13.2h.9V10.6a.6.6 0 0 1 1.2 0V13.2h.9V10.6a.6.6 0 0 1 1.2 0V13.9a2.7 2.7 0 0 1-1.95 2.59V19.6a.75.75 0 0 1-1.5 0V16.49A2.7 2.7 0 0 1 9.3 13.9Z';
 export const Mark = () => (
-  <span className="mark" aria-hidden="true"><i /><i /><i /><i /></span>
+  <svg className="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <g fill="currentColor" fillRule="evenodd"><path d={MARK_HANDLE} /><path d={MARK_BODY} /></g>
+  </svg>
 );
 
 export function Shell() {
@@ -35,7 +40,7 @@ export function Shell() {
   return (
     <div className="shell">
       <aside className="side" aria-label="Main">
-        <Link className="brand" to="/today"><Mark />Gym Pal</Link>
+        <Link className="brand" to="/today"><Mark />Forkbell</Link>
         <nav aria-label="Sections">
           {SIDE.map((n) => {
             // Train covers its pages but the exercise library, which has its own line under it
@@ -61,7 +66,7 @@ export function Shell() {
       </aside>
       <div>
         <header className="topbar">
-          <Link className="brand" to="/today"><Mark />Gym Pal</Link>
+          <Link className="brand" to="/today"><Mark />Forkbell</Link>
           <NavLink to="/settings" className="btn btn--ghost btn--icon" aria-label="Settings"><Icon name="settings" /></NavLink>
         </header>
         <main className="main" id="main">

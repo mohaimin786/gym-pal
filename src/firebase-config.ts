@@ -1,5 +1,5 @@
 /*
-  Google sign-in and sync. Gym Pal works without it: the "Sign in with Google" button only appears once
+  Google sign-in and sync. Forkbell works without it: the "Sign in with Google" button only appears once
   firebaseConfig below holds your Firebase web app's settings. The steps are in docs/firebase-setup.md.
 
   These values are safe to publish. They only say which Firebase project to talk to; every site that uses

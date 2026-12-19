@@ -1,6 +1,6 @@
-# Gym Pal: plan
+# Forkbell: plan
 
-Gym Pal is a free website with a workout log, a food diary, meal plans and progress charts in one
+Forkbell is a free website with a workout log, a food diary, meal plans and progress charts in one
 place. Anyone can open it and start; nothing to sign up for in the first version.
 
 ## 1. Who it is for
@@ -91,7 +91,7 @@ Phone app:
 
 - The site is an installable web app (`public/app.webmanifest`, standalone) with a service worker
   (`public/sw.js`, filled in by the build) that keeps the app working offline.
-- `android/` builds `public/gym-pal.apk`, a Trusted Web Activity that opens the live site full screen, so it
+- `android/` builds `public/forkbell.apk`, a Trusted Web Activity that opens the live site full screen, so it
   never needs updating for site changes. `public/.well-known/assetlinks.json` ties it to the site. The signing
   key is kept by the owner, outside the repo. Settings (Phone app) and the home page (#app) link to it.
 
@@ -157,7 +157,7 @@ deal: hero collage, nav-mega, footer-statement, close-type, rhythm dark-band, bu
 ```
 Voice: the product as the hero (copy-registers.md 11), one move from 7: a moment from the gym floor
 Pairs: exact, not clinical; sure, not loud
-Person: "you" for what the lifter gets; Gym Pal is the subject of feature lines; no "we" in the hero
+Person: "you" for what the lifter gets; Forkbell is the subject of feature lines; no "we" in the hero
 Sentences: mostly 8 to 16 words; one longer line a section where it explains a number
 Humour: none in the hero, the FAQ or the numbers
 House words: program, session, set, target, log, best, streak: the same word every time

@@ -22,7 +22,7 @@ const KG_STEP = 0.05;
 const dateText = (k: string, year = true) =>
   fromKey(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' as const } : {}) });
 
-/** the lowest goal weight Gym Pal plans a cut to: a BMI of 18.5 at the user's height */
+/** the lowest goal weight Forkbell plans a cut to: a BMI of 18.5 at the user's height */
 const lowestGoalKg = (heightCm: number) => 18.5 * (heightCm / 100) ** 2;
 
 const signed = (x: number, d = 1) => `${x < 0 ? '−' : x > 0 ? '+' : ''}${nd(Math.abs(x), d)}`;
@@ -59,7 +59,7 @@ export function GoalPlanner({ profile, unit, current }: { profile: Profile; unit
         <span className="ico ico--ochre"><Icon name="flag" /></span>
         <div className="grow">
           <h2 id="planner-title">Your own goal</h2>
-          <div className="label">Set a goal weight and a pace, or type your own calories. Gym Pal works out where your weight goes.</div>
+          <div className="label">Set a goal weight and a pace, or type your own calories. Forkbell works out where your weight goes.</div>
         </div>
         {(goalWeight || custom) && <span className="pill pill--good"><Icon name="check" size="sm" />{goalWeight ? 'Goal weight in use' : 'Your numbers in use'}</span>}
       </div>
@@ -152,15 +152,15 @@ function WeightMode({ profile, unit, inUse, saved, onUse, onStop }: {
         {cutBlocked && (
           <p className="note">
             {teen
-              ? `Under 18, Gym Pal plans weight loss only at a BMI of ${TEEN_CUT_BMI} or more, and yours is ${nd(bmiOf(profile), 1)}. You are still growing, so eating what you burn while you train brings it down. Talk to a doctor before cutting. You can still set a goal to gain.`
-              : 'At a BMI under 18.5 Gym Pal does not plan weight loss. You can still set a goal to gain.'}
+              ? `Under 18, Forkbell plans weight loss only at a BMI of ${TEEN_CUT_BMI} or more, and yours is ${nd(bmiOf(profile), 1)}. You are still growing, so eating what you burn while you train brings it down. Talk to a doctor before cutting. You can still set a goal to gain.`
+              : 'At a BMI under 18.5 Forkbell does not plan weight loss. You can still set a goal to gain.'}
           </p>
         )}
         {tooLow && (
           <p className="note">
             {teen
-              ? `Under 18, Gym Pal plans weight loss down to a BMI of ${TEEN_CUT_BMI}: ${bodyW(lowest, unit)} ${unit} for your height. Aim for that first, and ask a doctor about going further.`
-              : `That is under a healthy weight for your height. The lowest goal Gym Pal plans is ${bodyW(lowest, unit)} ${unit} (a BMI of 18.5).`}
+              ? `Under 18, Forkbell plans weight loss down to a BMI of ${TEEN_CUT_BMI}: ${bodyW(lowest, unit)} ${unit} for your height. Aim for that first, and ask a doctor about going further.`
+              : `That is under a healthy weight for your height. The lowest goal Forkbell plans is ${bodyW(lowest, unit)} ${unit} (a BMI of 18.5).`}
           </p>
         )}
         {teen && dir < 0 && options.length > 0 && (
@@ -201,7 +201,7 @@ function WeightMode({ profile, unit, inUse, saved, onUse, onStop }: {
             <ForecastTable weeks={sel.f.weeks} days={sel.f.days} unit={unit} start={today} />
             {sel.floored && (
               <p className="note" style={{ marginTop: 12 }}>
-                This pace would take you under {n0(floor)} kcal, the lowest Gym Pal sets, so it is held there and the forecast is slower.
+                This pace would take you under {n0(floor)} kcal, the lowest Forkbell sets, so it is held there and the forecast is slower.
               </p>
             )}
           </>
@@ -268,13 +268,13 @@ function KcalMode({ profile, unit, current, inUse, saved, onUse, onStop }: {
         {kcal != null && kcal < lowest && (
           <p className="note">
             {!teen
-              ? `The lowest daily target Gym Pal sets is ${n0(floor)} kcal. Eating less is best done with a doctor.`
+              ? `The lowest daily target Forkbell sets is ${n0(floor)} kcal. Eating less is best done with a doctor.`
               : noCut(profile)
-                ? `Under 18 and under a BMI of ${TEEN_CUT_BMI}, Gym Pal keeps you at maintenance or above: at least ${n0(lowest)} kcal a day.`
-                : `Under 18, the lowest Gym Pal plans for you is ${n0(lowest)} kcal a day, about 10% under what you burn.`}
+                ? `Under 18 and under a BMI of ${TEEN_CUT_BMI}, Forkbell keeps you at maintenance or above: at least ${n0(lowest)} kcal a day.`
+                : `Under 18, the lowest Forkbell plans for you is ${n0(lowest)} kcal a day, about 10% under what you burn.`}
           </p>
         )}
-        {kcal != null && kcal > 6000 && <p className="note">That is more than Gym Pal plans for. Check the number.</p>}
+        {kcal != null && kcal > 6000 && <p className="note">That is more than Forkbell plans for. Check the number.</p>}
         <div className="macro-in">
           <NumField label="Protein" unit="g" value={mac.p} onChange={setM('p')} decimals={false} />
           <NumField label="Carbs" unit="g" value={mac.c} onChange={setM('c')} decimals={false} />
@@ -282,7 +282,7 @@ function KcalMode({ profile, unit, current, inUse, saved, onUse, onStop }: {
         </div>
         <div className="spread small" style={{ marginTop: 8, gap: 8, flexWrap: 'wrap' }}>
           <span className={off ? '' : 'muted'}>
-            {sum == null ? 'Fill in all three, or leave them to Gym Pal.' : `These add up to ${n0(sum)} kcal${off ? `, not ${n0(kcal!)}` : ''}.`}
+            {sum == null ? 'Fill in all three, or leave them to Forkbell.' : `These add up to ${n0(sum)} kcal${off ? `, not ${n0(kcal!)}` : ''}.`}
           </span>
           {own && <button type="button" className="btn btn--ghost btn--sm" onClick={() => setOwn(null)}>Work them out for me</button>}
         </div>

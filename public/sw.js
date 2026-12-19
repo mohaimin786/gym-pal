@@ -1,5 +1,5 @@
 /*
-  Gym Pal's service worker. It keeps a copy of the app on the device, so the app opens quickly, works in a gym
+  Forkbell's service worker. It keeps a copy of the app on the device, so the app opens quickly, works in a gym
   with no signal, and runs as an installed app. Pages still come from the network first, so every visit with
   a connection shows the latest version.
   The build (vite.config.ts) fills in VERSION and FILES, the app's built files, so each deploy installs a

@@ -40,6 +40,7 @@ function resolve(urlPath) {
 http.createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
   if (url.pathname === '/app') { res.writeHead(301, { Location: '/app/' + url.search }).end(); return; }
+  if (url.pathname === '/gym-pal.apk') { res.writeHead(301, { Location: '/forkbell.apk' }).end(); return; } // the app's old file name
   const hit = resolve(url.pathname);
   if (!hit) { res.writeHead(400, SAFETY).end('Bad request'); return; }
   const ext = path.extname(hit.file);
@@ -56,4 +57,4 @@ http.createServer((req, res) => {
   const stream = fs.createReadStream(hit.file);
   stream.on('error', () => res.destroy());
   (gzip ? stream.pipe(zlib.createGzip()) : stream).pipe(res);
-}).listen(PORT, () => console.log(`Gym Pal is being served on port ${PORT}`));
+}).listen(PORT, () => console.log(`Forkbell is being served on port ${PORT}`));

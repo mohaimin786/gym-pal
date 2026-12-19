@@ -12,10 +12,22 @@ import { n0 } from '../lib/format';
 import { MEALS, type Meal } from '../data/recipes';
 import { FOOD, FOODS } from '../data/foods';
 import { BRANDS } from '../data/restaurants';
+import { inCountry, isDesi, menuCountry } from '../lib/region';
 
 const isMeal = (x: string | null): x is Meal => MEALS.some((m) => m.id === x);
 const PK = FOODS.filter((f) => f.cuisine === 'pk').length;
 const MENU = FOODS.filter((f) => f.brand).length;
+const CUISINES = new Set(FOODS.map((f) => f.cuisine).filter(Boolean)).size;
+/** what the search holds, said for the person's country: their own restaurants by name where we have them */
+function searchNote(country: string) {
+  const home = menuCountry(country);
+  const local = BRANDS.filter((b) => b.country === home);
+  const foods = isDesi(country) ? `${FOODS.length} foods to search, with ${PK} Pakistani dishes` : `${FOODS.length} foods to search from ${CUISINES} cuisines`;
+  const menus = local.length
+    ? `menus from ${local.length} restaurant ${local.length === 1 ? 'chain' : 'chains'} in ${inCountry(country)}, such as ${local.slice(0, 3).map((b) => b.short).join(', ')}`
+    : `${MENU} items from ${BRANDS.length} restaurant menus`;
+  return `${foods}, and ${menus}. Add your own for anything missing.`;
+}
 
 export function FoodPage() {
   const [params, setParams] = useSearchParams();
@@ -24,6 +36,7 @@ export function FoodPage() {
   const [date, setDate] = useState(today);
   // ?add=now (the installed app's Log food shortcut) opens the meal for this time of day
   const [sheet, setSheet] = useState<{ open: boolean; meal: Meal; n: number }>({ open: isMeal(asked) || asked === 'now', meal: isMeal(asked) ? asked : mealNow(), n: 0 });
+  const country = useStore((s) => s.country);
   const food = useStore((s) => s.food);
   const removeFood = useStore((s) => s.removeFood);
   const restoreFood = useStore((s) => s.restoreFood);
@@ -72,7 +85,7 @@ export function FoodPage() {
         </div>
         <div className="food-hero__cta">
           <button type="button" className="btn btn--primary btn--lg" onClick={() => open(mealNow())}><Icon name="plus" size="sm" />Add food</button>
-          <p className="tiny muted">{FOODS.length} foods to search: {PK} Pakistani dishes, and {MENU} items from {BRANDS.length} restaurant menus such as KFC, Domino’s and Cheezious. Add your own for anything missing.</p>
+          <p className="tiny muted">{searchNote(country)}</p>
         </div>
       </section>
 

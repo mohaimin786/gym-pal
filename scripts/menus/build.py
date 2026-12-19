@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build Gym Pal's restaurant food list (src/data/restaurants.ts) from the research in this folder.
+Build Forkbell's restaurant food list (src/data/restaurants.ts) from the research in this folder.
 
     python3 scripts/menus/build.py      (from the project folder)
 
@@ -8,6 +8,7 @@ Sources (see notes.md):
   - Domino's Pakistan: its own published nutrition table (dominos.tsv, from the API behind dominos.com.pk/nutritionalinfo)
   - McDonald's Pakistan: its published nutrition guide (mcdonalds.com.pk/nutritional-guide)
   - KFC UK: its published nutrition PDF; Crumbl: calories on its own site
+  - Crumble (Pakistan): nothing published, so our estimate for a cookie of about 120 g
   - KFC Pakistan, Cheezious, Pizza Hut Pakistan, Broadway, Hardee's Pakistan, Johnny & Jugnu, OPTP, Savour Foods:
     menus from their own sites or listings, no published nutrition, so every number is our estimate, built from
     the published values named in each item's note.
@@ -15,6 +16,10 @@ Sources (see notes.md):
     estimates are guided by the same chain's published values abroad (USA, UK or Canada), as each note says.
   - Papa John's, Pizza Max, California Pizza, Burger Lab, Howdy, Student Biryani: menus from their sites and delivery
     listings; numbers are our estimate (pizzas scaled from Domino's Pakistan like the other pizza chains).
+  - Chains in the USA, the UK and Canada (McDonald's, Starbucks, Chick-fil-A, Taco Bell, Wendy's, Chipotle, Greggs and
+    the rest): our estimates, guided by each chain's own published values in that country, as each brand's note says.
+    Greggs and Nando's UK publish calories, so those are theirs; Chipotle's meals are added up from its published
+    values for each ingredient.
 """
 import csv, json, os, re
 
@@ -61,29 +66,74 @@ BRANDS = [
     ('burgerlab', 'Burger Lab', 'Burger Lab', True, 'est', '', "Worked out from what goes into each item."),
     ('howdy', 'Howdy', 'Howdy', True, 'est', '', "Worked out from what goes into each item."),
     ('studentbiryani', 'Student Biryani', 'Student Biryani', True, 'est', '', "Worked out from what goes into each plate."),
+    ('crumble-pk', 'Crumble', 'Crumble', True, 'est', 'https://crumblepakistan.com/',
+     "Its cookie weights aren't published either, so these are our estimate for a cookie of about 120 g, guided by Crumbl's published calories for similar cookies."),
+    # the USA
+    ('mcd-us', "McDonald's USA", "McDonald's", False, 'est', 'https://www.mcdonalds.com/us/en-us.html',
+     "Our estimate, guided by McDonald's USA's published values for the same items. Check McDonald's own nutrition page for exact numbers."),
+    ('starbucks-us', 'Starbucks USA', 'Starbucks', False, 'est', 'https://www.starbucks.com/menu',
+     "Our estimate, guided by Starbucks USA's published values, for drinks with 2% milk and with whipped cream where the drink comes with it. Check Starbucks' own nutrition info for exact numbers."),
+    ('chickfila', 'Chick-fil-A', 'Chick-fil-A', False, 'est', 'https://www.chick-fil-a.com/',
+     "Our estimate, guided by Chick-fil-A's published values for the same items. Check their own nutrition page for exact numbers."),
+    ('tacobell', 'Taco Bell', 'Taco Bell', False, 'est', 'https://www.tacobell.com/',
+     "Our estimate, guided by Taco Bell USA's published values for the same items. Check their own nutrition page for exact numbers."),
+    ('wendys', "Wendy's", "Wendy's", False, 'est', 'https://www.wendys.com/',
+     "Our estimate, guided by Wendy's USA's published values for the same items. Check their own nutrition page for exact numbers."),
+    ('chipotle', 'Chipotle', 'Chipotle', False, 'est', 'https://www.chipotle.com/',
+     "Our estimate, added up from Chipotle USA's published values for each ingredient in a standard portion. Its nutrition calculator gives the numbers for your own order."),
+    ('bk-us', 'Burger King USA', 'Burger King', False, 'est', 'https://www.bk.com/',
+     "Our estimate, guided by Burger King USA's published values for the same items."),
+    ('popeyes-us', 'Popeyes USA', 'Popeyes', False, 'est', 'https://www.popeyes.com/',
+     "Our estimate, guided by Popeyes USA's published values for the same items."),
+    ('dunkin-us', "Dunkin' USA", "Dunkin'", False, 'est', 'https://www.dunkindonuts.com/',
+     "Our estimate, guided by Dunkin' USA's published values for the same donuts."),
     ('crumbl', 'Crumbl', 'Crumbl', False, 'kcal', 'https://crumblcookies.com/',
      "Calories are Crumbl's own, for a whole cookie. Protein, carbs and fat are our estimate."),
+    # the UK
+    ('mcd-uk', "McDonald's UK", "McDonald's", False, 'est', 'https://www.mcdonalds.com/gb/en-gb.html',
+     "Our estimate, guided by McDonald's UK's published values for the same items. Check McDonald's own nutrition page for exact numbers."),
+    ('greggs', 'Greggs', 'Greggs', False, 'kcal', 'https://www.greggs.co.uk/',
+     "Calories are Greggs' own, except where an item says otherwise. Protein, carbs and fat are our estimate."),
     ('kfc-uk', 'KFC UK', 'KFC UK', False, 'pub', 'https://brand-uk.assets.kfc.co.uk/nutrition-allergens.pdf',
      "From KFC UK's published nutrition guide."),
+    ('nandos-uk', "Nando's UK", "Nando's", False, 'kcal', 'https://www.nandos.co.uk/',
+     "Calories are from Nando's UK menu, except where an item says otherwise. Protein, carbs and fat are our estimate."),
+    ('subway-uk', 'Subway UK', 'Subway', False, 'est', 'https://www.subway.com/en-GB',
+     "Our estimate for a sub on white bread with salad: Subway UK's published Veggie Delite plus the filling."),
+    # Canada
+    ('timhortons-ca', 'Tim Hortons Canada', 'Tim Hortons', False, 'est', 'https://www.timhortons.ca/',
+     "Our estimate, guided by Tim Hortons Canada's published values for the same drinks and donuts."),
 ]
 BRAND = {b[0]: b for b in BRANDS}
+# where each chain's menu is from: pk, uk, us, ca, or intl for one menu sold the same nearly everywhere
+COUNTRY = {'kfc-uk': 'uk', 'crumbl': 'us', 'mcd-uk': 'uk', 'greggs': 'uk', 'nandos-uk': 'uk', 'subway-uk': 'uk', 'timhortons-ca': 'ca'}
+country_of = lambda b: COUNTRY.get(b[0], 'pk' if b[3] else 'us')
 # the app icon on each chain's tile (no logos: they are trademarks)
 BRAND_ICON = {'kfc-pk': 'drumstick', 'dominos-pk': 'pizza', 'mcd-pk': 'hamburger', 'cheezious': 'pizza', 'pizzahut-pk': 'pizza',
               'broadway': 'pizza', 'hardees-pk': 'hamburger', 'jj': 'sandwich', 'optp': 'hamburger', 'savour': 'cooking-pot',
               'crumbl': 'cake-slice', 'kfc-uk': 'drumstick', 'bk-pk': 'hamburger', 'subway-pk': 'sandwich', 'popeyes-pk': 'drumstick',
               'timhortons-pk': 'coffee', 'dunkin-pk': 'donut', 'nandos-pk': 'drumstick', 'papajohns-pk': 'pizza', 'pizzamax': 'pizza',
-              'californiapizza': 'pizza', 'burgerlab': 'hamburger', 'howdy': 'hamburger', 'studentbiryani': 'rice-bowl'}
+              'californiapizza': 'pizza', 'burgerlab': 'hamburger', 'howdy': 'hamburger', 'studentbiryani': 'rice-bowl', 'crumble-pk': 'cookie',
+              'mcd-us': 'hamburger', 'starbucks-us': 'coffee', 'chickfila': 'drumstick', 'tacobell': 'bean', 'wendys': 'hamburger',
+              'chipotle': 'rice-bowl', 'bk-us': 'hamburger', 'popeyes-us': 'drumstick', 'dunkin-us': 'donut', 'mcd-uk': 'hamburger',
+              'greggs': 'bread', 'nandos-uk': 'drumstick', 'subway-uk': 'sandwich', 'timhortons-ca': 'coffee'}
 # extra spellings people type for each chain
 BRAND_AKA = {
     'kfc-pk': 'kfc, kentucky', 'dominos-pk': 'dominos, domino, dominoes', 'mcd-pk': 'mcdonalds, macdonalds, mcd, mcdonald',
     'cheezious': 'cheezious, cheezius, cheezous, cheesious', 'pizzahut-pk': 'pizza hut, pizzahut', 'broadway': 'broadway pizza',
     'hardees-pk': 'hardees, hardee', 'jj': 'johnny jugnu, johnny and jugnu, j&j, jnj', 'optp': 'optp, one potato two potato',
-    'savour': 'savour foods, savor, savour', 'crumbl': 'crumbl, crumble, crumbl cookies', 'kfc-uk': 'kfc uk, kfc',
+    'savour': 'savour foods, savor, savour', 'crumbl': 'crumbl, crumbl cookies', 'crumble-pk': 'crumble, crumble pakistan, crumble cookies', 'kfc-uk': 'kfc uk, kfc',
     'bk-pk': 'burger king, burgerking, bk', 'subway-pk': 'subway, subways', 'popeyes-pk': 'popeyes, popeye, popeyes louisiana kitchen',
     'timhortons-pk': 'tim hortons, tim horton, tims, timmies', 'dunkin-pk': 'dunkin, dunkin donuts, dunkins, dunkin doughnuts',
     'nandos-pk': 'nandos, nando, nando\'s', 'papajohns-pk': 'papa johns, papa john, papajohns', 'pizzamax': 'pizza max, pizzamax',
     'californiapizza': 'california pizza, cali pizza', 'burgerlab': 'burger lab, burgerlab', 'howdy': 'howdy, howdy burgers',
     'studentbiryani': 'student biryani, karachi student biryani',
+    'mcd-us': 'mcdonalds, macdonalds, mcd, mcdonald, mickey ds', 'starbucks-us': 'starbucks, starbuck, sbux',
+    'chickfila': 'chick-fil-a, chick fil a, chickfila, chik fil a, cfa', 'tacobell': 'taco bell, tacobell',
+    'wendys': "wendys, wendy's, wendy", 'chipotle': 'chipotle, chipotle mexican grill', 'bk-us': 'burger king, burgerking, bk',
+    'popeyes-us': 'popeyes, popeye, popeyes louisiana kitchen', 'dunkin-us': 'dunkin, dunkin donuts, dunkins, dunkin doughnuts',
+    'mcd-uk': 'mcdonalds, macdonalds, mcd, mcdonald, maccies, maccas', 'greggs': 'greggs, gregg, greggs bakery',
+    'nandos-uk': "nandos, nando, nando's", 'subway-uk': 'subway, subways', 'timhortons-ca': 'tim hortons, tim horton, tims, timmies',
 }
 
 LOOK = [  # (pattern on the item's name, generic food whose icon it borrows; '' for none), first match wins
@@ -107,6 +157,22 @@ LOOK = [  # (pattern on the item's name, generic food whose icon it borrows; '' 
     (r'alfredo pasta|creamy|fettuccine', 'pasta-alfredo'), (r'pasta', 'pasta-cooked'),
     (r'dinner roll', 'bread-white'), (r'garlic|bread|twists|dough balls|cheezy sticks|bites', 'garlic-bread'),
     (r'rolls?$', 'spring-roll'), (r'corn', 'corn-cob'), (r'dip|sauce', 'mayonnaise'),
+]
+
+# rules for the chains abroad, checked before the ones above
+LOOK[:0] = [
+    (r'cookie( thin)?$', 'cookie'),
+    (r'mcmuffin|egg bites|egg white', 'fried-egg'), (r'chicken biscuit', 'zinger-burger'), (r'hash brown', 'fries'),
+    (r'hotcakes', 'pancakes'), (r'mcflurry', 'ice-cream'), (r'frosty', 'milkshake'),
+    (r'macchiato|cappuccino|flat white|mocha|pumpkin spice', 'latte'), (r'frappuccino|iced coffee', 'iced-coffee'),
+    (r'cold brew', 'black-coffee'), (r'chocolate croissant', 'pain-au-chocolat'), (r'croissant', 'croissant'),
+    (r'muffin', 'blueberry-muffin'), (r'burrito bowl|sofritas bowl|power menu bowl', 'burrito-bowl'),
+    (r'burrito|crunchwrap|gordita', 'chicken-burrito'), (r'^chips( and guacamole)?$|nachos', 'nachos'),
+    (r'chicken salad', 'caesar-salad'), (r'mexican pizza|quesadilla', 'quesadilla'), (r'taco|chalupa', 'beef-taco'),
+    (r'grilled chicken sandwich', 'grilled-chicken-burger'), (r'^chili$', 'chili-con-carne'), (r'baked potato', 'jacket-potato'),
+    (r'mac & cheese', 'mac-cheese'), (r'lemonade', 'lemon-lime-soda'),
+    (r"dave's|baconator|quarter pounder", 'large-burger'), (r'mcdouble', 'double-cheeseburger'), (r'^hamburger$', 'hamburger'),
+    (r'breakfast roll', 'bread-white'), (r'sausage roll|\bbake$', 'croissant'),
 ]
 
 
@@ -512,6 +578,20 @@ add('crumbl-chocolate-chip', CR, 'Chocolate Chip Cookie', [('1 cookie', 130, 540
 add('crumbl-pink-sugar', CR, 'Classic Pink Sugar Cookie', [('1 cookie', 160, 700, 6, 95, 33), ('Quarter cookie', 40, 175, 1.5, 23.8, 8.3)], cat='sweet', unit='cookie', aka='crumbl cookie, sugar cookie')
 add('crumbl-chocolate-chip-thin', CR, 'Chocolate Chip Cookie Thin', [('1 cookie', 35, 170, 2, 22, 8.5)], cat='sweet', unit='cookie', aka='crumbl cookie')
 
+# ---------------------------------------------------------------- Crumble, Pakistan (nothing published: our estimate for a cookie of about 120 g)
+CB = 'crumble-pk'
+for cid, name, kcal, pr, cb, ft, aka in [
+    ('classic-chocolate-chip', 'Classic Chocolate Chip Cookie', 500, 6.5, 61, 25, 'chocolate chip'),
+    ('chocolate-chip-walnut', 'Chocolate Chip Walnut Cookie', 520, 7.5, 55, 29, 'walnut'),
+    ('double-chocolate', 'Double Chocolate Cookie', 510, 6.5, 60, 26.5, 'chocolate'),
+    ('midnight-cookies-cream', 'Midnight Cookies & Cream Cookie', 510, 5.5, 66, 24.5, 'oreo, cookies and cream'),
+    ('lotus-lava', 'Lotus Lava Cookie', 540, 5.5, 68, 27, 'lotus, biscoff'),
+    ('chocolate-hazelnut-filled', 'Chocolate Hazelnut Filled Cookie', 550, 7, 64, 29, 'nutella, hazelnut'),
+    ('red-velvet', 'Red Velvet Cookie', 490, 5.5, 62, 24, 'cream cheese'),
+]:
+    add('crumble-' + cid, CB, name, [('1 cookie', 120, kcal, pr, cb, ft), ('Half cookie', 60, kcal // 2, pr / 2, cb / 2, ft / 2)],
+        cat='sweet', unit='cookie', aka='crumble cookie, ' + aka)
+
 # ---------------------------------------------------------------- KFC UK (published)
 U = 'kfc-uk'
 add('kfcuk-zinger', U, 'Zinger Burger', [('1 burger', 170, 468, 23, 43, 22)], unit='burger', aka='zinger')
@@ -664,6 +744,188 @@ add('sb-chicken-biryani', SB, 'Chicken Biryani', [('Single', 450, 680, 30, 95, 2
 add('sb-sada-biryani', SB, 'Sada Biryani', [('1 plate', 350, 480, 9, 80, 13)], unit='plate', aka='plain biryani, biryani rice',
     note="The biryani rice without chicken.")
 
+# ---------------------------------------------------------------- chains abroad
+# Our estimates, guided by each chain's own published values in that country (see each brand's note). Numbers are for
+# the standard item as sold; macros are kept consistent with the calories.
+
+
+def clone(src, dst, prefix, skip=(), src_of=None):
+    """The same items under the chain's brand in another country: ids start with prefix instead of the original's."""
+    for f in [f for f in foods if f['brand'] == src and f['id'] not in skip]:
+        new = dict(f, id=prefix + f['id'].split('-', 1)[1], brand=dst, src=(src_of or {}).get(f['id'], BRAND[dst][4]),
+                   servings=[list(x) for x in f['servings']])
+        assert not any(g['id'] == new['id'] for g in foods), new['id']
+        foods.append(new)
+
+
+# ---- McDonald's USA
+MU = 'mcd-us'
+add('mcdus-big-mac', MU, 'Big Mac', [('1 burger', 219, 590, 25, 46, 34)], unit='burger', note="McDonald's USA lists about 590 kcal.")
+add('mcdus-qpc', MU, 'Quarter Pounder with Cheese', [('1 burger', 202, 520, 30, 42, 26)], unit='burger', aka='qpc, quarter pounder',
+    note="McDonald's USA lists about 520 kcal.")
+add('mcdus-double-qpc', MU, 'Double Quarter Pounder with Cheese', [('1 burger', 280, 740, 48, 43, 42)], unit='burger', aka='double quarter pounder')
+add('mcdus-mcdouble', MU, 'McDouble', [('1 burger', 150, 400, 22, 33, 20)], unit='burger')
+add('mcdus-cheeseburger', MU, 'Cheeseburger', [('1 burger', 119, 300, 15, 32, 13)], unit='burger')
+add('mcdus-hamburger', MU, 'Hamburger', [('1 burger', 100, 250, 12, 31, 9)], unit='burger')
+add('mcdus-mcchicken', MU, 'McChicken', [('1 sandwich', 143, 400, 14, 39, 21)], unit='sandwich', aka='chicken burger')
+add('mcdus-filet-o-fish', MU, 'Filet-O-Fish', [('1 sandwich', 142, 390, 16, 39, 19)], unit='sandwich', aka='fish burger, fish sandwich')
+add('mcdus-nuggets', MU, 'Chicken McNuggets', [('4 pieces', 64, 170, 9, 10, 10), ('6 pieces', 96, 250, 14, 15, 15),
+    ('10 pieces', 160, 410, 23, 26, 24), ('20 pieces', 320, 830, 46, 51, 49)], unit='portion', aka='nuggets')
+add('mcdus-fries', MU, 'World Famous Fries', [('Small', 71, 230, 3, 31, 11), ('Medium', 111, 320, 5, 43, 15), ('Large', 150, 480, 7, 65, 23)],
+    unit='portion', aka='fries, french fries')
+add('mcdus-egg-mcmuffin', MU, 'Egg McMuffin', [('1 sandwich', 137, 310, 17, 30, 13)], unit='sandwich', aka='breakfast')
+add('mcdus-sausage-mcmuffin-egg', MU, 'Sausage McMuffin with Egg', [('1 sandwich', 163, 480, 21, 30, 31)], unit='sandwich', aka='breakfast')
+add('mcdus-hash-browns', MU, 'Hash Browns', [('1 hash brown', 53, 140, 2, 18, 8)], unit='piece', aka='hashbrown, breakfast')
+add('mcdus-hotcakes', MU, 'Hotcakes with butter and syrup', [('3 hotcakes', 228, 580, 9, 101, 15)], unit='portion', aka='pancakes, breakfast')
+add('mcdus-mcflurry-oreo', MU, 'McFlurry with OREO Cookies', [('Regular', 285, 510, 12, 80, 16), ('Snack size', 190, 340, 8, 53, 11)],
+    cat='sweet', unit='cup', aka='mcflurry, ice cream')
+add('mcdus-apple-pie', MU, 'Baked Apple Pie', [('1 pie', 77, 230, 2, 33, 11)], cat='sweet', unit='pie', aka='pie')
+
+# ---- Starbucks USA (Tall 12 oz, Grande 16 oz, Venti 20 oz)
+SX = 'starbucks-us'
+SZ = lambda t, g, v: [('Tall', 360, *t), ('Grande', 480, *g), ('Venti', 600, *v)]
+add('sbux-latte', SX, 'Caffè Latte', SZ((150, 10, 15, 6), (190, 13, 19, 7), (250, 16, 24, 9)), cat='drink', unit='cup',
+    aka='latte, coffee, caffe latte', note="With 2% milk. Starbucks USA lists about 190 kcal for a grande.")
+add('sbux-cappuccino', SX, 'Cappuccino', SZ((100, 6, 10, 4), (140, 9, 14, 5), (180, 12, 18, 7)), cat='drink', unit='cup', aka='coffee',
+    note="With 2% milk.")
+add('sbux-caramel-macchiato', SX, 'Caramel Macchiato', SZ((190, 8, 26, 6), (250, 10, 35, 7), (310, 13, 43, 9)), cat='drink', unit='cup',
+    aka='coffee', note="With 2% milk and caramel drizzle.")
+add('sbux-mocha', SX, 'Caffè Mocha', SZ((290, 10, 34, 12), (370, 13, 43, 15), (460, 16, 55, 18)), cat='drink', unit='cup',
+    aka='mocha, coffee, caffe mocha', note="With 2% milk and whipped cream.")
+add('sbux-psl', SX, 'Pumpkin Spice Latte', SZ((300, 11, 39, 11), (390, 14, 52, 14), (480, 17, 64, 17)), cat='drink', unit='cup',
+    aka='psl, pumpkin latte, coffee', note="With 2% milk and whipped cream. A seasonal drink.")
+add('sbux-caramel-frappuccino', SX, 'Caramel Frappuccino', SZ((280, 3, 43, 11), (380, 5, 55, 16), (470, 6, 69, 19)), cat='drink', unit='cup',
+    aka='frappuccino, frappe, frap, blended coffee', note="With whole milk and whipped cream.")
+add('sbux-iced-coffee', SX, 'Iced Coffee, sweetened', [('Grande', 480, 80, 0.5, 20, 0), ('Venti', 700, 120, 0.7, 30, 0)], cat='drink',
+    unit='cup', aka='iced coffee, coffee')
+add('sbux-cold-brew', SX, 'Cold Brew', [('Grande', 480, 5, 0.3, 0.8, 0)], cat='drink', unit='cup', aka='coffee, black coffee',
+    note="Black, with nothing added.")
+add('sbux-butter-croissant', SX, 'Butter Croissant', [('1 croissant', 68, 260, 5, 28, 15)], cat='sweet', unit='piece', aka='croissant')
+add('sbux-chocolate-croissant', SX, 'Chocolate Croissant', [('1 croissant', 85, 300, 6, 31, 17)], cat='sweet', unit='piece',
+    aka='pain au chocolat, croissant')
+add('sbux-blueberry-muffin', SX, 'Blueberry Muffin', [('1 muffin', 113, 360, 5, 52, 15)], cat='sweet', unit='piece', aka='muffin')
+add('sbux-egg-bites', SX, 'Bacon & Gruyère Egg Bites', [('2 bites', 130, 300, 19, 9, 20)], unit='portion', aka='egg bites, sous vide eggs, breakfast')
+add('sbux-egg-white-wrap', SX, 'Spinach, Feta & Egg White Wrap', [('1 wrap', 164, 290, 20, 34, 8)], unit='wrap', aka='breakfast wrap, breakfast')
+add('sbux-turkey-bacon-sandwich', SX, 'Turkey Bacon, Cheddar & Egg White Sandwich', [('1 sandwich', 127, 230, 17, 28, 5)], unit='sandwich',
+    aka='breakfast sandwich, breakfast')
+
+# ---- Chick-fil-A
+CF = 'chickfila'
+add('cfa-chicken-sandwich', CF, 'Chicken Sandwich', [('1 sandwich', 183, 420, 29, 41, 18)], unit='sandwich', aka='original chicken sandwich, chicken burger',
+    note="Chick-fil-A lists about 420 kcal for its original Chicken Sandwich.")
+add('cfa-spicy-chicken-sandwich', CF, 'Spicy Chicken Sandwich', [('1 sandwich', 183, 450, 28, 44, 18)], unit='sandwich', aka='chicken burger')
+add('cfa-deluxe-chicken-sandwich', CF, 'Deluxe Chicken Sandwich', [('1 sandwich', 210, 490, 30, 44, 21)], unit='sandwich', aka='chicken burger, deluxe')
+add('cfa-grilled-chicken-sandwich', CF, 'Grilled Chicken Sandwich', [('1 sandwich', 210, 390, 28, 44, 12)], unit='sandwich', aka='chicken burger, grilled')
+add('cfa-nuggets', CF, 'Nuggets', [('8 count', 113, 250, 27, 11, 11), ('12 count', 170, 380, 40, 16, 17)], unit='portion', aka='chicken nuggets')
+add('cfa-grilled-nuggets', CF, 'Grilled Nuggets', [('8 count', 113, 130, 25, 1, 3), ('12 count', 170, 200, 38, 2, 4.5)], unit='portion',
+    aka='chicken nuggets, grilled chicken')
+add('cfa-strips', CF, 'Chick-n-Strips', [('3 count', 135, 310, 28, 16, 14), ('4 count', 180, 410, 37, 21, 19)], unit='portion', aka='strips, tenders')
+add('cfa-waffle-fries', CF, 'Waffle Potato Fries', [('Small', 95, 320, 4, 35, 18), ('Medium', 125, 420, 5, 45, 24), ('Large', 170, 570, 7, 62, 32)],
+    unit='portion', aka='waffle fries, fries')
+add('cfa-mac-cheese', CF, 'Mac & Cheese', [('Medium', 230, 450, 20, 29, 29)], unit='portion', aka='mac and cheese, macaroni')
+add('cfa-chicken-biscuit', CF, 'Chicken Biscuit', [('1 biscuit', 145, 460, 19, 45, 23)], unit='piece', aka='breakfast')
+add('cfa-lemonade', CF, 'Lemonade', [('Medium', 480, 220, 0.4, 55, 0.2)], cat='drink', unit='cup')
+
+# ---- Taco Bell
+TB = 'tacobell'
+add('tb-crunchy-taco', TB, 'Crunchy Taco', [('1 taco', 78, 170, 8, 13, 10)], unit='taco', aka='taco, beef taco')
+add('tb-soft-taco', TB, 'Soft Taco', [('1 taco', 99, 180, 9, 18, 8)], unit='taco', aka='taco, beef taco')
+add('tb-crunchwrap', TB, 'Crunchwrap Supreme', [('1 crunchwrap', 254, 530, 16, 71, 21)], unit='piece', aka='crunch wrap')
+add('tb-chalupa', TB, 'Chalupa Supreme', [('1 chalupa', 153, 350, 13, 30, 20)], unit='piece', aka='chalupa')
+add('tb-burrito-supreme', TB, 'Burrito Supreme', [('1 burrito', 248, 390, 16, 50, 14)], unit='burrito', aka='beef burrito')
+add('tb-bean-burrito', TB, 'Bean Burrito', [('1 burrito', 198, 350, 13, 54, 9)], unit='burrito', aka='vegetarian')
+add('tb-cheesy-gordita', TB, 'Cheesy Gordita Crunch', [('1 piece', 153, 500, 20, 41, 28)], unit='piece', aka='gordita')
+add('tb-quesadilla', TB, 'Chicken Quesadilla', [('1 quesadilla', 187, 520, 26, 37, 28)], unit='quesadilla', aka='quesadilla')
+add('tb-mexican-pizza', TB, 'Mexican Pizza', [('1 pizza', 216, 540, 20, 46, 30)], unit='piece')
+add('tb-nachos-bellgrande', TB, 'Nachos BellGrande', [('1 portion', 312, 740, 16, 80, 38)], unit='portion', aka='nachos')
+add('tb-power-bowl', TB, 'Chicken Power Menu Bowl', [('1 bowl', 400, 470, 26, 50, 19)], unit='bowl', aka='power bowl, burrito bowl')
+add('tb-cinnamon-twists', TB, 'Cinnamon Twists', [('1 portion', 35, 170, 1, 26, 7)], cat='sweet', unit='portion')
+
+# ---- Wendy's
+WD = 'wendys'
+add('wd-daves-single', WD, "Dave's Single", [('1 burger', 251, 590, 29, 39, 37)], unit='burger', aka='daves single, cheeseburger')
+add('wd-daves-double', WD, "Dave's Double", [('1 burger', 330, 850, 48, 40, 56)], unit='burger', aka='daves double, cheeseburger')
+add('wd-baconator', WD, 'Baconator', [('1 burger', 300, 950, 57, 38, 62)], unit='burger', aka='bacon burger')
+add('wd-jr-cheeseburger', WD, 'Jr. Cheeseburger', [('1 burger', 120, 290, 14, 25, 14)], unit='burger', aka='junior cheeseburger')
+add('wd-spicy-chicken-sandwich', WD, 'Spicy Chicken Sandwich', [('1 sandwich', 220, 500, 29, 51, 20)], unit='sandwich', aka='chicken burger')
+add('wd-nuggets', WD, 'Crispy Chicken Nuggets', [('4 pieces', 60, 170, 9, 10, 11), ('10 pieces', 150, 420, 22, 24, 27)], unit='portion', aka='nuggets')
+add('wd-fries', WD, 'Fries', [('Small', 85, 230, 3, 30, 11), ('Medium', 125, 350, 5, 45, 17), ('Large', 170, 470, 6, 61, 22)], unit='portion',
+    aka='french fries')
+add('wd-chili', WD, 'Chili', [('Small', 227, 240, 17, 23, 8), ('Large', 340, 360, 26, 34, 12)], unit='cup', aka='chilli, chili con carne')
+add('wd-frosty', WD, 'Chocolate Frosty', [('Small', 300, 350, 9, 58, 9), ('Medium', 400, 470, 12, 77, 12)], cat='sweet', unit='cup',
+    aka='frosty, shake')
+add('wd-baked-potato', WD, 'Plain Baked Potato', [('1 potato', 284, 270, 7, 61, 0.2)], unit='potato', aka='jacket potato')
+
+# ---- Chipotle: each meal added up from Chipotle USA's published values per ingredient, in standard portions
+CH = 'chipotle'
+CHI = {  # grams, kcal, protein, carbs, fat
+    'tortilla': (113, 320, 8, 50, 9), 'white rice': (113, 210, 4, 40, 4), 'black beans': (113, 130, 8, 22, 1.5),
+    'chicken': (113, 180, 32, 0, 7), 'steak': (113, 150, 21, 1, 6), 'sofritas': (113, 150, 8, 9, 10), 'salsa': (113, 25, 0, 4, 0),
+    'cheese': (28, 110, 6, 1, 8), 'lettuce': (28, 5, 0, 1, 0), 'sour cream': (57, 110, 2, 2, 9), 'guacamole': (113, 230, 2, 8, 22),
+    'chips': (113, 540, 7, 73, 25), 'fajita veg': (57, 20, 1, 5, 0), 'vinaigrette': (57, 220, 0, 12, 18), 'supergreens': (71, 15, 1, 3, 0),
+}
+chip = lambda *parts: tuple(sum(CHI[x][i] for x in parts) for i in range(5))
+FILL = ('white rice', 'black beans', 'salsa', 'cheese', 'lettuce')
+EXTRA = ('sour cream', 'guacamole')
+for meat, name in [('chicken', 'Chicken Burrito Bowl'), ('steak', 'Steak Burrito Bowl'), ('sofritas', 'Sofritas Bowl')]:
+    add(f'chip-{meat}-bowl', CH, name, [('1 bowl', *chip(meat, *FILL)), ('With sour cream and guacamole', *chip(meat, *FILL, *EXTRA))],
+        unit='bowl', aka='burrito bowl, bowl' + (', tofu, vegan' if meat == 'sofritas' else ''),
+        note=f"White rice, black beans, {meat}, tomato salsa, cheese and lettuce, added up from Chipotle's published values.")
+for meat in ['chicken', 'steak']:
+    add(f'chip-{meat}-burrito', CH, f'{meat.title()} Burrito', [('1 burrito', *chip('tortilla', meat, *FILL)),
+        ('With sour cream and guacamole', *chip('tortilla', meat, *FILL, *EXTRA))], unit='burrito', aka='burrito',
+        note=f"A flour tortilla with white rice, black beans, {meat}, tomato salsa, cheese and lettuce.")
+add('chip-chicken-salad', CH, 'Chicken Salad', [('1 salad', *chip('supergreens', 'chicken', 'fajita veg', 'salsa', 'vinaigrette'))], unit='bowl',
+    aka='salad bowl', note="Supergreens, chicken, fajita veg, tomato salsa and the vinaigrette.")
+add('chip-chips-guac', CH, 'Chips and Guacamole', [('Regular', *chip('chips', 'guacamole'))], unit='portion', aka='chips and guac, nachos')
+add('chip-chips', CH, 'Chips', [('Regular', *chip('chips'))], unit='bag', aka='tortilla chips')
+
+# ---- McDonald's UK
+MK = 'mcd-uk'
+add('mcduk-big-mac', MK, 'Big Mac', [('1 burger', 215, 495, 26, 41, 24)], unit='burger')
+add('mcduk-qpc', MK, 'Quarter Pounder with Cheese', [('1 burger', 196, 520, 30, 37, 27)], unit='burger', aka='qpc, quarter pounder')
+add('mcduk-double-cheeseburger', MK, 'Double Cheeseburger', [('1 burger', 165, 445, 26, 32, 23)], unit='burger')
+add('mcduk-cheeseburger', MK, 'Cheeseburger', [('1 burger', 112, 300, 15, 31, 12)], unit='burger')
+add('mcduk-hamburger', MK, 'Hamburger', [('1 burger', 95, 250, 12, 30, 8)], unit='burger')
+add('mcduk-mcchicken', MK, 'McChicken Sandwich', [('1 sandwich', 170, 390, 17, 40, 17)], unit='sandwich', aka='mcchicken, chicken burger')
+add('mcduk-filet-o-fish', MK, 'Filet-O-Fish', [('1 sandwich', 137, 330, 15, 37, 13)], unit='sandwich', aka='fish burger')
+add('mcduk-nuggets', MK, 'Chicken McNuggets', [('6 pieces', 100, 260, 15, 17, 15), ('9 pieces', 150, 390, 23, 25, 22),
+    ('20 pieces', 333, 865, 50, 56, 49)], unit='portion', aka='nuggets')
+add('mcduk-fries', MK, 'Fries', [('Small', 80, 230, 3, 30, 11), ('Medium', 114, 335, 4, 43, 16), ('Large', 150, 445, 5, 57, 21)], unit='portion',
+    aka='chips, french fries')
+add('mcduk-sausage-egg-mcmuffin', MK, 'Sausage & Egg McMuffin', [('1 muffin', 170, 430, 25, 29, 24)], unit='sandwich', aka='breakfast')
+add('mcduk-egg-mcmuffin', MK, 'Egg McMuffin', [('1 muffin', 130, 300, 18, 29, 12)], unit='sandwich', aka='breakfast')
+add('mcduk-hash-brown', MK, 'Hash Brown', [('1 hash brown', 53, 140, 1, 14, 9)], unit='piece', aka='hashbrown, breakfast')
+add('mcduk-mcflurry-oreo', MK, 'McFlurry Oreo', [('Regular', 200, 380, 8, 56, 13)], cat='sweet', unit='cup', aka='mcflurry, ice cream')
+
+# ---- Greggs (calories are Greggs' own; one item has its full published values, one is all ours)
+GR = 'greggs'
+add('greggs-sausage-roll', GR, 'Sausage Roll', [('1 roll', 103, 347, 9.5, 23, 24)], unit='roll',
+    note="Greggs lists 347 kcal and 24 g fat. Protein and carbs are our estimate.")
+add('greggs-vegan-sausage-roll', GR, 'Vegan Sausage Roll', [('1 roll', 101, 302, 11, 22, 18)], src='pub', unit='roll', aka='vegan, vegetarian',
+    note="Greggs' own published values.")
+add('greggs-steak-bake', GR, 'Steak Bake', [('1 bake', 136, 409, 14, 31, 26)], unit='bake', aka='pasty, pie',
+    note="Greggs lists 409 kcal and 26 g fat. Protein and carbs are our estimate.")
+add('greggs-chicken-bake', GR, 'Chicken Bake', [('1 bake', 140, 430, 15, 33, 27)], src='est', unit='bake', aka='pasty, pie',
+    note="Our estimate, from Greggs' Steak Bake with a creamy chicken filling. Greggs lists its own value on its site.")
+add('greggs-sausage-breakfast-roll', GR, 'Sausage Breakfast Roll', [('1 roll', 154, 388, 18, 40, 17)], unit='roll', aka='breakfast, sausage sandwich',
+    note="Greggs lists 388 kcal and 17 g fat. Protein and carbs are our estimate.")
+
+# ---- the same chains in other countries, from the items above
+clone('bk-pk', 'bk-us', 'bkus-', skip={'bk-chicken-whopper', 'bk-strips'})
+clone('popeyes-pk', 'popeyes-us', 'popus-', skip={'pop-popcorn'})
+clone('dunkin-pk', 'dunkin-us', 'ddus-')
+clone('timhortons-pk', 'timhortons-ca', 'thca-')
+clone('nandos-pk', 'nandos-uk', 'nduk-', src_of={'nd-whole-chicken': 'est'})
+clone('subway-pk', 'subway-uk', 'swuk-', skip={'sw-chicken-fajita'})
+
+# every estimate's macros should add up to its calories
+for f in foods:
+    for s in f['servings']:
+        kcal, p, c, fat = s[2:6]
+        if kcal >= 40 and abs(p * 4 + c * 4 + fat * 9 - kcal) / kcal > 0.12:
+            print('macros off for', f['id'], s[0], kcal, round(p * 4 + c * 4 + fat * 9))
+
 # ---------------------------------------------------------------- write
 def js(x):
     return json.dumps(x, ensure_ascii=False)
@@ -678,12 +940,13 @@ lines = [
     '*/',
     "import type { Food, FoodCat, Src } from './foods';",
     '',
-    'export interface Brand { id: string; name: string; short: string; pk: boolean; src: Src; url: string; about: string; aka: string; icon: string }',
+    "export type Country = 'pk' | 'uk' | 'us' | 'ca' | 'intl';",
+    'export interface Brand { id: string; name: string; short: string; pk: boolean; country: Country; src: Src; url: string; about: string; aka: string; icon: string }',
     '',
     'export const BRANDS: Brand[] = [',
 ]
 for b in BRANDS:
-    lines.append(f'  {{ id: {js(b[0])}, name: {js(b[1])}, short: {js(b[2])}, pk: {js(b[3])}, src: {js(b[4])}, url: {js(b[5])}, about: {js(b[6])}, aka: {js(BRAND_AKA[b[0]])}, icon: {js(BRAND_ICON[b[0]])} }},')
+    lines.append(f'  {{ id: {js(b[0])}, name: {js(b[1])}, short: {js(b[2])}, pk: {js(b[3])}, country: {js(country_of(b))}, src: {js(b[4])}, url: {js(b[5])}, about: {js(b[6])}, aka: {js(BRAND_AKA[b[0]])}, icon: {js(BRAND_ICON[b[0]])} }},')
 lines += [
     '];',
     'export const BRAND: Record<string, Brand> = Object.fromEntries(BRANDS.map((b) => [b.id, b]));',

@@ -248,7 +248,7 @@ export function PlanDetail() {
 
       <Sheet open={liftsOpen} onClose={() => setLiftsOpen(false)} title="What can you lift now?" wide>
         <p className="small muted" style={{ marginBottom: 14 }}>
-          For each lift, a weight you can do for a few clean reps. Gym Pal sets your first session a little under it.
+          For each lift, a weight you can do for a few clean reps. Forkbell sets your first session a little under it.
           Leave out anything you haven’t done.
         </p>
         <StartingLifts

@@ -122,7 +122,7 @@ export function BuildPlan() {
         <div>
           <Link to={back} className="wk-crumb"><Icon name="left" size="sm" />{editing || from ? 'Back to the plan' : 'Plans'}</Link>
           <h1>{editing ? 'Edit your plan' : 'Build a plan'}</h1>
-          <p>Sessions run in turn, or give each one its days of the week. Gym Pal suggests your weights as you log.</p>
+          <p>Sessions run in turn, or give each one its days of the week. Forkbell suggests your weights as you log.</p>
         </div>
       </header>
 

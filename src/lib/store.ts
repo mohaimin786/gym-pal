@@ -1,5 +1,5 @@
 /*
-  Everything Gym Pal keeps, in one store saved to this browser's localStorage under "gympal:v1".
+  Everything Forkbell keeps, in one store saved to this browser's localStorage under "gympal:v1".
   Weights are stored in kg and heights in cm; the screens convert to the user's units.
 */
 import { create } from 'zustand';
@@ -8,6 +8,7 @@ import type { Food } from '../data/foods';
 import type { Goal, Meal, PlanStyle } from '../data/recipes';
 import { PROGRAM, PROGRAMS, type Program } from '../data/programs';
 import { targetsFor, targetsForGoal, waterFor, type Profile, type Targets, type WeightGoal } from './calc';
+import { guessCountry, isDesi, unitsFor } from './region';
 import type { HeightUnit, WeightUnit } from './format';
 import { dayKey } from './dates';
 import { adviceFor, type Lift } from './progress';
@@ -34,6 +35,8 @@ export interface Data {
   v: 1;
   profile: Profile | null;
   units: Units;
+  /** ISO country code, such as PK or GB: picks the restaurants and defaults that fit. Empty until known. */
+  country: string;
   /** daily numbers the user typed in; replaces the formula while set */
   custom: Targets | null;
   /** a goal weight and pace; the targets follow it while set */
@@ -60,7 +63,8 @@ export interface Data {
 }
 
 interface Actions {
-  finishSetup(p: Profile, units: Units, programId: string, style: PlanStyle): void;
+  finishSetup(p: Profile, units: Units, programId: string, style: PlanStyle, country: string): void;
+  setCountry(c: string): void;
   setProfile(p: Profile): void;
   setUnits(u: Units): void;
   setCustom(t: Targets | null): void;
@@ -117,10 +121,14 @@ const DEFAULT_HABITS: Habit[] = [
   { id: 'stretch', name: 'Stretch for 10 minutes' },
 ];
 
+/** worked out once a visit; the country picked in setup replaces it */
+const GUESS = guessCountry();
+
 const initial = (): Data => ({
   v: 1,
   profile: null,
-  units: { weight: 'kg', height: 'cm' },
+  units: unitsFor(GUESS),
+  country: GUESS,
   custom: null,
   goalWeight: null,
   programId: 'full-body',
@@ -137,7 +145,7 @@ const initial = (): Data => ({
   habits: DEFAULT_HABITS,
   weights: [],
   measures: [],
-  planStyle: 'desi',
+  planStyle: isDesi(GUESS) ? 'desi' : 'mixed',
   planGoal: null,
   grocery: [],
 });
@@ -179,13 +187,16 @@ export const useStore = create<State>()(
     (set, get) => ({
       ...initial(),
 
-      finishSetup: (p, units, programId, style) =>
+      finishSetup: (p, units, programId, style, country) =>
         set((s) => ({
-          profile: p, units, programId, nextDay: 0, planStyle: style, planGoal: null,
+          profile: p, units, programId, nextDay: 0, planStyle: style, planGoal: null, country,
+          // creatine isn't advised under 18, so it isn't suggested as a habit
+          habits: p.age < 18 ? s.habits.filter((h) => h.id !== 'creatine') : s.habits,
           weights: s.weights.length ? s.weights : [{ date: dayKey(), kg: p.weightKg }],
         })),
       setProfile: (p) => set({ profile: p }),
       setUnits: (u) => set({ units: u }),
+      setCountry: (c) => set({ country: c }),
       setCustom: (t) => set((s) => ({ custom: t, goalWeight: t ? null : s.goalWeight })),
       setWeightGoal: (g) => set((s) => ({ goalWeight: g, custom: g ? null : s.custom })),
       setProgram: (id) => set({ programId: id, nextDay: 0 }),

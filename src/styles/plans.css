@@ -302,3 +302,11 @@
 .pb-works { flex-basis: 100%; margin-top: 2px; }
 @media (max-width: 559px) { .pb-week { margin-left: 0; } .pb-wd { width: 32px; } }
 @media (max-width: 559px) { .pl-actions .btn { flex: 1 1 100%; justify-content: center; } }
+
+/* importing a plan file */
+.pl-head-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.pl-import-error { margin: -4px 0 14px; color: #9b2c2c; }
+.pl-import-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.pl-import-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.pl-import-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pl-import-list li .small { white-space: nowrap; }

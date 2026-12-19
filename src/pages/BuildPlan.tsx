@@ -7,7 +7,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Icon, Sheet, toast } from '../components/ui';
 import { ExThumb } from '../components/ExerciseDemo';
 import { EX, EXERCISES, GROUPS, searchText, searchWords, type Exercise, type Group } from '../data/exercises';
-import { PROGRAM, type Kit, type Program, type Slot } from '../data/programs';
+import { PROGRAM, type Program, type Slot } from '../data/programs';
+import { MAX_EXERCISES, MAX_SESSIONS, makePlan, planNeeds } from '../lib/planfile';
 import { uid, useStore } from '../lib/store';
 import { plural } from '../lib/format';
 import { estimateMinutes } from './Today';
@@ -18,23 +19,11 @@ import '../styles/plans.css';
 /** on: the days of the week this session falls on, Monday 0; empty when sessions run in turn */
 interface DraftDay { key: string; name: string; slots: Slot[]; on: number[] }
 
-const MAX_DAYS = 7;
-const MAX_SLOTS = 12;
-/** exercises that need a pull-up bar at home */
-const BAR_EX = new Set(['pull-up', 'chin-up', 'hanging-leg-raise', 'hanging-knee-raise', 'dead-hang']);
+const MAX_DAYS = MAX_SESSIONS;
+const MAX_SLOTS = MAX_EXERCISES;
 
 const defaultSlot = (e: Exercise): Slot =>
   e.kind === 'time' ? { ex: e.id, sets: 3, reps: [30, 45] } : e.kind === 'bodyweight' ? { ex: e.id, sets: 3, reps: [8, 15] } : { ex: e.id, sets: 3, reps: [8, 12] };
-
-/** What a plan needs from its exercises: a gym, or at home dumbbells and a pull-up bar. */
-function needsOf(days: DraftDay[]): Kit[] {
-  const ex = days.flatMap((d) => d.slots.map((s) => EX[s.ex])).filter(Boolean);
-  if (ex.some((e) => e.equipment.every((q) => q === 'barbell' || q === 'machine' || q === 'cable'))) return ['gym'];
-  const out: Kit[] = [];
-  if (ex.some((e) => e.equipment.includes('dumbbell') && !e.equipment.includes('bodyweight'))) out.push('dumbbells');
-  if (ex.some((e) => BAR_EX.has(e.id))) out.push('bar');
-  return out;
-}
 
 const fromProgram = (p: Program): DraftDay[] => p.plan.map((d, i) => ({
   key: uid(), name: d.name, slots: d.slots.map((s) => ({ ...s, reps: [s.reps[0], s.reps[1]] as [number, number] })),
@@ -91,22 +80,9 @@ export function BuildPlan() {
     if (problem) return;
     const planId = editing?.id ?? `my-${uid()}`;
     const plan = days.map((d, i) => ({ name: d.name.trim() || `Day ${i + 1}`, slots: d.slots }));
-    const needs = needsOf(days);
     const week: (number | null)[] = Array(7).fill(null);
     days.forEach((d, i) => d.on.forEach((wd) => { week[wd] = i; }));
-    const onDays = week.filter((w) => w !== null).length;
-    const prog: Program = {
-      id: planId,
-      name: name.trim().slice(0, 40),
-      days: tied ? onDays : plan.length,
-      ...(tied ? { week } : {}),
-      where: needs.includes('gym') ? 'Gym' : 'Home',
-      level: 'Your plan',
-      blurb: tied ? `${plural(onDays, 'day')} a week on set days, made by you.` : `${plural(plan.length, 'session')} a week, made by you.`,
-      plan,
-      needs,
-      mine: true,
-    };
+    const prog = makePlan(planId, name, plan, tied ? week : null);
     const s = useStore.getState();
     s.saveProgram(prog);
     if (useNow && (current !== planId || !editing)) s.setProgram(planId);
@@ -130,7 +106,7 @@ export function BuildPlan() {
         <label className="small set-label" htmlFor="pb-name">Plan name</label>
         <input id="pb-name" className="input" value={name} maxLength={40} placeholder="My push, pull and legs" onChange={(e) => setName(e.target.value)} />
         <div className="pb-sum small muted">
-          {plural(days.length, 'session')} · {plural(days.reduce((k, d) => k + d.slots.length, 0), 'exercise')} · {needsOf(days).includes('gym') ? 'needs a gym' : 'works at home'}
+          {plural(days.length, 'session')} · {plural(days.reduce((k, d) => k + d.slots.length, 0), 'exercise')} · {planNeeds(days).includes('gym') ? 'needs a gym' : 'works at home'}
         </div>
       </section>
 

@@ -3,19 +3,20 @@
   A plan's page (/train/plans/:id): every session with its exercises, and buttons to use it, copy it, or set
   starting weights (what the user can lift now, which sets the first session's weights).
 */
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Icon, Sheet, toast } from '../components/ui';
 import { ExThumb, hasDemo } from '../components/ExerciseDemo';
 import { ExerciseSheet } from '../components/workout/ExerciseInfo';
 import { StartingLifts } from '../components/plans/StartingLifts';
 import { PartSets, PlanFit, WeekStrip } from '../components/plans/PlanInsights';
-import { PART_LABEL, daysOfSession, sessionParts, startText, weekOf } from '../lib/body';
+import { PART_LABEL, WD, daysOfSession, sessionParts, startText, weekOf } from '../lib/body';
 import { dayKey } from '../lib/dates';
 import { PROGRAM, PROGRAMS, AIM_LABEL, type Program } from '../data/programs';
 import { EX } from '../data/exercises';
 import { kitText, mainLifts } from '../lib/planfind';
-import { useStore } from '../lib/store';
+import { uid, useStore } from '../lib/store';
+import { downloadPlan, makePlan, readPlanFile, type PlanRead } from '../lib/planfile';
 import { plural } from '../lib/format';
 import { estimateMinutes, repText } from './Today';
 import '../styles/workout.css';
@@ -60,8 +61,35 @@ export function PlanCard({ p, current }: { p: Program; current: boolean }) {
 }
 
 export function PlansPage() {
+  const navigate = useNavigate();
   const mine = useStore((s) => s.myPrograms);
   const current = useStore((s) => s.programId);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState('');
+  const [found, setFound] = useState<Extract<PlanRead, { ok: true }> | null>(null);
+
+  const pick = async (file: File) => {
+    setError('');
+    if (file.size > 512 * 1024) { setError('That file is too big to be a Forkbell plan.'); return; }
+    try {
+      const read = readPlanFile(JSON.parse(await file.text()));
+      if (read.ok) setFound(read);
+      else setError(read.error);
+    } catch {
+      setError('That file could not be read. Pick a .json plan file.');
+    }
+  };
+
+  const add = () => {
+    if (!found) return;
+    const id = `my-${uid()}`;
+    const s = useStore.getState();
+    s.saveProgram(makePlan(id, found.name, found.plan, found.week));
+    s.setProgram(id);
+    setFound(null);
+    toast(`Added ${found.name}. It’s the plan you’re using now.`);
+    navigate(`/train/plans/${id}`);
+  };
   const [where, setWhere] = useState<Where>('all');
   const [days, setDays] = useState<number | null>(null);
   const list = PROGRAMS.filter((p) => (where === 'all' || (where === 'gym') === isGym(p)) && (days == null || p.days === days));
@@ -89,8 +117,23 @@ export function PlansPage() {
       <section className="pl-section" aria-labelledby="pl-mine">
         <div className="pl-section__head">
           <h2 id="pl-mine">Your plans</h2>
-          {mine.length > 0 && <Link className="btn btn--ghost btn--sm" to="/train/build"><Icon name="plus" size="sm" />Build a plan</Link>}
+          <div className="pl-head-actions">
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => fileRef.current?.click()}><Icon name="upload" size="sm" />Import a plan</button>
+            {mine.length > 0 && <Link className="btn btn--ghost btn--sm" to="/train/build"><Icon name="plus" size="sm" />Build a plan</Link>}
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void pick(f);
+            }}
+          />
         </div>
+        {error && <p className="small pl-import-error" role="alert">{error}</p>}
         <div className="pl-grid">
           {mine.map((p) => <PlanCard key={p.id} p={p} current={p.id === current} />)}
           <Link to="/train/build" className={`pl-new${mine.length ? '' : ' pl-new--row'}`}>
@@ -123,6 +166,44 @@ export function PlansPage() {
           </div>
         )}
       </section>
+
+      <Sheet
+        open={!!found}
+        onClose={() => setFound(null)}
+        title="Add this plan?"
+        footer={
+          <div className="pl-import-foot">
+            <button type="button" className="btn btn--ghost" onClick={() => setFound(null)}>Cancel</button>
+            <button type="button" className="btn btn--primary" onClick={add}>Add and use it</button>
+          </div>
+        }
+      >
+        {found && (
+          <div className="stack">
+            <p><b>{found.name}</b></p>
+            <p className="small muted">
+              {found.week
+                ? `${plural(found.plan.length, 'session')} on set days, ${plural(found.week.filter((w) => w !== null).length, 'day')} a week.`
+                : `${plural(found.plan.length, 'session')}, done in turn.`}{' '}
+              It is added to your plans; your log and other plans stay as they are.
+            </p>
+            <ul className="pl-import-list">
+              {found.plan.map((d, i) => {
+                const on = (found.week ?? []).flatMap((w, wd) => (w === i ? [WD[wd]] : []));
+                return (
+                  <li key={i}>
+                    <b>{d.name}</b>
+                    <span className="small muted">{on.length ? `${on.join(', ')} · ` : ''}{plural(d.slots.length, 'exercise')}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            {found.skipped.length > 0 && (
+              <p className="small muted">Left out, as they are not in the exercise library: {found.skipped.join(', ')}.</p>
+            )}
+          </div>
+        )}
+      </Sheet>
     </div>
   );
 }
@@ -195,6 +276,7 @@ export function PlanDetail() {
         {p.mine ? (
           <>
             <Link className="btn btn--line btn--lg" to={`/train/build/${p.id}`}><Icon name="edit" size="sm" />Edit</Link>
+            <button type="button" className="btn btn--ghost btn--lg" onClick={() => { downloadPlan(p); toast('Plan saved as a file. Import it on any device in Plans.'); }}><Icon name="download" size="sm" />Save as a file</button>
             <button type="button" className="btn btn--ghost btn--lg" onClick={() => setConfirmDelete(true)}><Icon name="trash" size="sm" />Delete</button>
           </>
         ) : (

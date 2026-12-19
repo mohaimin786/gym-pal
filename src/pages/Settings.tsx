@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Icon, NumField, PageHead, Segmented, Sheet, toast } from '../components/ui';
 import type { IconName } from '../components/icons';
 import { snapshot, useStore, type Data, type Habit } from '../lib/store';
+import { isPlanFile } from '../lib/planfile';
 import { COUNTRIES, inCountry, menuCountry } from '../lib/region';
 import { ACTIVITY, BMI_BAND_LABEL, GOALS, MAX_AGE, MIN_AGE, TEEN_CUT_BMI, bmiBand, bmiOf, effectiveGoal, isUnder18, type Profile, type Sex } from '../lib/calc';
 import type { Goal } from '../data/recipes';
@@ -404,6 +405,7 @@ function BackupCard() {
     if (file.size > 20 * 1024 * 1024) { setError('That file is too big to be a Forkbell backup.'); return; }
     try {
       const raw = JSON.parse(await file.text()) as Partial<Data>;
+      if (isPlanFile(raw)) { setError('That is a plan file, not a backup. Add it on the Plans page, with Import a plan.'); return; }
       if (raw?.v !== 1 || !Array.isArray(raw.sessions) || !Array.isArray(raw.food) || !Array.isArray(raw.weights)) {
         setError('That file is not a Forkbell backup. Pick the .json file you downloaded here.');
         return;

@@ -161,6 +161,26 @@
   .gp-pair__now { color: var(--accent); }
   @media (max-width: 767px) { .gp-pair { margin-top: var(--s-5); } }
 
+  /* a phone scrolls: a section that holds little is as tall as its words, not a screen of empty ground
+     (a section whose photograph or frame fills it, or one in two groups, keeps its screens) */
+  @media (max-width: 639px) {
+    main > .section:not(.g2, .g2m):not(:has(.fill)), #method { min-height: 0; }
+  }
+
+  /* the progress tabs stay on one row: where their column is too narrow for the long names (a phone,
+     or the narrow column of a 1024px screen) each tab says it in a word or two */
+  /* on a phone the food cards sit right under the words, not centred in a screen of empty ground */
+  @media (max-width: 639px) {
+    #foods { min-height: 0; }
+    #foods > .wrap > .fill { flex: none; margin-top: 40px; }
+  }
+  /* the dark progress screens: their small grey labels at 4.5:1 or better on the dark card */
+  #progress :where(.ui) { --u-muted: color-mix(in oklab, var(--u-ink) 66%, var(--u-bg)); }
+
+  #progress .span-5:has(> .tabs) { container-type: inline-size; }
+  .tab__s { display: none; }
+  @container (max-width: 440px) { #progress .tab__l { display: none; } #progress .tab__s { display: inline; } }
+
   /* the halo section is a one-column grid: hold the column to the page so the moving exercise row cannot widen it */
   .section.bg-halo { grid-template-columns: minmax(0, 1fr); }
   #programs .wrap > * { min-width: 0; }
@@ -175,6 +195,11 @@
   }
   .faq.faq--fold details[open] summary::after { background-size: 14px 1.5px, 1.5px 0; }
   .faq.faq--fold summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+  /* the whole row opens its answer, not only its line of words: the question's tap area runs to the row's rules */
+  .faq.faq--fold summary { position: relative; }
+  .faq.faq--fold summary::before { content: ""; position: absolute; inset: calc(-1 * var(--s-5)) 0; }
+  .faq.faq--fold details[open] summary::before { bottom: calc(-1 * var(--s-2)); }
+  .faq.faq--fold > details:first-child summary::before { top: 0; }
   .faq.faq--fold details[open] > p { animation: gp-faq-in 0.25s ease both; }
   @keyframes gp-faq-in { from { opacity: 0; transform: translateY(-4px); } }
   @media (prefers-reduced-motion: reduce) { .faq.faq--fold details[open] > p { animation: none; } .faq.faq--fold summary::after { transition: none; } }
@@ -271,7 +296,7 @@
         <p class="hero__proof">Free, with no sign-up. Sign in with Google to sync your devices.</p>
         <dl class="stats gp-stats">
           <div><dt>programs</dt><dd class="t-stat" data-m-count>22</dd></div>
-          <div><dt>exercises</dt><dd class="t-stat" data-m-count>104</dd></div>
+          <div><dt>exercises</dt><dd class="t-stat" data-m-count>164</dd></div>
           <div><dt>foods</dt><dd class="t-stat" data-m-count>965</dd></div>
           <div><dt>recipes</dt><dd class="t-stat" data-m-count>46</dd></div>
         </dl>
@@ -522,9 +547,9 @@
             <p>Each one fills in from what you log.</p>
           </div>
           <div class="tabs" role="tablist" aria-label="Progress">
-            <button class="tab" role="tab" aria-selected="true" aria-controls="tab-1 screen-1" id="t-1">Track body weight</button>
-            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-2 screen-2" id="t-2">Check your bests</button>
-            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-3 screen-3" id="t-3">Keep a streak</button>
+            <button class="tab" role="tab" aria-selected="true" aria-controls="tab-1 screen-1" id="t-1"><span class="tab__l">Track body weight</span><span class="tab__s">Weight</span></button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-2 screen-2" id="t-2"><span class="tab__l">Check your bests</span><span class="tab__s">Best lifts</span></button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-3 screen-3" id="t-3"><span class="tab__l">Keep a streak</span><span class="tab__s">Streaks</span></button>
           </div>
           <div role="tabpanel" id="tab-1" aria-labelledby="t-1" class="stack-4">
             <p>Weigh in each morning. A 7-day average smooths out the daily ups and downs.</p>

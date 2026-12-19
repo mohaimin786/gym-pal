@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { useWidth } from './ui';
 import { addDays, dayMonth, shortDay, weekdayLetter, fromKey, daysBetween } from '../lib/dates';
-import { liftW, n0, nd, toUnitW, type WeightUnit } from '../lib/format';
+import { liftW, oneRmW, n0, nd, toUnitW, type WeightUnit } from '../lib/format';
 import { weekdayOf } from '../lib/body';
 import type { LiftPoint } from '../lib/history';
 
@@ -258,7 +258,7 @@ export function LiftChart({ points, unit, name }: { points: LiftPoint[]; unit: W
           width={W}
           height={H}
           role="img"
-          aria-label={`${name}, estimated one-rep max on ${points.length} days from ${dayMonth(from)} to ${dayMonth(to)}, now ${liftW(last.e1rm, unit)} ${unit}`}
+          aria-label={`${name}, estimated one-rep max on ${points.length} days from ${dayMonth(from)} to ${dayMonth(to)}, now ${oneRmW(last.e1rm, unit)} ${unit}`}
           onPointerMove={(e) => {
             const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
             setHover(nearest(e.clientX - r.left));
@@ -279,14 +279,14 @@ export function LiftChart({ points, unit, name }: { points: LiftPoint[]; unit: W
           {points.map((p) => (
             <circle key={p.date} className="pt" cx={x(p.date)} cy={y(toUnitW(p.e1rm, unit))} r={4} />
           ))}
-          <text className="ref-text" x={x(last.date) + 10} y={y(toUnitW(last.e1rm, unit)) + 4}>{liftW(last.e1rm, unit)} {unit}</text>
+          <text className="ref-text" x={x(last.date) + 10} y={y(toUnitW(last.e1rm, unit)) + 4}>{oneRmW(last.e1rm, unit)} {unit}</text>
           <rect x={m.l} y={m.t} width={pw} height={ph} fill="transparent" />
         </svg>
       )}
       {hp && (
         <div className="tip" style={{ left: x(hp.date), top: y(toUnitW(hp.e1rm, unit)) }}>
           <span className="muted">{shortDay(hp.date)}</span>
-          <b>{liftW(hp.e1rm, unit)} {unit}</b>
+          <b>{oneRmW(hp.e1rm, unit)} {unit}</b>
           <div className="k"><i />Estimated one-rep max</div>
           <div className="k" style={{ marginTop: 2 }}>Best set {set(hp)}</div>
         </div>
@@ -300,7 +300,7 @@ export function LiftChart({ points, unit, name }: { points: LiftPoint[]; unit: W
               <tr key={p.date}>
                 <td>{fromKey(p.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</td>
                 <td className="r">{set(p)}</td>
-                <td className="r">{liftW(p.e1rm, unit)} {unit}</td>
+                <td className="r">{oneRmW(p.e1rm, unit)} {unit}</td>
               </tr>
             ))}
           </tbody>

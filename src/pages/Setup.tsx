@@ -91,7 +91,7 @@ export function Setup() {
   return (
     <div className="setup">
       <header className="setup__top">
-        <a className="brand" href="/" style={{ padding: 0 }}><Mark />Forkbell</a>
+        <a className="brand" href="/"><Mark />Forkbell</a>
         <div className="row">
           <span className="setup__step">Step {step + 1} of {STEPS.length}</span>
           <div className="setup__bar" aria-hidden="true">{STEPS.map((s, i) => <i key={s} className={i <= step ? 'on' : ''} />)}</div>

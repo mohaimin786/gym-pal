@@ -84,9 +84,10 @@ export function weekOf(p: Program): (number | null)[] {
 /** Monday is 0, from a yyyy-mm-dd key. */
 export const weekdayOf = (key: string) => (new Date(`${key}T12:00:00`).getDay() + 6) % 7;
 
-/** The days of the week a session falls on, in a plan tied to days of the week: "Monday and Thursday". */
-export function daysOfSession(p: Program, i: number): string {
-  const days = (p.week ?? []).flatMap((w, d) => (w === i ? [WEEKDAYS[d]] : []));
+/** The days of the week a session falls on, in a plan tied to days of the week: "Monday and Thursday", or "Mon and Thu" when short. */
+export function daysOfSession(p: Program, i: number, short = false): string {
+  const names = short ? WD : WEEKDAYS;
+  const days = (p.week ?? []).flatMap((w, d) => (w === i ? [names[d]] : []));
   return days.length < 2 ? days.join('') : `${days.slice(0, -1).join(', ')} and ${days[days.length - 1]}`;
 }
 

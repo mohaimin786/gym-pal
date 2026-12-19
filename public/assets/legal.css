@@ -50,3 +50,5 @@
 .legal-foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
 .legal-foot nav { display: flex; gap: 18px; }
 .legal-foot a { color: inherit; }
+/* footer links: the same words, a thumb-sized tap area (the negative margin keeps the line where it was) */
+@media (pointer: coarse), (max-width: 559px) { .legal-foot nav a { display: inline-block; padding-block: 11px; margin-block: -11px; } }

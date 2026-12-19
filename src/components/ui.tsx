@@ -250,3 +250,18 @@ export function useTick(on: boolean, ms = 1000) {
     return () => window.clearInterval(t);
   }, [on, ms]);
 }
+
+/**
+ * A line of short facts joined by dots: "1.25 servings · 27 g protein · 15 min". Each short fact stays on one line,
+ * so a wrap falls between facts and never splits "24 g" from "protein". A long fact may still wrap inside itself.
+ */
+export function Facts({ items, className }: { items: (string | false | null | undefined)[]; className?: string }) {
+  const xs = items.filter((x): x is string => !!x);
+  return (
+    <span className={className ? `facts ${className}` : 'facts'}>
+      <span className="facts__in">
+        {xs.map((x, i) => <span key={i} className={x.length <= 28 ? 'facts__i' : 'facts__i facts__i--long'}>{x}</span>)}
+      </span>
+    </span>
+  );
+}

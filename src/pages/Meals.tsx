@@ -4,7 +4,7 @@
 */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Icon, PageHead, Segmented, Sheet, Tick, toast } from '../components/ui';
+import { Facts, Icon, PageHead, Segmented, Sheet, Tick, toast } from '../components/ui';
 import { FoodThumb } from '../components/FoodThumb';
 import { Preview } from '../components/AddFood';
 import { MacroBars } from '../components/viz';
@@ -134,7 +134,7 @@ function PlanTab({ days, note, goal, myGoal, onGoal, onStyle, onOpen }: {
                     <FoodThumb kind="recipe" size={44} />
                     <span className="item__main">
                       <span className="item__title">{r.name}</span>
-                      <span className="item__sub">{servings(n)} · {n0(m.p)} g protein · {r.minutes} min</span>
+                      <Facts className="item__sub" items={[servings(n), `${n0(m.p)} g protein`, `${r.minutes} min`]} />
                     </span>
                     <span className="item__end"><b className="num">{n0(m.kcal)}</b> <span className="tiny muted">kcal</span></span>
                     <Icon name="right" size="sm" className="soft" />
@@ -187,7 +187,7 @@ function RecipesTab({ onOpen }: { onOpen: (r: Recipe) => void }) {
               <FoodThumb kind="recipe" size={44} />
               <span className="item__main">
                 <span className="item__title">{r.name}</span>
-                <span className="item__sub">{r.desi ? 'Desi · ' : ''}{r.meals.map(mealLabel).join(', ')} · {r.minutes} min · {n0(m.p)} g protein</span>
+                <Facts className="item__sub" items={[r.desi && 'Desi', r.meals.map(mealLabel).join(', '), `${r.minutes} min`, `${n0(m.p)} g protein`]} />
               </span>
               <span className="item__end"><b className="num">{n0(m.kcal)}</b> <span className="tiny muted">kcal</span></span>
               <Icon name="right" size="sm" className="soft" />

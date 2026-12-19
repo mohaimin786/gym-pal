@@ -119,7 +119,6 @@ export function PlansPage() {
           <h2 id="pl-mine">Your plans</h2>
           <div className="pl-head-actions">
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => fileRef.current?.click()}><Icon name="upload" size="sm" />Import a plan</button>
-            {mine.length > 0 && <Link className="btn btn--ghost btn--sm" to="/train/build"><Icon name="plus" size="sm" />Build a plan</Link>}
           </div>
           <input
             ref={fileRef}
@@ -139,7 +138,7 @@ export function PlansPage() {
           <Link to="/train/build" className={`pl-new${mine.length ? '' : ' pl-new--row'}`}>
             <span className="pl-new__ico"><Icon name="plus" /></span>
             <span className="pl-new__text"><b>Build your own</b><span>Pick the days, the exercises, the sets and the reps.</span></span>
-            {!mine.length && <Icon name="right" size="sm" />}
+            <Icon name="right" size="sm" className="pl-new__go" />
           </Link>
         </div>
       </section>
@@ -272,7 +271,7 @@ export function PlanDetail() {
         ) : (
           <button type="button" className="btn btn--primary btn--lg" onClick={use}>Use this plan<Icon name="right" size="sm" /></button>
         )}
-        {asks && <button type="button" className="btn btn--line btn--lg" onClick={() => setLiftsOpen(true)}>Set starting weights</button>}
+        {asks && <button type="button" className="btn btn--line btn--lg" onClick={() => setLiftsOpen(true)}>Starting weights</button>}
         {p.mine ? (
           <>
             <Link className="btn btn--line btn--lg" to={`/train/build/${p.id}`}><Icon name="edit" size="sm" />Edit</Link>

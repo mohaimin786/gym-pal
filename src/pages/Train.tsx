@@ -26,6 +26,19 @@ const LINKS: { to: string; icon: IconName; tone: string; title: string; note: st
 ];
 
 
+/** as many exercise names as fit one phone line (about 30 letters), then "+N more", so no row ends in a cut-off name */
+function fitNames(names: string[], budget = 30) {
+  const out: string[] = [];
+  let len = 0;
+  for (const n of names) {
+    const add = (out.length ? 2 : 0) + n.length;
+    if (out.length && len + add > budget) break;
+    out.push(n); len += add;
+  }
+  const rest = names.length - out.length;
+  return out.join(', ') + (rest ? `, +${rest} more` : '');
+}
+
 export function Train() {
   const navigate = useNavigate();
   const nextDay = useStore((s) => s.nextDay);
@@ -125,7 +138,7 @@ export function Train() {
         </div>
         <div className="eyebrow wk-hero__eyebrow">
           {day !== next ? 'Another session' : up.rest ? `Rest day today · next: ${up.when}` : up.when === 'Today' ? 'Today' : up.when ? `Next: ${up.when}` : 'Next session'}
-          {' · '}{program.week ? daysOfSession(program, day) : `${day + 1} of ${n}`}
+          {' · '}{program.week ? daysOfSession(program, day, true) : `${day + 1} of ${n}`}
         </div>
         <h2 id="wk-hero-title" className="session__title">{plan.name}</h2>
         <div className="session__meta">About {estimateMinutes(plan.slots)} min · {plan.slots.length} exercises · {sets} sets</div>
@@ -162,7 +175,7 @@ export function Train() {
           </span>
           <span className="wk-hrow__main">
             <span className="wk-hrow__title">{s.name}<span className="sr-only">, {longDay(k)}</span></span>
-            <span className="wk-hrow__sub">{names.slice(0, 3).join(', ')}{names.length > 3 ? `, +${names.length - 3} more` : ''}</span>
+            <span className="wk-hrow__sub">{fitNames(names)}</span>
           </span>
           <span className="wk-hrow__end">
             {nb > 0 && <span className="pill pill--accent"><Icon name="trophy" size="sm" />{nb} new {nb === 1 ? 'best' : 'bests'}</span>}

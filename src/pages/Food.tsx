@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Icon, toast } from '../components/ui';
+import { Facts, Icon, toast } from '../components/ui';
 import { CalorieBars } from '../components/charts';
 import { MacroBars, Ring } from '../components/viz';
 import { AddFood, mealNow } from '../components/AddFood';
@@ -108,8 +108,8 @@ export function FoodPage() {
                     <li key={e.id} className="item entry">
                       <FoodThumb food={e.foodId ? FOOD[e.foodId] ?? myFoods.find((f) => f.id === e.foodId) : null} kind={e.recipeId ? 'recipe' : 'quick'} size={36} />
                       <span className="item__main">
-                        <span className="item__title ellipsis">{e.name}</span>
-                        <span className="item__sub ellipsis">{e.detail} · {n0(e.p)} g protein</span>
+                        <span className="item__title clamp2">{e.name}</span>
+                        <Facts className="item__sub" items={[e.detail, `${n0(e.p)} g protein`]} />
                       </span>
                       <span className="item__end"><b className="num">{n0(e.kcal)}</b> <span className="tiny muted">kcal</span></span>
                       <button type="button" className="btn btn--ghost btn--icon btn--sm entry__rm" aria-label={`Remove ${e.name}`} onClick={() => remove(e.id)}><Icon name="trash" size="sm" /></button>

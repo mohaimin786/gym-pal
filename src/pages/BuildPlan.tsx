@@ -117,22 +117,37 @@ export function BuildPlan() {
               <span className="pb-day__n">{String(i + 1).padStart(2, '0')}</span>
               <label className="sr-only" htmlFor={`pb-day-${d.key}`}>Session {i + 1} name</label>
               <input id={`pb-day-${d.key}`} className="input pb-day__name" value={d.name} maxLength={30} placeholder={`Day ${i + 1}`} onChange={(e) => patchDay(i, { name: e.target.value })} />
-              <span className="pb-day__time small muted">{d.slots.length ? `about ${estimateMinutes(d.slots)} min` : ''}</span>
               {days.length > 1 && <button type="button" className="btn btn--ghost btn--icon btn--sm" aria-label={`Remove ${d.name || `session ${i + 1}`}`} onClick={() => removeDay(i)}><Icon name="trash" size="sm" /></button>}
             </div>
             <div className="pb-week" role="group" aria-label={`Days of the week for ${d.name || `session ${i + 1}`}`}>
-              <span className="pb-week__label small muted">Days</span>
-              {WD.map((w, wd) => {
-                const on = d.on.includes(wd);
-                const other = !on && days.some((x) => x.on.includes(wd));
-                return (
-                  <button key={w} type="button" className={`pb-wd${on ? ' is-on' : other ? ' is-other' : ''}`} aria-pressed={on} aria-label={WEEKDAYS[wd]} onClick={() => toggleDay(i, wd)}>
-                    {w.slice(0, 2)}
-                  </button>
-                );
-              })}
-              {d.slots.length > 0 && <span className="pb-works small muted">Works {partsText(sessionParts(d)).toLowerCase()}</span>}
+              <div className="pb-week__top small">
+                <span className="pb-week__label">Days of the week</span>
+                {!tied ? <span className="muted">Optional</span> : !d.on.length && <span className={tried ? 'pb-problem' : 'muted'}>None picked yet</span>}
+              </div>
+              <div className="pb-week__days">
+                {WD.map((w, wd) => {
+                  const on = d.on.includes(wd);
+                  const owner = on ? i : days.findIndex((x) => x.on.includes(wd));
+                  const other = owner >= 0 && !on;
+                  return (
+                    <button
+                      key={w}
+                      type="button"
+                      className={`pb-wd${on ? ' is-on' : other ? ' is-other' : ''}`}
+                      aria-pressed={on}
+                      aria-label={other ? `${WEEKDAYS[wd]}, now on ${days[owner].name || `session ${owner + 1}`}` : WEEKDAYS[wd]}
+                      onClick={() => toggleDay(i, wd)}
+                    >
+                      <span>{w.slice(0, 2)}<span className="pb-wd__3">{w.slice(2)}</span></span>
+                      {other && <small className="pb-wd__by">{String(owner + 1).padStart(2, '0')}</small>}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+            {d.slots.length > 0 && (
+              <p className="pb-works small muted">Works {partsText(sessionParts(d)).toLowerCase()} · about {estimateMinutes(d.slots)} min</p>
+            )}
 
             {d.slots.length ? (
               <ul className="pb-slots">

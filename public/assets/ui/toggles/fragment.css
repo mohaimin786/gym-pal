@@ -17,6 +17,7 @@
   background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 0 0 0.5px rgb(0 0 0 / 0.08);
   transition: transform 300ms var(--u-spring);
 }
+.ui-switch::before { content: ""; position: absolute; inset: -12px -8px; }   /* a 48 x 44 tap area round the small switch */
 .ui-switch.is-on { background: var(--u-ink); box-shadow: none; }
 .ui-switch.is-on i { transform: translateX(12px); background: var(--u-bg); }
 /* the row that just changed carries the one accent touch */

@@ -11,7 +11,7 @@ import { programById, useStore } from '../lib/store';
 import { EX } from '../data/exercises';
 import { activeDays, bests, liftHistory, liftsDone, setsByDay, weightTrend } from '../lib/history';
 import { addDays, dayKey, dayMonth, daysBetween, relDay, relDayIn } from '../lib/dates';
-import { bodyW, fromUnitW, liftW, nd, toUnitW } from '../lib/format';
+import { bodyW, fromUnitW, liftW, oneRmW, nd, toUnitW } from '../lib/format';
 import { GOAL_CLOSE_KG, isUnder18 } from '../lib/calc';
 import { MEASURE_PARTS, PART_NAME, WAIST_SOURCE, byPart, fromUnitL, lengthText, lengthUnit, toUnitL, waistToHeight } from '../lib/measures';
 import { weekdayOf } from '../lib/body';
@@ -193,7 +193,7 @@ function StrengthCard() {
           </div>
           <div className="stats pg-stats">
             <Stat label="Best set" value={b ? liftW(b.w, unit) : '–'} unit={b ? unit : undefined} note={b ? `For ${b.r} ${b.r === 1 ? 'rep' : 'reps'}, ${relDayIn(b.date)}` : undefined} />
-            <Stat label="Estimated one-rep max" value={lastP ? liftW(lastP.e1rm, unit) : '–'} unit={unit} note={b ? `Best ever ${liftW(b.e1rm, unit)} ${unit}` : undefined} />
+            <Stat label="Estimated one-rep max" value={lastP ? oneRmW(lastP.e1rm, unit) : '–'} unit={unit} note={b ? `Best ever ${oneRmW(b.e1rm, unit)} ${unit}` : undefined} />
             <Stat
               label={firstP ? `Since ${dayMonth(firstP.date)}` : 'Change'}
               value={gain == null ? '–' : signed(toUnitW(gain, unit))}
@@ -217,7 +217,7 @@ function StrengthCard() {
                     <tr key={l.ex}>
                       <td>{name(l.ex)}</td>
                       <td className="r">{liftW(x.w, unit)} {unit} × {x.r}</td>
-                      <td className="r">{liftW(x.e1rm, unit)} {unit}</td>
+                      <td className="r">{oneRmW(x.e1rm, unit)} {unit}</td>
                       <td className="r">{dayMonth(x.date)}</td>
                     </tr>
                   ) : null;

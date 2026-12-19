@@ -5,7 +5,7 @@
   for each serving, and say which.
 */
 import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Empty, Icon, NumField, Segmented, Sheet } from './ui';
+import { Empty, Facts, Icon, NumField, Segmented, Sheet } from './ui';
 import type { IconName } from './icons';
 import { FoodThumb } from './FoodThumb';
 import { BRAND, BRANDS, type Brand, type Country } from '../data/restaurants';
@@ -294,14 +294,14 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
   if (tab === 'search' && food && m) {
     footer = (
       <>
-        <button type="button" className="btn btn--line btn--lg" style={{ flex: 'none' }} onClick={() => setFood(null)}><Icon name="left" size="sm" />Back</button>
+        <button type="button" className="btn btn--line btn--lg sheet__back" aria-label="Back" onClick={() => setFood(null)}><Icon name="left" size="sm" /><span>Back</span></button>
         <button type="button" className="btn btn--primary btn--lg" disabled={amount <= 0} onClick={() => log({ name: food.name, detail, m, foodId: food.id })}>Add to {mealLabel(meal).toLowerCase()} · {n0(m.kcal)} kcal</button>
       </>
     );
   } else if (tab === 'recipes' && recipe && rTotal) {
     footer = (
       <>
-        <button type="button" className="btn btn--line btn--lg" style={{ flex: 'none' }} onClick={() => setRecipe(null)}><Icon name="left" size="sm" />Back</button>
+        <button type="button" className="btn btn--line btn--lg sheet__back" aria-label="Back" onClick={() => setRecipe(null)}><Icon name="left" size="sm" /><span>Back</span></button>
         <button type="button" className="btn btn--primary btn--lg" disabled={!portions} onClick={() => log({ name: recipe.name, detail: `${nd(portions ?? 0, 2)} ${portions === 1 ? 'serving' : 'servings'}`, m: rTotal, recipeId: recipe.id })}>Add · {n0(rTotal.kcal)} kcal</button>
       </>
     );
@@ -510,7 +510,7 @@ export function AddFood({ open, onClose, date, meal: firstMeal }: { open: boolea
                 <button key={r.id} type="button" className="food-result" onClick={() => { setRecipe(r); setPortions(1); }}>
                   <span className="item__main">
                     <span className="item__title">{r.name}</span>
-                    <span className="item__sub">{r.desi ? 'Desi · ' : ''}{r.minutes} min · {n0(ps.p)} g protein</span>
+                    <Facts className="item__sub" items={[r.desi && 'Desi', `${r.minutes} min`, `${n0(ps.p)} g protein`]} />
                   </span>
                   <span className="item__end"><b className="num">{n0(ps.kcal)}</b> <span className="tiny muted">kcal</span></span>
                   <Icon name="right" size="sm" className="soft" />

@@ -102,7 +102,7 @@ export function Today() {
                 {s.active ? 'Session in progress' : up.rest ? `Rest day today · next: ${up.when}` : up.when === 'Today' ? 'Today' : up.when ? `Next: ${up.when}` : 'Next session'}
               </div>
               <h2 className="session__title">{s.active ? s.active.name : next.name}</h2>
-              <div className="session__meta">{program.name} · {program.week ? daysOfSession(program, dayIndex) : `day ${dayIndex + 1} of ${program.plan.length}`}</div>
+              <div className="session__meta">{program.name} · {program.week ? daysOfSession(program, dayIndex, true) : `day ${dayIndex + 1} of ${program.plan.length}`}</div>
             </div>
             <Link className="btn btn--ghost btn--sm session__more" to="/train">All sessions</Link>
           </div>
@@ -148,7 +148,7 @@ export function Today() {
               );
             })}
           </ul>
-          <Link to="/targets" className="small muted" style={{ display: 'inline-block', marginTop: 12 }}>How your targets are worked out</Link>
+          <Link to="/targets" className="small muted td-why">How your targets are worked out</Link>
         </section>
 
         {/* water */}

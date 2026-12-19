@@ -312,7 +312,7 @@
 .dg[data-tier="c"] .dg-node--core-pill .dg-ic { width: 17px; height: 17px; }
 .dg[data-tier="c"] .dg-node:is(.dg-node--core, .dg-node--core-pill)::before,
 .dg[data-tier="c"] .dg-node:is(.dg-node--core, .dg-node--core-pill)::after { inset: -5px; border-radius: calc(var(--dg-r) + 11px); }
-.dg[data-tier="c"] .dg-cap { font-size: 11.5px; line-height: 14px; top: calc(100% + 5px); max-width: 92px; white-space: normal; text-wrap: balance; }
+.dg[data-tier="c"] .dg-cap { font-size: 12px; line-height: 15px; top: calc(100% + 5px); width: max-content; max-width: 96px; white-space: normal; text-wrap: balance; }
 .dg[data-tier="c"] .dg-node--group { padding: 8px; gap: 6px; border-radius: calc(var(--dg-r) + 6px); }
 .dg[data-tier="c"] .dg-group__grid { gap: 6px; }
 .dg[data-tier="c"] .dg-node--system { --dg-sys-w: 248px; }

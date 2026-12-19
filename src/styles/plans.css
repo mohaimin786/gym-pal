@@ -33,7 +33,7 @@
 .pl-card__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .pl-card__days { display: inline-flex; align-items: baseline; gap: 4px; }
 .pl-card__days b { font-size: 26px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.pl-card__days small { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.pl-card__days small { font: 500 12px/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
 .pl-card__top .pill .icon { width: 13px; height: 13px; }
 .pl-card__name { margin-top: 4px; font-size: 18px; letter-spacing: -0.02em; }
 .pl-card__blurb { font-size: 13.5px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -59,6 +59,14 @@
 .pl-new--row .pl-new__ico { margin-bottom: 0; flex: none; }
 .pl-new--row .pl-new__text { flex: 1; min-width: 0; }
 .pl-new--row > .icon:last-child { color: var(--soft); flex: none; }
+.pl-new:not(.pl-new--row) .pl-new__go { display: none; }
+/* phones, one plan per row: a full-height empty card is mostly air, so it becomes a slim row */
+@media (max-width: 559px) {
+  .pl-new { min-height: 0; flex-direction: row; align-items: center; gap: 14px; padding: 16px 18px; }
+  .pl-new .pl-new__ico { margin-bottom: 0; flex: none; }
+  .pl-new .pl-new__text { flex: 1; min-width: 0; }
+  .pl-new:not(.pl-new--row) .pl-new__go { display: block; color: var(--soft); flex: none; }
+}
 @media (hover: hover) { .pl-new:hover { border-color: var(--accent); background: color-mix(in oklab, var(--tint) 40%, transparent); } }
 
 /* ---------- one plan ---------- */
@@ -67,7 +75,6 @@
 .pl-pills .pill { display: inline-flex; align-items: center; gap: 5px; }
 .pl-pills .pill .icon { width: 13px; height: 13px; }
 .pl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: -4px 0 0; }
-@media (max-width: 559px) { .pl-actions > :first-child { flex: 1 1 100%; justify-content: center; } }
 .pl-sum { margin: 22px 0 12px; }
 .pl-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
 .pl-day { padding: 18px 20px 10px; }
@@ -85,6 +92,7 @@
 .pl-row .demo--none { display: grid; place-items: center; color: var(--soft); }
 .pl-row__main b { display: block; font-weight: 600; font-size: 14.5px; transition: color 160ms var(--ease); }
 .pl-row__main small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 389px) { .pl-row__main small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; } }
 .pl-row__sr { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
 @media (hover: hover) { .pl-row:hover .pl-row__main b { color: var(--accent-text); } }
 .pl-sheet-foot { display: flex; justify-content: flex-end; gap: 10px; }
@@ -92,7 +100,7 @@
 /* ---------- starting weights (components/plans/StartingLifts.tsx) ---------- */
 .pl-lifts__list { list-style: none; margin: 0; padding: 0; }
 .pl-lifts__head, .pl-lift { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.9fr); align-items: center; gap: 14px; }
-.pl-lifts__head { padding: 0 0 8px; font: 500 11px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); border-bottom: 1px solid var(--line); }
+.pl-lifts__head { padding: 0 0 8px; font: 500 12px/1.2 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--soft); border-bottom: 1px solid var(--line); }
 .pl-lift { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .pl-lift__ex { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .pl-lift__ex b { display: block; font-weight: 600; font-size: 14.5px; }
@@ -122,7 +130,7 @@
 .pf-bar i.done { background: color-mix(in oklab, var(--accent) 55%, var(--surface)); }
 .pf-bar i.on { background: var(--accent); }
 .pf-q { padding: 24px; }
-.pf-q__n { font: 500 11.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.pf-q__n { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
 .pf-q__title { margin: 10px 0 18px; font-size: clamp(22px, 1.2vw + 16px, 26px); line-height: 1.15; letter-spacing: -0.025em; }
 .pf-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 10px; }
 .pf-num {
@@ -130,7 +138,7 @@
   box-shadow: inset 0 0 0 1px var(--line); transition: background-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 140ms var(--ease);
 }
 .pf-num b { font-size: 28px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.pf-num small { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.pf-num small { font: 500 12px/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
 .pf-num[aria-checked="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
 .pf-num[aria-checked="true"] small { color: rgb(246 240 235 / 0.7); }
 .pf-num:active { transform: scale(0.97); }
@@ -166,7 +174,6 @@
 .pb-day__n { font: 500 12px/1 var(--mono); color: var(--soft); min-width: 20px; }
 .pb-day__name { flex: 1 1 auto; min-width: 0; height: 40px; border-color: transparent; background: transparent; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; padding-left: 8px; margin-left: -8px; }
 .pb-day__name:hover, .pb-day__name:focus { border-color: var(--line-2); background: var(--surface); }
-.pb-day__time { white-space: nowrap; }
 .pb-slots { list-style: none; margin: 10px 0 0; padding: 0; }
 .pb-slot { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .pb-slot .demo--thumb { width: 48px; border-radius: 10px; }
@@ -230,10 +237,10 @@
   background: var(--surface); box-shadow: var(--shadow); border: 1px solid transparent;
 }
 .pl-week__days li.is-rest { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
-.pl-week__wd { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
+.pl-week__wd { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
 .pl-week__days b { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--ink); text-wrap: pretty; }
 .pl-week__days li.is-rest b { color: var(--muted); font-weight: 500; }
-.pl-week__n { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 500; color: var(--accent-text); }
+.pl-week__n { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; color: var(--accent-text); }
 @media (max-width: 759px) {
   .pl-week__days { grid-template-columns: 1fr; gap: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow); border: 1px solid transparent; padding: 4px 16px; }
   .pl-week__days li { grid-template-columns: 44px minmax(0, 1fr); align-items: baseline; min-height: 0; padding: 11px 0; border-radius: 0; background: none; box-shadow: none; border: 0; }
@@ -249,13 +256,13 @@
 .pl-sets__key { display: inline-flex; align-items: center; gap: 6px; }
 .pl-sets__key i { width: 14px; height: 10px; border-radius: 3px; background: var(--good-tint); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--good) 25%, transparent); }
 .pl-sets__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-.pl-sets__rows li { display: grid; grid-template-columns: 96px minmax(0, 1fr) 52px; align-items: center; gap: 12px; font-size: 13.5px; }
+.pl-sets__rows li { display: grid; grid-template-columns: 96px minmax(0, 1fr) 66px; align-items: center; gap: 12px; font-size: 13.5px; }
 .pl-sets__name { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pl-sets__track { position: relative; height: 18px; }
 .pl-sets__band { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--good-tint); }
 .pl-sets__bar { position: absolute; left: 0; top: 5px; height: 8px; border-radius: 0 4px 4px 0; background: var(--accent); }
-.pl-sets__val { text-align: right; font-weight: 600; color: var(--ink); }
-.pl-sets__val small { font-weight: 500; color: var(--muted); }
+.pl-sets__val { text-align: right; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.pl-sets__val small { font-size: 12px; font-weight: 500; color: var(--muted); }
 .pl-sets__foot { margin-top: 14px; }
 .pl-sets__foot a, .fy__foot a { color: var(--accent-text); }
 .pl-fit .pf-why { margin-top: 12px; }
@@ -289,19 +296,33 @@
 .gd-foot { margin-top: 18px; }
 
 /* ---------- builder: a session's days of the week ---------- */
-.pb-week { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px 34px; }
-.pb-week__label { margin-right: 4px; }
+.pb-week { margin: 14px 0 0 34px; }
+.pb-week__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.pb-week__label { font-weight: 500; color: var(--ink-2); }
+.pb-week__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 448px; }
 .pb-wd {
-  width: 34px; height: 30px; border-radius: 9px; border: 0; background: var(--bg-2); color: var(--ink-2);
-  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+  height: 44px; min-width: 0; padding: 0; border: 0; border-radius: var(--r-ctl);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line-2);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease);
 }
-.pb-wd.is-on { background: var(--accent); color: #fff; }
-.pb-wd.is-other { color: var(--soft); background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.pb-wd:active { transform: scale(0.96); }
+.pb-wd.is-on { background: var(--accent); color: #fff; box-shadow: none; }
+/* taken by another session: still tappable, which moves the day here; the small number says which session has it */
+.pb-wd.is-other { background: var(--sunk); color: var(--soft); box-shadow: none; }
+.pb-wd__by { font: 500 11px/1 var(--mono); letter-spacing: 0.02em; }
 @media (hover: hover) { .pb-wd:not(.is-on):hover { background: var(--tint); color: var(--accent-text); } }
-.pb-works { flex-basis: 100%; margin-top: 2px; }
-@media (max-width: 559px) { .pb-week { margin-left: 0; } .pb-wd { width: 32px; } }
-@media (max-width: 559px) { .pl-actions .btn { flex: 1 1 100%; justify-content: center; } }
+.pb-works { margin: 12px 0 0 34px; }
+@media (max-width: 559px) { .pb-week, .pb-works { margin-left: 0; } }
+@media (max-width: 359px) { .pb-week__days { gap: 4px; } .pb-wd__3 { display: none; } }
+/* phones: the main button on its own row, then the others two to a row, so five buttons are three rows, not five */
+@media (max-width: 559px) {
+  .pl-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pl-actions > .btn { width: 100%; min-width: 0; justify-content: center; padding: 0 12px; }
+  .pl-actions > .btn--primary, .pl-actions > .btn:last-child:nth-child(even) { grid-column: 1 / -1; }
+  .pl-actions > .btn--ghost { height: 42px; font-size: 14.5px; }
+}
 
 /* importing a plan file */
 .pl-head-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
@@ -310,3 +331,9 @@
 .pl-import-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
 .pl-import-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .pl-import-list li .small { white-space: nowrap; }
+
+/* phones: the five day choices (2 to 6) sit in one row instead of four and a lonely fifth */
+@media (max-width: 559px) {
+  .pf-nums { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 8px; }
+  .pf-num { height: 76px; }
+}

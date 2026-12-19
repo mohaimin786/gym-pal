@@ -5,7 +5,7 @@
 
 /* ---------- shared ---------- */
 .wk-crumb {
-  display: inline-flex; align-items: center; gap: 2px; margin: 0 0 8px -6px; padding: 4px 10px 4px 4px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 2px; margin: -4px 0 4px -6px; padding: 8px 12px 8px 4px; border-radius: 8px;
   font-size: 13.5px; font-weight: 500; color: var(--muted); text-decoration: none;
   transition: color 160ms var(--ease), background-color 160ms var(--ease);
 }
@@ -31,7 +31,7 @@
 }
 
 /* the plan's sessions as tabs on the dark card */
-.wk-daytabs { display: flex; gap: 6px; margin: -2px -24px 0; padding: 2px 24px; overflow-x: auto; scrollbar-width: none; }
+.wk-daytabs { position: relative; display: flex; gap: 6px; margin: -2px -24px 0; padding: 2px 24px; overflow-x: auto; scrollbar-width: none; }
 .wk-daytabs::-webkit-scrollbar { display: none; }
 .wk-daytab {
   flex: none; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
@@ -95,13 +95,14 @@
 @media (hover: hover) { .wk-hrow:hover .wk-hrow__title { color: var(--accent-text); } }
 .wk-hrow > .icon { grid-area: chev; color: var(--soft); }
 .wk-date { grid-area: date; display: grid; place-content: center; text-align: center; width: 50px; height: 54px; border-radius: 14px; background: var(--bg-2); }
-.wk-date small { font: 500 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.wk-date small { font: 500 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .wk-date b { margin-top: 5px; font-size: 21px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .wk-date.is-latest { background: var(--night); color: var(--on-night); }
 .wk-date.is-latest small { color: var(--on-night-2); }
 .wk-hrow__main { grid-area: main; min-width: 0; }
 .wk-hrow__title { display: block; font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; transition: color 160ms var(--ease); }
 .wk-hrow__sub { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 389px) { .wk-hrow__sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; } }
 .wk-hrow__end { grid-area: end; display: flex; align-items: center; gap: 14px; }
 .wk-hrow__stats { display: flex; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wk-hrow__stats > span { min-width: 72px; text-align: right; }
@@ -188,7 +189,7 @@
 
 /* last time, and the advice for today */
 .wk-last { margin: 14px 0; padding: 12px 14px; border-radius: 14px; background: var(--sunk); }
-.wk-last__k { font: 500 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.wk-last__k { font: 500 12px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
 .wk-last__v { margin-top: 5px; font: 500 15px/1.35 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 .wk-advice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .wk-advice__chip {
@@ -206,7 +207,7 @@
 .wk-sets { display: grid; gap: 8px; }
 .wk-set { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) 52px; align-items: center; gap: 10px; }
 .wk-sets--time .wk-set { grid-template-columns: 34px minmax(0, 1fr) 52px; }
-.wk-set--head { height: 14px; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.wk-set--head { height: 14px; font: 500 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
 .wk-set--head span { text-align: center; white-space: nowrap; }
 .wk-set__n { text-align: center; font: 500 15px/1 var(--mono); color: var(--muted); }
 .wk-set.is-done .wk-set__n { color: var(--good); }
@@ -268,7 +269,7 @@
 .wk-done__stats div { padding: 18px 0 18px 18px; }
 .wk-done__stats div:first-child { padding-left: 0; }
 .wk-done__stats div + div { border-left: 1px solid var(--on-night-line); }
-.wk-done__stats dt { font: 500 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-night-2); }
+.wk-done__stats dt { font: 500 12px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--on-night-2); }
 .wk-done__stats dd { margin: 10px 0 0; font-size: 36px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; }
 .wk-done__stats dd small { margin-left: 4px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--on-night-2); }
 .wk-done__actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -300,7 +301,7 @@
 .wk-filters { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 10px; }
 @media (max-width: 559px) { .wk-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); } }
 .wk-chips { margin: 12px -2px -2px; }
-.wk-chip__n { margin-left: 6px; font: 500 11.5px/1 var(--mono); opacity: 0.6; }
+.wk-chip__n { margin-left: 6px; font: 500 12px/1 var(--mono); opacity: 0.75; }
 .wk-count { margin: 22px 0 10px; }
 .wk-groups { columns: 2 360px; column-gap: 16px; }
 .wk-group { break-inside: avoid; margin-bottom: 16px; padding: 18px 20px 8px; }
@@ -324,7 +325,7 @@
   .wk-exrow--thumb > .icon { grid-column: 3; grid-row: 1 / span 2; }
 }
 .wk-exrow__best { flex: none; text-align: right; }
-.wk-exrow__best small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+.wk-exrow__best small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
 .wk-exrow__best b { display: block; font: 600 13px/1.3 var(--mono); color: var(--accent-text); }
 
 /* one exercise in full */
@@ -339,6 +340,11 @@
 .wk-points .icon { width: 16px; height: 16px; margin-top: 3px; color: var(--good); }
 .wk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .wk-tile { padding: 14px; border-radius: 14px; background: var(--sunk); }
+/* three tiles on a phone: the odd one out takes the whole row, its number on the right */
+@media (max-width: 559px) {
+  .wk-tiles > :last-child:nth-child(odd):not(:first-child) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; }
+  .wk-tiles > :last-child:nth-child(odd):not(:first-child) > .wk-tile__v { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+}
 .wk-tile__v { margin-top: 6px; font-size: 24px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; }
 .wk-tile__v small { margin-left: 4px; font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .wk-tile__v--none { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--muted); }

@@ -35,7 +35,7 @@ export const ACTIVITY: { v: number; label: string; note: string }[] = [
 
 export const GOALS: { id: Goal; label: string; note: string }[] = [
   { id: 'lose', label: 'Lose fat', note: '20% under the calories you burn' },
-  { id: 'maintain', label: 'Stay where I am', note: 'Eat what you burn' },
+  { id: 'maintain', label: 'Maintain', note: 'Eat what you burn' },
   { id: 'gain', label: 'Build muscle', note: '10% over the calories you burn' },
 ];
 

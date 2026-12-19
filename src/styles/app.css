@@ -7,7 +7,7 @@
   --ink: #2c2325;
   --ink-2: #4a3f41;
   --muted: #6a5d5e;
-  --soft: #8f8283;
+  --soft: #766a6b;
   --line: rgb(44 35 37 / 0.09);
   --line-2: rgb(44 35 37 / 0.16);
   --accent: #9a3c4c;
@@ -86,6 +86,7 @@ img, svg { display: block; }
 .grow { flex: 1; min-width: 0; }
 .stack > * + * { margin-top: var(--gap, 12px); }
 .ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clamp2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .icon { width: 18px; height: 18px; flex: none; }
 .icon * { stroke-width: 1.85; }
 .icon--sm { width: 16px; height: 16px; }
@@ -147,7 +148,7 @@ img, svg { display: block; }
     background: color-mix(in oklab, var(--surface) 92%, transparent); border-top: 1px solid var(--line);
     backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
   }
-  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: var(--soft); font-size: 11.5px; font-weight: 500; }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: var(--soft); font-size: 12px; font-weight: 500; }
   .tab { -webkit-tap-highlight-color: transparent; }
   .tab .icon { width: 56px; height: 30px; padding: 4px 17px; border-radius: 999px; transition: background-color 200ms var(--ease); }
   .tab.active { color: var(--accent-text); }
@@ -199,7 +200,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .btn--icon.btn--sm { width: 32px; height: 32px; }
 @media (hover: hover) { .btn--neutral:hover:not(:disabled) { background: color-mix(in oklab, var(--bg-2) 80%, var(--ink) 6%); } }
 
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+.chips { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
   flex: none; height: 32px; padding: 0 13px; border-radius: 999px; border: 0; font-size: 13.5px; font-weight: 500;
@@ -210,6 +211,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .chip:active { transform: scale(0.97); }
 .chip:has(> svg:first-child) { padding-left: 10px; }
 .chip[aria-pressed="true"], .chip.on { background: var(--ink); color: var(--bg); box-shadow: none; }
+:is(.chip[aria-pressed="true"], .chip.on) :is(.soft, .muted) { color: color-mix(in oklab, var(--bg) 72%, var(--ink)); }
 /* Labels (.pill, .tag, .trend and the logger's advice) are plain text with a small dot or icon: never a filled or
    outlined pill, which is the shape of a button and of nothing else, so a label is never taken for one. */
 .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 20px; font-size: 12.5px; font-weight: 500; line-height: 1.25; color: var(--ink-2); white-space: nowrap; }
@@ -232,7 +234,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
   box-shadow: inset 0 0 0 1px var(--line-2); font-size: 15px; transition: box-shadow 160ms var(--ease);
 }
 .input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
-.input::placeholder { color: var(--soft); }
+.input::placeholder { color: #9a8d8e; }
 .input--sunk { background: var(--sunk); box-shadow: inset 0 0 0 1px var(--line); }
 .input-wrap { position: relative; }
 .input-wrap .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--soft); font-size: 14px; pointer-events: none; }
@@ -280,6 +282,14 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
 .item__main { flex: 1; min-width: 0; }
 .item__title { display: block; font-weight: 500; }
 .item__sub { display: block; font-size: 13px; color: var(--muted); }
+/* a line of facts ("1.25 servings · 27 g protein · 15 min") breaks only between facts, and never leaves a dot
+   at a line's end or start: each fact carries the dot before it, and the dot that would start a line sits in
+   the 16px the row is shifted left, where it is clipped */
+.facts { display: block; overflow: hidden; }
+.facts__in { display: flex; flex-wrap: wrap; margin-left: -16px; }
+.facts__i { white-space: nowrap; }
+.facts__i--long { white-space: normal; }
+.facts__i::before { content: "·"; display: inline-block; width: 16px; text-align: center; }
 .item__end { text-align: right; flex: none; }
 button.item { width: 100%; border: 0; background: none; text-align: left; padding: 12px 0; }
 @media (hover: hover) { button.item:hover .item__title { color: var(--accent-text); } }
@@ -299,7 +309,7 @@ button.item { width: 100%; border: 0; background: none; text-align: left; paddin
 .stat__note { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
 /* tabs */
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; }
+.tabs { position: relative; display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; }
 .tabs button { position: relative; height: 42px; padding: 0 14px; border: 0; background: none; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .tabs button[aria-selected="true"] { color: var(--ink); }
 .tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
@@ -311,7 +321,7 @@ button.item { width: 100%; border: 0; background: none; text-align: left; paddin
 .table tr:last-child td { border-bottom: 0; }
 .table .r { text-align: right; }
 details.more { margin-top: 12px; }
-details.more summary { cursor: pointer; font-size: 13px; color: var(--muted); list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+details.more summary { cursor: pointer; font-size: 13px; color: var(--muted); list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; margin: -8px 0; }
 details.more summary::-webkit-details-marker { display: none; }
 details.more summary::before { content: "+"; font-family: var(--mono); }
 details.more[open] summary::before { content: "−"; }
@@ -337,7 +347,10 @@ dialog.sheet.is-closing::backdrop { animation: fade-out 200ms var(--ease) forwar
 .sheet__head h2 { font-size: 18px; }
 .sheet__body { padding: 4px 20px 20px; overflow-y: auto; overscroll-behavior: contain; }
 .sheet__foot { padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); display: flex; gap: 10px; }
-.sheet__foot .btn { flex: 1; }
+.sheet__foot .btn { flex: 1; min-width: 0; }
+.sheet__foot .btn.sheet__back { flex: none; }
+/* on a phone Back is an arrow, so the main button keeps its whole label ("Add to breakfast · 1,250 kcal") */
+@media (max-width: 459px) { .sheet__foot .sheet__back { width: 52px; padding: 0; } .sheet__back > span { display: none; } }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
 @keyframes sheet-out { to { opacity: 0; transform: translateY(12px) scale(0.98); } }
 @keyframes fade-in { from { opacity: 0; } }
@@ -402,8 +415,12 @@ dialog.sheet.is-closing::backdrop { animation: fade-out 200ms var(--ease) forwar
 .setup { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
 .setup__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px clamp(16px, 4vw, 40px); }
 .setup__body { width: min(620px, 100%); margin: 0 auto; padding: 24px 16px 48px; }
-.setup__step { font-size: 13px; color: var(--muted); font-weight: 500; }
-.setup__bar { display: flex; gap: 4px; width: 140px; }
+.setup__top .brand { padding: 0; }
+.setup__step { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.setup__bar { display: flex; gap: 4px; width: clamp(56px, 26vw, 140px); }
+/* the smallest phones keep the words "Step 6 of 7" on one line and drop the bar beside them */
+@media (max-width: 359px) { .setup__bar { display: none; } }
+.pf-nums + .tiny { margin-top: 4px; }
 .setup__bar i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); transition: background-color 300ms var(--ease); }
 .setup__bar i.on { background: var(--accent); }
 .setup h1 { margin-bottom: 8px; }
@@ -463,9 +480,11 @@ button.goal-col { cursor: pointer; }
 .next-ex { list-style: none; margin: 14px 0 18px; padding: 0; display: grid; gap: 8px; font-size: 14px; }
 .next-ex li { display: flex; justify-content: space-between; gap: 12px; }
 .meal-sum { list-style: none; margin: 18px 0 0; padding: 0; font-size: 14px; }
-.meal-sum li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; border-top: 1px solid var(--line); }
+.meal-sum li { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line); }
 .meal-sum a { color: var(--ink); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
 .meal-sum a .icon { color: var(--accent); }
+.meal-sum a::after { content: ""; position: absolute; inset: 0; }   /* the whole row adds to that meal */
+.td-why { display: inline-block; margin-top: 12px; }
 @media (hover: hover) { .meal-sum a:hover { color: var(--accent-text); } }
 .meal-sum span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .next-ex li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -486,7 +505,7 @@ button.goal-col { cursor: pointer; }
 .hint b { font-weight: 600; }
 .sets { display: grid; gap: 6px; }
 .set-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 34px; align-items: center; gap: 10px; }
-.set-row--head { font-size: 11.5px; color: var(--soft); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; height: 20px; }
+.set-row--head { font-size: 12px; color: var(--soft); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; height: 20px; }
 .set-row__n { font: 500 13px/1 var(--mono); color: var(--soft); text-align: center; }
 .set-row__last { font: 400 13px/1 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .set-in { height: 40px; width: 100%; border: 0; border-radius: 10px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--line); text-align: center; font: 500 15px/1 var(--mono); padding: 0 6px; }
@@ -526,7 +545,7 @@ button.goal-col { cursor: pointer; }
 
 /* calendar */
 .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.cal__h { text-align: center; font-size: 11.5px; color: var(--soft); font-weight: 500; padding-bottom: 4px; }
+.cal__h { text-align: center; font-size: 12px; color: var(--soft); font-weight: 500; padding-bottom: 4px; }
 .cal__d { aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-2); background: var(--sunk); }
 .cal__d.is-log { background: var(--tint); color: var(--accent-text); }
 .cal__d.is-train { background: var(--accent); color: #fff; font-weight: 600; }
@@ -543,7 +562,7 @@ button.goal-col { cursor: pointer; }
 
 
 /* ---------- bolder pieces: dark card, ring, macro colours, week strip, water ---------- */
-.eyebrow { font: 500 11.5px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.eyebrow { font: 500 12px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
 .display { font-size: clamp(34px, 2.2vw + 22px, 44px); line-height: 1; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .display small { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-left: 4px; }
 
@@ -563,7 +582,7 @@ button.goal-col { cursor: pointer; }
 .hello__week .icon { color: var(--accent); }
 .week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 34px); gap: 6px; }
 .week__d { display: grid; justify-items: center; gap: 6px; }
-.week__l { font: 500 11px/1 var(--mono); color: var(--soft); text-transform: uppercase; }
+.week__l { font: 500 12px/1 var(--mono); color: var(--soft); text-transform: uppercase; }
 .week__dot { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); position: relative; }
 .week__d.is-log .week__dot { background: var(--tint-2); box-shadow: none; }
 .week__d.is-train .week__dot { background: var(--accent); box-shadow: none; }
@@ -681,7 +700,7 @@ button.goal-col { cursor: pointer; }
 .metric__head { display: flex; align-items: center; gap: 10px; }
 .metric__head b { font-weight: 600; }
 .metric__head svg.minibars { margin-left: auto; }
-.trend { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.trend { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--ink-2); }
 .habit-bar { display: flex; gap: 4px; margin: -4px 0 6px; }
 .habit-bar span { height: 6px; flex: 1; border-radius: 3px; background: var(--bg-2); }
 .habit-bar span.on { background: var(--good); }
@@ -817,7 +836,7 @@ input[type="search"]::-webkit-search-cancel-button, input[type="search"]::-webki
 @media (max-width: 559px) {
   .checkpoints { gap: 6px; }
   .checkpoints > div { padding: 9px 10px; }
-  .checkpoints dt { font-size: 11.5px; }
+  .checkpoints dt { font-size: 12px; }
   .checkpoints dd.num { font-size: 15.5px; }
 }
 .plan-targets { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -860,3 +879,41 @@ input[type="search"]::-webkit-search-cancel-button, input[type="search"]::-webki
 /* the food search's restaurant list: other countries' chains open below the person's own */
 .brands-more { margin: 10px 0 4px; }
 .brands-more[aria-expanded="true"] .icon { transform: rotate(180deg); }
+
+/* ---------- phones: controls big enough for a thumb ---------- */
+@media (pointer: coarse), (max-width: 559px) {
+  .btn--sm { height: 38px; }
+  .btn--icon.btn--sm { width: 38px; height: 38px; }
+  .chip { height: 36px; }
+  .seg button { height: 38px; }
+  .tick { width: 36px; height: 36px; border-radius: 10px; }
+  .demo__cap .demo__toggle { min-height: 36px; }
+  /* small text links keep their look but get a thumb-sized tap area (the negative margin keeps the layout) */
+  .stat__note a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+  .td-why { padding-block: 10px; margin: 2px 0 -10px; }
+  .topbar .brand, .setup__top .brand { padding-block: 9px; margin-block: -9px; }
+}
+
+/* a row that scrolls sideways fades out at the edge that has more, so the last chip reads as "more this way", not cut off */
+@property --fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes edge-fade {
+  0% { --fade-l: 0px; --fade-r: 36px; }
+  6%, 94% { --fade-l: 36px; --fade-r: 36px; }
+  100% { --fade-l: 36px; --fade-r: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  .chips, .tabs, .wk-daytabs {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+    animation: edge-fade linear both; animation-timeline: scroll(self inline);
+  }
+}
+
+.nowrap { white-space: nowrap; }
+
+/* phones: a choice with something at its end (like "6 days · Gym") puts that under the text, so the text gets the full width */
+@media (max-width: 559px) {
+  .choice:has(> .grow + *) { flex-wrap: wrap; row-gap: 8px; }
+  .choice:has(> .grow + *) > .grow { flex: 1 0 calc(100% - 34px); min-width: 0; }
+  .choice > .grow + * { margin-left: 34px; }
+}

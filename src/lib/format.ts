@@ -18,6 +18,8 @@ export const fromUnitW = (v: number, u: WeightUnit) => (u === 'kg' ? v : v * KG_
 
 /** a lifted weight in the user's unit: 62.5 kg, 137.5 lb */
 export const liftW = (kg: number, u: WeightUnit) => nd(toUnitW(kg, u), 2);
+/** an estimated one-rep max: an estimate, so one decimal is plenty: 186.7 kg */
+export const oneRmW = (kg: number, u: WeightUnit) => nd(toUnitW(kg, u), 1);
 /** a body weight: 81.4 kg, 179.5 lb */
 export const bodyW = (kg: number, u: WeightUnit) => nd(toUnitW(kg, u), 1);
 

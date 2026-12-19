@@ -42,8 +42,11 @@
 .pl-card__pics .demo--none { display: grid; place-items: center; color: var(--soft); }
 .pl-card__meta { display: flex; align-items: center; gap: 14px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .pl-card__meta > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+/* the kit can be long ("Dumbbells, a bench and a pull-up bar"): it wraps inside the card, its icon on the first line */
+.pl-card__meta > span + span { min-width: 0; white-space: normal; text-wrap: balance; align-items: flex-start; }
+.pl-card__meta > span + span > .icon { flex: none; margin-top: 1px; }
 .pl-card__meta > span .icon { color: var(--soft); }
-.pl-card__meta > .icon:last-child { margin-left: auto; color: var(--soft); transition: transform 160ms var(--ease), color 160ms var(--ease); }
+.pl-card__meta > .icon:last-child { flex: none; margin-left: auto; color: var(--soft); transition: transform 160ms var(--ease), color 160ms var(--ease); }
 
 .pl-new {
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-height: 200px; padding: 20px;

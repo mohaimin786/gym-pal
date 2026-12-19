@@ -10,7 +10,7 @@ import { programById, useStore } from '../../lib/store';
 import { sessionDay } from '../../lib/history';
 import { dayKey, shortDay } from '../../lib/dates';
 import { clock, liftW, n0, nd, toUnitW } from '../../lib/format';
-import { EQUIP_LABEL, EX, GROUPS, type Kind } from '../../data/exercises';
+import { EX, GROUPS, equipText, type Kind } from '../../data/exercises';
 import { lastDayText } from '../../pages/Today';
 import { historyOf, setsText, stepsOf, topSets } from './util';
 
@@ -38,7 +38,7 @@ export function ExerciseInfo({ id }: { id: string }) {
     <div className="wk-detail">
       <ExerciseDemo id={id} />
       <div>
-        <div className="eyebrow">{group} · {e.equipment.map((q) => EQUIP_LABEL[q]).join(' or ')}</div>
+        <div className="eyebrow">{group} · {equipText(e)}</div>
         <p className="wk-detail__muscles">{e.muscles}</p>
         {e.aka && <p className="small muted">Also called {e.aka.replace(/, ([^,]*)$/, ' or $1')}.</p>}
       </div>

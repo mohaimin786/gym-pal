@@ -804,6 +804,8 @@ export const EQUIP_LABEL: Record<Equip, string> = {
   cable: 'Cable',
   bodyweight: 'Bodyweight',
 };
+/** The ways to do an exercise, in words: "Barbell or dumbbells" (only the first word capitalised). */
+export const equipText = (e: { equipment: Equip[] }) => e.equipment.map((q, i) => (i ? EQUIP_LABEL[q].toLowerCase() : EQUIP_LABEL[q])).join(' or ');
 
 /** Lower case with hyphens and apostrophes dropped and other marks as spaces, so push-up, pushup and push ups all meet. */
 const fold = (t: string) => t.toLowerCase().replace(/[’'`-]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();

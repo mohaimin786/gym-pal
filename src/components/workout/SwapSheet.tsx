@@ -5,7 +5,7 @@
 import { useMemo } from 'react';
 import { Empty, Icon, Sheet } from '../ui';
 import { useStore } from '../../lib/store';
-import { EQUIP_LABEL, EX, GROUPS, alternatives, type Exercise } from '../../data/exercises';
+import { EX, GROUPS, alternatives, equipText, type Exercise } from '../../data/exercises';
 import { lastTime, setsText } from './util';
 import { ExerciseDemo, hasDemo } from '../ExerciseDemo';
 
@@ -32,7 +32,7 @@ export function SwapSheet({ open, onClose, ex, ticked, onPick }: {
         {ANY_DEMO && (hasDemo(a.id) ? <ExerciseDemo id={a.id} variant="thumb" /> : <span className="wk-nodemo" aria-hidden="true"><Icon name="train" size="sm" /></span>)}
         <span className="item__main">
           <span className="item__title">{a.name}</span>
-          <span className="item__sub">{a.equipment.map((q) => EQUIP_LABEL[q]).join(' or ')} · {a.muscles}</span>
+          <span className="item__sub">{equipText(a)} · {a.muscles}</span>
           {last && <span className="wk-pick__last">Last time {setsText(a.id, last.sets, unit)}</span>}
         </span>
         <Icon name="right" size="sm" />

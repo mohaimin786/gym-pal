@@ -52,7 +52,10 @@ export function kitText(p: Program): string {
   const n = p.needs ?? [];
   if (n.includes('gym')) return 'A gym';
   if (!n.length) return 'No equipment';
-  return n.map((k) => (k === 'dumbbells' ? 'Dumbbells and a bench' : 'A pull-up bar')).join(' and ');
+  // one list with one "and": "Dumbbells, a bench and a pull-up bar"
+  const parts = (['dumbbells', 'bar'] as const).filter((k) => n.includes(k)).flatMap((k) => (k === 'dumbbells' ? ['dumbbells', 'a bench'] : ['a pull-up bar']));
+  const s = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /** With a profile, the ranking also weighs the person's age, BMI and goal (see personalFit). */
